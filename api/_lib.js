@@ -15,7 +15,7 @@ export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "
 /* ───── sample data (shown only while no store is connected, and marked "sample" everywhere) ───── */
 export const DEMO_PROGS = {
   ETAP26: {
-    id: "ETAP26", title: "ETAP Power System Analysis & Simulation", org: "IEEE ASOIU Student Branch", team: "Energy Electronics",
+    id: "ETAP26", title: "ETAP Power System Analysis & Simulation", org: "", team: "",
     start: "2027-02-07", end: "2027-03-14", sessions: 6, hours: 18, instructor: "Hüseyn Amanatov",
     summary: "Load flow, short-circuit, protection coordination and arc-flash studies on a real distribution network model in ETAP.",
     skills: ["Load flow", "Short-circuit (IEC 60909)", "Protection coordination", "Arc flash", "Motor starting", "Report writing"],

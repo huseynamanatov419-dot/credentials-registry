@@ -12,8 +12,8 @@ export function Logo({ dark = false, className = "" }) {
         <path d="M17.5 29.5 15 39l5-2.6 3 4.2 1-9M30.5 29.5 33 39l-5-2.6-3 4.2-1-9" fill={dark ? "#10324A" : "#fff"} />
       </svg>
       <span className="leading-tight" lang="en">
-        <span className={`block text-[15px] font-semibold tracking-tight ${dark ? "text-white" : "text-ink"}`}>{BRAND.short}</span>
-        <span className={`block font-mono text-[10.5px] uppercase tracking-[0.16em] ${dark ? "text-white/60" : "text-muted"}`}>{BRAND.unit}</span>
+        <span className={`block text-[15px] font-semibold tracking-tight ${dark ? "text-white" : "text-ink"}`}>{BRAND.short || BRAND.unit}</span>
+        <span className={`block font-mono text-[10.5px] uppercase tracking-[0.16em] ${dark ? "text-white/60" : "text-muted"}`}>{BRAND.short ? BRAND.unit : "Registry"}</span>
       </span>
     </a>
   );
@@ -90,7 +90,7 @@ export function Footer() {
       <div className="relative mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo dark />
-          <p className="mt-5 max-w-[340px] text-[14px] text-white/70">{t.footer}. {BRAND.issuer}, {BRAND.city}.</p>
+          <p className="mt-5 max-w-[340px] text-[14px] text-white/70">{t.footer}.{BRAND.issuer ? ` ${BRAND.issuer}, ${BRAND.city}.` : ""}</p>
         </div>
         <div>
           <div className="kicker !text-white/50">{t.contact}</div>
@@ -105,7 +105,7 @@ export function Footer() {
       </div>
       <div className="relative border-t border-white/10">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-5 py-5 font-mono text-[11px] text-white/45 sm:px-8">
-          <span>© {new Date().getFullYear()} {BRAND.issuer}</span>
+          <span>© {new Date().getFullYear()} {BRAND.issuer || BRAND.unit}</span>
           <a href="/admin" onClick={(e) => { e.preventDefault(); go("/admin"); }} className="hover:text-white/80">{t.nav.admin}</a>
         </div>
       </div>

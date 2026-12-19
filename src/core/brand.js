@@ -1,7 +1,8 @@
 /* Who issues the certificates. Change these lines and every page follows. */
 export const BRAND = {
-  issuer: "IEEE ASOIU Student Branch",
-  short: "IEEE ASOIU",
+  /* The organisation's name is left empty on purpose until it is decided; every page reads it from here. */
+  issuer: "",          /* full name, e.g. on certificates and in the footer */
+  short: "",           /* short name next to the logo */
   unit: "Credentials",
   city: "Baku, Azerbaijan",
   email: "",   /* contact e-mail shown in the footer */

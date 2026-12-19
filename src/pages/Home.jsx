@@ -28,7 +28,7 @@ export default function Home() {
 }
 
 /* sample records drawn in the hero: two certificates on a desk */
-const HERO_PROG = { title: "ETAP Power System Analysis & Simulation", org: "IEEE ASOIU Student Branch", instructor: "Hüseyn Amanatov" };
+const HERO_PROG = { title: "ETAP Power System Analysis & Simulation", org: "", instructor: "Hüseyn Amanatov" };
 const HERO_A = { id: "ETAP26-0X96-QHAY", name: "Leyla Məmmədova", score: 96, tier: "excellence", issued: "2027-03-16" };
 const HERO_B = { id: "ETAP26-RRHN-MT7D", name: "Murad Əliyev", score: 84, tier: "completion", issued: "2027-03-16" };
 

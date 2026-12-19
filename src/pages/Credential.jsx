@@ -21,8 +21,8 @@ export default function Credential({ id: raw }) {
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (res?.credential) document.title = `${res.credential.name} · ${res.credential.id} · ${BRAND.short}`;
-    return () => { document.title = `Verify a certificate · ${BRAND.short}`; };
+    if (res?.credential) document.title = `${res.credential.name} · ${res.credential.id} · ${BRAND.short || BRAND.unit}`;
+    return () => { document.title = BRAND.short ? `Verify a certificate · ${BRAND.short}` : "Verify a certificate"; };
   }, [res]);
 
   return (
@@ -72,7 +72,7 @@ function Found({ res }) {
   const url = verifyUrl(c.id);
   const issued = String(c.issued || "").split("-");
   const li = new URLSearchParams({
-    startTask: "CERTIFICATION_NAME", name: `${t.certOf[c.tier]} · ${p?.title || c.program}`, organizationName: p?.org || BRAND.issuer,
+    startTask: "CERTIFICATION_NAME", name: `${t.certOf[c.tier]} · ${p?.title || c.program}`, organizationName: p?.org || BRAND.issuer || "",
     issueYear: issued[0] || "", issueMonth: String(+issued[1] || ""), certUrl: url, certId: c.id,
   });
   const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch {} };
@@ -159,7 +159,7 @@ function Found({ res }) {
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 rounded-xl border border-line bg-raised text-[14px]">
             {[
               [t.program, <span key="p" className="font-medium">{p?.title || c.program}</span>],
-              [t.issuer, `${p?.org || BRAND.issuer}${p?.team ? ` · ${p.team}` : ""}`],
+              [t.issuer, [p?.org || BRAND.issuer, p?.team].filter(Boolean).join(" · ") || "—"],
               [t.period, p ? `${fmtDate(p.start, lang)} – ${fmtDate(p.end, lang)}` : "—"],
               [t.load, p && (p.sessions || p.hours) ? [p.sessions && `${p.sessions} ${t.sessions}`, p.hours && `${p.hours} ${t.hours}`].filter(Boolean).join(" · ") : "—"],
               [t.instructor, p?.instructor || "—"],

@@ -19,4 +19,4 @@ and see the holder, the quiz result, the certificate type, the program and the o
 ## Deploy (Vercel)
 Vite site + functions in `api/`. Connect in Vercel → Storage: an **Upstash Redis** store (keys start with `cv:`)
 and a **Blob** store (files under `certs/`). Without a store the site shows sample records.
-Change the issuer name, e-mail and social links in `src/core/brand.js`.
+The organisation name is still empty: set it, the e-mail and social links in `src/core/brand.js`.

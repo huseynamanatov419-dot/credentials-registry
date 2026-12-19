@@ -17,7 +17,7 @@ export default function Certificate({ cred, program, t, className = "", compact 
       <div className="relative flex h-full flex-col items-center px-[9cqw] pt-[7cqw] text-center">
         <div className="flex items-center gap-[1.4cqw]">
           <svg viewBox="0 0 48 48" className="h-[4.4cqw] w-[4.4cqw]" aria-hidden><rect x="2" y="2" width="44" height="44" rx="13" fill="#10324A" /><circle cx="24" cy="21" r="10" fill="none" stroke="#fff" strokeWidth="3.4" /><path d="M19.5 21.2l3.2 3.2 6-6.4" fill="none" stroke="#D9A441" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span className="font-mono text-[1.45cqw] uppercase tracking-[0.2em] text-muted">{program?.org || BRAND.issuer}</span>
+          <span className="font-mono text-[1.45cqw] uppercase tracking-[0.2em] text-muted">{program?.org || BRAND.issuer || "Certificate registry"}</span>
         </div>
         <div className="display mt-[3.6cqw] text-[5.2cqw] leading-none" style={{ color: ex ? "#7a5612" : "#10324A" }}>{t.certOf[cred.tier]}</div>
         <div className="mt-[2.6cqw] font-mono text-[1.35cqw] uppercase tracking-[0.22em] text-muted">{t.awarded}</div>
@@ -38,7 +38,7 @@ export default function Certificate({ cred, program, t, className = "", compact 
               <circle cx="50" cy="50" r="47" fill={ex ? "#d9a441" : "#8796a2"} />
               <circle cx="50" cy="50" r="42" fill="none" stroke="#fff" strokeWidth="1" opacity=".7" />
               <circle cx="50" cy="50" r="29" fill="none" stroke="#fff" strokeWidth="1" opacity=".7" />
-              <text fontSize="8.2" fill="#fff" fontFamily="JetBrains Mono Variable, monospace" letterSpacing="2.2"><textPath href={`#sc-${cred.id}`}>{`${ex ? "EXCELLENCE" : "COMPLETION"} · VERIFIED · ${BRAND.short} ·`}</textPath></text>
+              <text fontSize="8.2" fill="#fff" fontFamily="JetBrains Mono Variable, monospace" letterSpacing="2.2"><textPath href={`#sc-${cred.id}`}>{`${ex ? "EXCELLENCE" : "COMPLETION"} · VERIFIED · ${BRAND.short || "CREDENTIAL"} ·`}</textPath></text>
             </svg>
             <span className="display relative text-[3.4cqw] text-white">{cred.score}<span className="text-[1.8cqw]">%</span></span>
           </div>

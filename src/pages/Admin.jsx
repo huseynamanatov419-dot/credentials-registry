@@ -111,7 +111,7 @@ const Empty = ({ onGo }) => (
 );
 
 /* ───── programs ───── */
-const BLANK = { id: "", title: "", org: "IEEE ASOIU Student Branch", team: "", instructor: "", start: "", end: "", sessions: "", hours: "", quiz: "", summary: "", skills: "" };
+const BLANK = { id: "", title: "", org: "", team: "", instructor: "", start: "", end: "", sessions: "", hours: "", quiz: "", summary: "", skills: "" };
 function Programs({ progs, reload, say, guard }) {
   const [edit, setEdit] = useState(progs.length ? null : { ...BLANK });
   const saveP = async (e) => {
@@ -136,7 +136,7 @@ function Programs({ progs, reload, say, guard }) {
             {F({ k: "id", label: "Short code (starts every ID)", ph: "ETAP26" })}
             {F({ k: "title", label: "Title", ph: "ETAP Power System Analysis & Simulation" })}
             {F({ k: "org", label: "Issued by" })}
-            {F({ k: "team", label: "Team (optional)", ph: "Energy Electronics" })}
+            {F({ k: "team", label: "Team (optional)", ph: "optional" })}
             {F({ k: "instructor", label: "Instructor" })}
             {F({ k: "quiz", label: "Final quiz (one line)", ph: "40 questions · 60 minutes" })}
             {F({ k: "start", label: "Start date", type: "date" })}

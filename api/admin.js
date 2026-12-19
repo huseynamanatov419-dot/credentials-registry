@@ -1,0 +1,140 @@
+// POST /api/admin {action, token?, ...}
+//   status                       -> { store, files, claimed }
+//   setup {password}             -> { token }   (only while no password exists: the owner sets it once, on the site)
+//   login {password}             -> { token }
+//   with a token:
+//   password {password, next}    -> { token }   (change it; every other session ends)
+//   programs                     -> { programs }
+//   program.save {program}       -> { program }
+//   program.delete {id}          (only when it has no credentials)
+//   creds {program?}             -> { creds }   (with e-mail and view counts)
+//   creds.import {program, rows:[{name,email,score}], issued?}  -> { created }
+//   cred.update {id, patch:{name?,email?,score?,file?,issued?}}  -> { cred }
+//   cred.revoke {id, reason} / cred.restore {id} / cred.delete {id}
+//   files.attach {pairs:[{id,file}]}
+import { redis, K, body, clean, hashPw, pwOk, sign, authed } from "./_lib.js";
+import { makeId, tierOf, normalize } from "../src/core/id.js";
+
+const today = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Baku date
+const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? s : "");
+const fails = new Map();
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") return res.status(405).end();
+  const b = body(req);
+  const ok = (j) => res.status(200).json(j), no = (code, msg) => res.status(code).json({ error: msg });
+  try {
+    if (b.action === "status") return ok({ store: !!redis, files: !!process.env.BLOB_READ_WRITE_TOKEN, claimed: !!(redis && (await redis.get(K.admin))) });
+    if (!redis) return no(503, "No store is connected yet. In Vercel open this project → Storage and connect the Upstash store, then redeploy.");
+
+    if (b.action === "setup" || b.action === "login") {
+      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0];
+      const f = fails.get(ip) || { n: 0, t: 0 };
+      if (f.n >= 8 && Date.now() - f.t < 15 * 6e4) return no(429, "Too many tries. Wait 15 minutes.");
+      const pw = String(b.password || "");
+      const rec = await redis.get(K.admin);
+      if (b.action === "setup") {
+        if (rec) return no(409, "A password is already set. Sign in instead.");
+        if (pw.length < 10) return no(400, "Use at least 10 characters.");
+        const set = await redis.set(K.admin, { ...hashPw(pw), ver: 1, at: Date.now() }, { nx: true });
+        if (!set) return no(409, "A password is already set. Sign in instead.");
+        return ok({ token: await sign(1) });
+      }
+      if (!pwOk(pw, rec)) { fails.set(ip, { n: f.n + 1, t: Date.now() }); return no(401, "Wrong password."); }
+      fails.delete(ip);
+      return ok({ token: await sign(rec.ver) });
+    }
+
+    if (!(await authed(b.token))) return no(401, "Signed out. Sign in again.");
+
+    switch (b.action) {
+      case "password": {
+        const rec = await redis.get(K.admin);
+        if (!pwOk(b.password, rec)) return no(401, "The current password is wrong.");
+        if (String(b.next || "").length < 10) return no(400, "Use at least 10 characters.");
+        const ver = (rec.ver || 1) + 1;
+        await redis.set(K.admin, { ...hashPw(b.next), ver, at: Date.now() });
+        return ok({ token: await sign(ver) });
+      }
+      case "programs":
+        return ok({ programs: Object.values((await redis.hgetall(K.prog)) || {}) });
+      case "program.save": {
+        const p = b.program || {};
+        const id = String(p.id || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+        if (id.length < 2) return no(400, "The short code needs 2–12 letters or digits, e.g. ETAP26.");
+        if (!clean(p.title)) return no(400, "Give the program a title.");
+        const prog = {
+          id, title: clean(p.title, 140), org: clean(p.org, 120), team: clean(p.team, 120), instructor: clean(p.instructor, 160),
+          start: date(p.start), end: date(p.end), sessions: Math.max(0, Math.min(500, +p.sessions || 0)), hours: Math.max(0, Math.min(5000, +p.hours || 0)),
+          summary: clean(p.summary, 600), quiz: clean(p.quiz, 160),
+          skills: (Array.isArray(p.skills) ? p.skills : String(p.skills || "").split(",")).map((s) => clean(s, 60)).filter(Boolean).slice(0, 12),
+        };
+        await redis.hset(K.prog, { [id]: prog });
+        return ok({ program: prog });
+      }
+      case "program.delete": {
+        const all = Object.values((await redis.hgetall(K.cred)) || {});
+        if (all.some((c) => c.program === b.id)) return no(409, "This program still has credentials. Delete those first.");
+        await redis.hdel(K.prog, String(b.id));
+        return ok({});
+      }
+      case "creds": {
+        const all = Object.values((await redis.hgetall(K.cred)) || {}).filter((c) => !b.program || c.program === b.program);
+        const views = (await redis.hgetall(K.views)) || {};
+        return ok({ creds: all.map((c) => ({ ...c, tier: tierOf(c.score), views: +views[c.id] || 0 })).sort((a, z) => String(a.name).localeCompare(String(z.name), "az")) });
+      }
+      case "creds.import": {
+        const prog = await redis.hget(K.prog, String(b.program));
+        if (!prog) return no(400, "Pick a program first.");
+        const rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 2000);
+        const have = new Set(Object.keys((await redis.hgetall(K.cred)) || {}));
+        const issued = date(b.issued) || today(), out = {}, created = [];
+        for (const r of rows) {
+          const name = clean(r.name, 120), score = Math.round(Math.max(0, Math.min(100, Number(String(r.score).replace(",", ".")))) * 10) / 10;
+          if (!name || !Number.isFinite(score)) continue;
+          let id; do id = makeId(prog.id); while (have.has(id) || out[id]);
+          const c = { id, program: prog.id, name, email: clean(r.email, 160), score, tier: tierOf(score), issued, file: "", at: Date.now() };
+          out[id] = c; created.push(c);
+        }
+        if (created.length) await redis.hset(K.cred, out);
+        return ok({ created });
+      }
+      case "cred.update": {
+        const id = normalize(b.id), c = await redis.hget(K.cred, id);
+        if (!c) return no(404, "No such credential.");
+        const p = b.patch || {};
+        if ("name" in p) c.name = clean(p.name, 120) || c.name;
+        if ("email" in p) c.email = clean(p.email, 160);
+        if ("score" in p && Number.isFinite(+p.score)) { c.score = Math.max(0, Math.min(100, +p.score)); c.tier = tierOf(c.score); }
+        if ("issued" in p && date(p.issued)) c.issued = p.issued;
+        if ("file" in p) c.file = /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\//.test(p.file) || p.file === "" ? p.file : c.file;
+        await redis.hset(K.cred, { [id]: c });
+        return ok({ cred: c });
+      }
+      case "files.attach": {
+        const pairs = (Array.isArray(b.pairs) ? b.pairs : []).slice(0, 2000), upd = {};
+        for (const { id, file } of pairs) {
+          const c = await redis.hget(K.cred, normalize(id));
+          if (c && /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\//.test(file)) upd[c.id] = { ...c, file };
+        }
+        if (Object.keys(upd).length) await redis.hset(K.cred, upd);
+        return ok({ attached: Object.keys(upd).length });
+      }
+      case "cred.revoke": case "cred.restore": {
+        const id = normalize(b.id), c = await redis.hget(K.cred, id);
+        if (!c) return no(404, "No such credential.");
+        c.revoked = b.action === "cred.revoke"; c.reason = c.revoked ? clean(b.reason, 300) : "";
+        await redis.hset(K.cred, { [id]: c });
+        return ok({ cred: c });
+      }
+      case "cred.delete":
+        await redis.hdel(K.cred, normalize(b.id)); await redis.hdel(K.views, normalize(b.id));
+        return ok({});
+      default:
+        return no(400, "Unknown action.");
+    }
+  } catch (e) {
+    return no(500, String(e.message || e));
+  }
+}

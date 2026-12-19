@@ -13,6 +13,7 @@
 //   cred.revoke {id, reason} / cred.restore {id} / cred.delete {id}
 //   files.attach {pairs:[{id,file}]}
 import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob } from "./_lib.js";
+import { del as delBlob } from "@vercel/blob";
 import { makeId, tierOf, normalize } from "../src/core/id.js";
 
 const today = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Baku date
@@ -104,7 +105,11 @@ export default async function handler(req, res) {
         if ("email" in p) c.email = clean(p.email, 160);
         if ("score" in p && Number.isFinite(+p.score)) { c.score = Math.max(0, Math.min(100, +p.score)); c.tier = tierOf(c.score); }
         if ("issued" in p && date(p.issued)) c.issued = p.issued;
-        if ("file" in p) { if (p.file !== "" && !ownBlob(p.file)) return no(400, "That file is not in this site's store."); c.file = p.file; }
+        if ("file" in p) {
+          if (p.file !== "" && !ownBlob(p.file)) return no(400, "That file is not in this site's store.");
+          if (c.file && c.file !== p.file && ownBlob(c.file)) { try { await delBlob(c.file); } catch (e) { console.error("blob delete", e); } }
+          c.file = p.file;
+        }
         await redis.hset(K.cred, { [id]: c });
         return ok({ cred: c });
       }
@@ -124,9 +129,12 @@ export default async function handler(req, res) {
         await redis.hset(K.cred, { [id]: c });
         return ok({ cred: c });
       }
-      case "cred.delete":
-        await redis.hdel(K.cred, normalize(b.id)); await redis.hdel(K.views, normalize(b.id));
+      case "cred.delete": {
+        const id = normalize(b.id), c = await redis.hget(K.cred, id);
+        if (c?.file && ownBlob(c.file)) { try { await delBlob(c.file); } catch (e) { console.error("blob delete", e); } }  /* no orphan PDFs */
+        await redis.hdel(K.cred, id); await redis.hdel(K.views, id);
         return ok({});
+      }
       default:
         return no(400, "Unknown action.");
     }

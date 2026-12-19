@@ -17,7 +17,7 @@ const C = { paper: "#f3f0e8", ink: "#141d26", muted: "#55626d", seal: "#10324a",
 
 function card({ credential: c, program: p }) {
   const ex = c?.tier === "excellence";
-  const tint = c?.revoked ? "#a3abb2" : ex ? C.goldBright : "#8796a2";
+  const tint = c?.revoked ? "#6b747c" : ex ? C.gold : C.steel;
   const state = !c ? null : c.revoked ? ["Revoked", C.bad] : ["Verified", C.ok];
   return h("div", { style: { width: 1200, height: 630, display: "flex", background: C.paper, fontFamily: "Onest, OnestX", color: C.ink, position: "relative" } },
     h("div", { style: { position: "absolute", top: 28, left: 28, width: 1144, height: 574, border: `2px solid ${ex ? "rgba(169,122,34,.55)" : "rgba(82,96,108,.45)"}`, borderRadius: 6, display: "flex" } }),

@@ -17,7 +17,6 @@ export default function How() {
               <Reveal as="li" key={h} delay={i * 90} className="group relative bg-surface p-6 transition-colors duration-500 hover:bg-raised lg:p-7">
                 <div className="flex items-center justify-between">
                   <span className="grid h-11 w-11 place-items-center rounded-lg bg-seal text-white transition-transform duration-500 ease-out-expo group-hover:-rotate-6"><I size={20} /></span>
-                  <span className="display text-[44px] leading-none text-line">{i + 1}</span>
                 </div>
                 <h3 className="mt-6 text-[17px] font-semibold tracking-tight">{h}</h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{d}</p>

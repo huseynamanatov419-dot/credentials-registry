@@ -8,7 +8,6 @@ import Certificate from "../../components/Certificate.jsx";
 /* sample records drawn in the hero: two certificates on a desk (marked as samples under the stats) */
 const HERO_PROG = { title: "ETAP Power System Analysis & Simulation", org: "", instructor: "Hüseyn Amanatov" };
 const HERO_A = { id: "ETAP26-0X96-QHAY", name: "Leyla Məmmədova", score: 96, tier: "excellence", issued: "2027-03-16" };
-const HERO_B = { id: "ETAP26-RRHN-MT7D", name: "Murad Əliyev", score: 84, tier: "completion", issued: "2027-03-16" };
 
 export default function Hero({ reg }) {
   const { t } = useApp();
@@ -20,10 +19,10 @@ export default function Hero({ reg }) {
       <div className="relative mx-auto grid max-w-[1240px] grid-cols-12 gap-x-6 gap-y-12 px-5 pb-14 pt-10 sm:px-8 lg:pb-20 lg:pt-16">
         <div className="col-span-12 lg:col-span-6 xl:col-span-6">
           <Kicker className="rise flex items-center gap-2"><span className="pulse-ring inline-block h-2 w-2 rounded-full bg-ok" aria-hidden />{t.heroKicker}</Kicker>
-          <h1 className="display display-tight mt-6 text-[clamp(40px,5.8vw,78px)]">
+          <h1 className="display display-tight mt-6 text-[clamp(38px,5vw,64px)]">
             <span className="rise block" style={{ animationDelay: "80ms" }}>{t.h1a}</span>
             <span className="rise block" style={{ animationDelay: "160ms" }}>{t.h1b}</span>
-            <span className="rise block italic" style={{ animationDelay: "240ms" }}><span className="mark">{t.h1c}</span></span>
+            <span className="rise block" style={{ animationDelay: "240ms" }}><span className="mark">{t.h1c}</span></span>
           </h1>
           <p className="rise mt-7 max-w-[540px] text-[17px] leading-relaxed text-muted" style={{ animationDelay: "320ms" }}>{t.lead}</p>
           <div className="rise mt-8 max-w-[600px]" style={{ animationDelay: "400ms" }}>
@@ -33,8 +32,9 @@ export default function Hero({ reg }) {
 
         <div className="col-span-12 lg:col-span-6" aria-hidden>
           <div className="rise relative mx-auto max-w-[560px] lg:mt-6" style={{ animationDelay: "300ms" }}>
-            <div className="absolute inset-x-6 top-10 rotate-[4deg] opacity-90 transition-transform duration-700 ease-out-expo">
-              <Certificate cred={HERO_B} program={HERO_PROG} t={t} compact />
+            {/* the sheet underneath is blank paper: a stack, without text hidden under text */}
+            <div className="cert-paper absolute inset-x-6 top-10 aspect-[1.414/1] rotate-[4deg] rounded-[3px] shadow-[0_30px_60px_-40px_rgba(16,50,74,.45)]">
+              <div className="cert-frame steel absolute inset-[2.2cqw] rounded-[2px]" />
             </div>
             <div className="relative rotate-[-2.4deg] transition-transform duration-700 ease-out-expo hover:rotate-0">
               <Certificate cred={HERO_A} program={HERO_PROG} t={t} />

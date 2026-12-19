@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     }
     res.setHeader("Cache-Control", "no-store");
     const ip = ipOf(req);
-    if (await limited("verify", ip, 60, 60)) { res.setHeader("Retry-After", "60"); return res.status(429).json({ error: "busy" }); }
+    if (await limited("verify", ip, 30, 60)) { res.setHeader("Retry-After", "60"); return res.status(429).json({ error: "busy" }); }
     const r = await lookup(req.query.id, { count: true, ip });
     /* an unknown or mistyped code is an answer, not a failure: 200 with { error } keeps the visitor's console clean */
     const { status, ...out } = r;

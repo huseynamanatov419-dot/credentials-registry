@@ -15,6 +15,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@upstash/redis": "^1.41.1",
     "@vercel/blob": "^2.9.0",
+    "@vercel/og": "^0.8.6",
     "@vitejs/plugin-react": "^6.3.0",
     "jszip": "^3.10.1",
     "lucide-react": "^1.84.0",
@@ -25,5 +26,9 @@
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.0"
+  },
+  "devDependencies": {
+    "@fontsource/literata": "^5.3.1",
+    "@fontsource/onest": "^5.3.2"
   }
 }

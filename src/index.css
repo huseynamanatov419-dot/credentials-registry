@@ -14,12 +14,13 @@
   --color-sunk: #e8e3d7;
   --color-ink: #141d26;
   --color-muted: #55626d;
-  --color-faint: #7c868f;
+  --color-faint: #5f6a73;   /* 4.9:1 on paper */
   --color-line: #dcd5c6;
   --color-line-soft: #e9e4d9;
   --color-seal: #10324a;
   --color-seal-2: #1d5a80;
-  --color-gold: #a97a22;
+  --color-gold: #8a6418;     /* text-safe gold, 4.7:1 */
+  --color-gold-line: #a97a22;
   --color-gold-bright: #d9a441;
   --color-gold-soft: #f0dfb4;
   --color-steel: #52606c;
@@ -48,7 +49,8 @@
 
 .display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.025em; font-weight: 420; }
 .display-tight { letter-spacing: -0.035em; line-height: 0.98; }
-.kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); font-weight: 500; }
+/* section label: plain sentence case, not tracked capitals */
+.kicker { font-size: 13.5px; font-weight: 600; color: var(--color-seal-2); letter-spacing: 0; }
 .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 
 /* texture */
@@ -102,8 +104,14 @@
   .thin-scroll { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
 }
 
+/* printing a credential page gives the certificate alone, on one A4 landscape sheet */
+@page { size: A4 landscape; margin: 0; }
 @media print {
-  .no-print { display: none !important; }
-  body { background: #fff; }
+  html, body { background: #fff !important; }
   .grain::after { display: none; }
+  body * { visibility: hidden; }
+  .print-cert, .print-cert * { visibility: visible; }
+  .print-cert { position: fixed; inset: 0; margin: auto; width: 297mm; height: 210mm; box-shadow: none !important; transform: none !important; }
+  .print-cert .stamp { display: none; }
 }
+@media screen { .print-only { display: none; } }

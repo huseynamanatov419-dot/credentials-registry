@@ -1,17 +1,38 @@
-export async function verify(id) {
-  const r = await fetch(`/api/verify?id=${encodeURIComponent(id)}`);
-  const j = await r.json().catch(() => ({ error: "server" }));
-  return { status: r.status, ...j };
+/* Every call to the server goes through here: one place for time-outs, aborts and error shapes. */
+const TIMEOUT = 15000;
+
+async function call(url, init = {}, signal) {
+  const ctl = new AbortController();
+  const stop = () => ctl.abort();
+  signal?.addEventListener("abort", stop, { once: true });
+  const t = setTimeout(stop, TIMEOUT);
+  try {
+    const r = await fetch(url, { ...init, signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    return { status: r.status, ok: r.ok, ...j };
+  } catch (e) {
+    if (signal?.aborted) throw e;            /* the caller moved on: let it ignore this */
+    return { status: 0, ok: false, error: "network" };
+  } finally {
+    clearTimeout(t);
+    signal?.removeEventListener("abort", stop);
+  }
 }
-export async function programs() {
-  const r = await fetch(`/api/verify?programs=1`);
-  return r.ok ? r.json() : { programs: [], sample: true };
+
+export const verify = (id, signal) => call(`/api/verify?id=${encodeURIComponent(id)}`, {}, signal);
+export const programs = (signal) => call(`/api/verify?programs=1`, {}, signal);
+
+export const tokenStore = {
+  get() { try { return localStorage.getItem("cv-token") || ""; } catch { return ""; } },
+  set(v) { try { v ? localStorage.setItem("cv-token", v) : localStorage.removeItem("cv-token"); } catch { /* private mode */ } },
+};
+
+export class ApiError extends Error {
+  constructor(message, status) { super(message); this.status = status; }
 }
+
 export async function admin(action, data = {}) {
-  let token = "";
-  try { token = localStorage.getItem("cv-token") || ""; } catch {}
-  const r = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, token, ...data }) });
-  const j = await r.json().catch(() => ({ error: "The server didn't answer." }));
-  if (!r.ok) { const e = new Error(j.error || "Error"); e.status = r.status; throw e; }
+  const j = await call("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, token: tokenStore.get(), ...data }) });
+  if (!j.ok) throw new ApiError(j.error === "network" ? "No connection to the server. Check the internet and try again." : j.error || "Something went wrong.", j.status);
   return j;
 }

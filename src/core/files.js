@@ -40,7 +40,8 @@ export function toPeople(rows) {
     .filter((p) => p.name && Number.isFinite(p.score));
 }
 
-const esc = (v) => { const s = String(v ?? ""); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+/* a cell that starts with = + - @ is run as a formula by Excel and Sheets: prefix it with ' so it stays text */
+const esc = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?%?$/.test(s)) s = "'" + s; return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 export const toCsv = (rows) => "\uFEFF" + rows.map((r) => r.map(esc).join(",")).join("\r\n");
 
 export function save(name, data, type = "text/csv;charset=utf-8") {
@@ -79,7 +80,7 @@ export async function splitByIds(file, knownIds, onStep) {
   pdfjs.GlobalWorkerOptions.workerSrc = worker;
   const { PDFDocument } = await import("pdf-lib");
   const buf = new Uint8Array(await file.arrayBuffer());
-  const doc = await pdfjs.getDocument({ data: buf.slice() }).promise;
+  const doc = await pdfjs.getDocument({ data: buf.slice(), isEvalSupported: false }).promise;
   const src = await PDFDocument.load(buf);
   const known = new Set(knownIds);
   const out = [];

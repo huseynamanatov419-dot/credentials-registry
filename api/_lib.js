@@ -12,6 +12,29 @@ export const redis = globalThis.__CV_REDIS || (url && token ? new Redis({ url, t
 
 export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "cv:admin", secret: "cv:secret" };
 
+/* the caller's address as Vercel's edge saw it (x-real-ip is set by Vercel, not by the client) */
+export const ipOf = (req) => String(req.headers["x-real-ip"] || String(req.headers["x-forwarded-for"] || "").split(",")[0] || "local").trim().slice(0, 64);
+
+/* fixed-window counter in the store, shared by every function instance; true = over the limit */
+export async function limited(name, ip, max, windowSec) {
+  if (!redis) return false;
+  const key = `cv:rl:${name}:${crypto.createHash("sha256").update(ip).digest("hex").slice(0, 24)}`;
+  const n = await redis.incr(key);
+  if (n === 1) await redis.expire(key, windowSec);
+  return n > max;
+}
+
+/* certificate files may only point into this project's own Blob store */
+const storeId = (/^vercel_blob_rw_([A-Za-z0-9]+)_/.exec(process.env.BLOB_READ_WRITE_TOKEN || "") || [])[1];
+export function ownBlob(u) {
+  try {
+    const x = new URL(String(u));
+    if (x.protocol !== "https:" || !x.hostname.endsWith(".public.blob.vercel-storage.com")) return false;
+    if (!/^\/certs\/[A-Z0-9]{2,12}\/[A-Z0-9-]{6,30}(-[A-Za-z0-9]+)?\.(pdf|png|jpe?g)$/i.test(x.pathname)) return false;
+    return storeId ? x.hostname.split(".")[0] === storeId.toLowerCase() : true;
+  } catch { return false; }
+}
+
 /* ───── sample data (shown only while no store is connected, and marked "sample" everywhere) ───── */
 export const DEMO_PROGS = {
   ETAP26: {

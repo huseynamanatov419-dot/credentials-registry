@@ -13,7 +13,7 @@ export function Logo({ dark = false, className = "" }) {
       </svg>
       <span className="leading-tight" lang="en">
         <span className={`block text-[15px] font-semibold tracking-tight ${dark ? "text-white" : "text-ink"}`}>{BRAND.short || BRAND.unit}</span>
-        <span className={`block font-mono text-[10.5px] uppercase tracking-[0.16em] ${dark ? "text-white/60" : "text-muted"}`}>{BRAND.short ? BRAND.unit : "Registry"}</span>
+        <span className={`block text-[12px] ${dark ? "text-white/70" : "text-muted"}`}>{BRAND.short ? BRAND.unit : "Registry"}</span>
       </span>
     </a>
   );
@@ -22,10 +22,10 @@ export function Logo({ dark = false, className = "" }) {
 export function LangSwitch({ dark = false }) {
   const { lang, setLang } = useApp();
   return (
-    <div className={`flex rounded-full border p-0.5 font-mono text-[11px] ${dark ? "border-white/20" : "border-line"}`}>
+    <div role="group" aria-label="Language" className={`flex rounded-full border p-0.5 text-[12.5px] font-medium ${dark ? "border-white/20" : "border-line"}`}>
       {["az", "en"].map((l) => (
         <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
-          className={`rounded-full px-2.5 py-1 uppercase transition-colors ${lang === l ? (dark ? "bg-white text-seal" : "bg-seal text-white") : dark ? "text-white/70 hover:text-white" : "text-muted hover:text-ink"}`}>{l}</button>
+          lang={l} className={`min-h-8 rounded-full px-2.5 uppercase transition-colors ${lang === l ? (dark ? "bg-white text-seal" : "bg-seal text-white") : dark ? "text-white/70 hover:text-white" : "text-muted hover:text-ink"}`}>{l}</button>
       ))}
     </div>
   );
@@ -38,6 +38,7 @@ export function Button({ variant = "primary", size = "md", className = "", ...p 
     ghost: "border border-line bg-raised/70 text-ink hover:border-seal-2 hover:text-seal",
     dark: "border border-white/20 text-white hover:bg-white/10",
     danger: "border border-bad/30 text-bad hover:bg-bad-tint",
+    dangerSolid: "bg-bad text-white hover:bg-[#962f22]",
   }[variant];
   const s = { sm: "h-9 px-3.5 text-[13px]", md: "h-11 px-5 text-[14px]", lg: "h-[52px] px-6 text-[15px]" }[size];
   return <button {...p} className={`inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-300 ease-out-expo active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none ${v} ${s} ${className}`} />;
@@ -57,9 +58,11 @@ export function Reveal({ children, className = "", delay = 0, as: As = "div" }) 
 }
 
 export function CountUp({ value, format = (v) => Math.round(v).toLocaleString("en-US"), duration = 1400 }) {
-  const [v, setV] = useState(0);
+  const still = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [v, setV] = useState(still ? value : 0);
   const ref = useRef(null);
   useEffect(() => {
+    if (still) { setV(value); return; }
     let raf, start;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; io.disconnect();
@@ -90,23 +93,27 @@ export function Footer() {
       <div className="relative mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo dark />
-          <p className="mt-5 max-w-[340px] text-[14px] text-white/70">{t.footer}.{BRAND.issuer ? ` ${BRAND.issuer}, ${BRAND.city}.` : ""}</p>
+          <p className="mt-5 max-w-[340px] text-[14px] text-white/80">{t.footer}.{BRAND.issuer ? ` ${BRAND.issuer}, ${BRAND.city}.` : ""}</p>
         </div>
-        <div>
-          <div className="kicker !text-white/50">{t.contact}</div>
-          {BRAND.email ? <a className="link-u mt-3 inline-block text-[14px] text-white/90" href={`mailto:${BRAND.email}`}>{BRAND.email}</a> : <span className="mt-3 inline-block text-[14px] text-white/50">—</span>}
-        </div>
-        <div>
-          <div className="kicker !text-white/50" lang="en">Social</div>
-          <div className="mt-3 flex flex-col gap-1.5 text-[14px] text-white/90">
-            {Object.entries(BRAND.links).filter(([, u]) => u).map(([k, u]) => <a key={k} className="link-u w-fit capitalize" href={u} target="_blank" rel="noreferrer">{k === "linkedin" ? "LinkedIn" : k}</a>)}
+        {BRAND.email && (
+          <div>
+            <div className="kicker !text-white/70">{t.contact}</div>
+            <a className="link-u mt-3 inline-block text-[14px] text-white/90" href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
           </div>
-        </div>
+        )}
+        {Object.values(BRAND.links).some(Boolean) && (
+          <div>
+            <div className="kicker !text-white/70" lang="en">Social</div>
+            <div className="mt-3 flex flex-col gap-1.5 text-[14px] text-white/90">
+              {Object.entries(BRAND.links).filter(([, u]) => u).map(([k, u]) => <a key={k} className="link-u w-fit capitalize" href={u} target="_blank" rel="noreferrer">{k === "linkedin" ? "LinkedIn" : k}</a>)}
+            </div>
+          </div>
+        )}
       </div>
       <div className="relative border-t border-white/10">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-5 py-5 font-mono text-[11px] text-white/45 sm:px-8">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-[13px] text-white/70 sm:px-8">
           <span>© {new Date().getFullYear()} {BRAND.issuer || BRAND.unit}</span>
-          <a href="/admin" onClick={(e) => { e.preventDefault(); go("/admin"); }} className="hover:text-white/80">{t.nav.admin}</a>
+          <a href="/admin" onClick={(e) => { e.preventDefault(); go("/admin"); }} className="hover:text-white">{t.nav.admin}</a>
         </div>
       </div>
     </footer>
@@ -123,7 +130,7 @@ export function TopNav({ sections = true }) {
       <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8">
         <Logo />
         {sections && (
-          <nav className="hidden items-center gap-7 text-[14px] text-muted lg:flex">
+          <nav aria-label="Sections" className="hidden items-center gap-7 text-[14px] text-muted lg:flex">
             {[["how", t.nav.how], ["tiers", t.nav.tiers], ["programs", t.nav.programs], ["faq", t.nav.faq]].map(([id, l]) => (
               <button key={id} onClick={() => jump(id)} className="link-u hover:text-ink">{l}</button>
             ))}

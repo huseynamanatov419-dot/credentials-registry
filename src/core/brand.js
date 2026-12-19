@@ -7,6 +7,11 @@ export const BRAND = {
   city: "Baku, Azerbaijan",
   email: "",   /* contact e-mail shown in the footer */
   links: { instagram: "", linkedin: "" },   /* full profile URLs; empty ones are hidden */
-  site: typeof location !== "undefined" ? location.origin : "",
 };
-export const verifyUrl = (id) => `${BRAND.site}/c/${id}`;
+
+/* The one public address of the registry. Every QR code, LinkedIn link and Canva row is built from it,
+   never from the address the admin happens to be on (a preview link would end up printed on certificates).
+   Set VITE_SITE_URL (site) and SITE_URL (API) in Vercel when the site moves to its own domain. */
+const DEFAULT_SITE = "https://credentials-registry.vercel.app";
+export const SITE = String((typeof process !== "undefined" && process.env?.SITE_URL) || import.meta.env?.VITE_SITE_URL || DEFAULT_SITE).replace(/\/+$/, "");
+export const verifyUrl = (id) => `${SITE}/c/${id}`;

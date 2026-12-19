@@ -12,12 +12,11 @@
 //   cred.update {id, patch:{name?,email?,score?,file?,issued?}}  -> { cred }
 //   cred.revoke {id, reason} / cred.restore {id} / cred.delete {id}
 //   files.attach {pairs:[{id,file}]}
-import { redis, K, body, clean, hashPw, pwOk, sign, authed } from "./_lib.js";
+import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob } from "./_lib.js";
 import { makeId, tierOf, normalize } from "../src/core/id.js";
 
 const today = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Baku date
 const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? s : "");
-const fails = new Map();
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -29,9 +28,7 @@ export default async function handler(req, res) {
     if (!redis) return no(503, "No store is connected yet. In Vercel open this project → Storage and connect the Upstash store, then redeploy.");
 
     if (b.action === "setup" || b.action === "login") {
-      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0];
-      const f = fails.get(ip) || { n: 0, t: 0 };
-      if (f.n >= 8 && Date.now() - f.t < 15 * 6e4) return no(429, "Too many tries. Wait 15 minutes.");
+      if (await limited("login", ipOf(req), 8, 15 * 60)) return no(429, "Too many tries. Wait 15 minutes.");
       const pw = String(b.password || "");
       const rec = await redis.get(K.admin);
       if (b.action === "setup") {
@@ -41,8 +38,7 @@ export default async function handler(req, res) {
         if (!set) return no(409, "A password is already set. Sign in instead.");
         return ok({ token: await sign(1) });
       }
-      if (!pwOk(pw, rec)) { fails.set(ip, { n: f.n + 1, t: Date.now() }); return no(401, "Wrong password."); }
-      fails.delete(ip);
+      if (!pwOk(pw, rec)) return no(401, "Wrong password.");
       return ok({ token: await sign(rec.ver) });
     }
 
@@ -108,7 +104,7 @@ export default async function handler(req, res) {
         if ("email" in p) c.email = clean(p.email, 160);
         if ("score" in p && Number.isFinite(+p.score)) { c.score = Math.max(0, Math.min(100, +p.score)); c.tier = tierOf(c.score); }
         if ("issued" in p && date(p.issued)) c.issued = p.issued;
-        if ("file" in p) c.file = /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\//.test(p.file) || p.file === "" ? p.file : c.file;
+        if ("file" in p) { if (p.file !== "" && !ownBlob(p.file)) return no(400, "That file is not in this site's store."); c.file = p.file; }
         await redis.hset(K.cred, { [id]: c });
         return ok({ cred: c });
       }
@@ -116,7 +112,7 @@ export default async function handler(req, res) {
         const pairs = (Array.isArray(b.pairs) ? b.pairs : []).slice(0, 2000), upd = {};
         for (const { id, file } of pairs) {
           const c = await redis.hget(K.cred, normalize(id));
-          if (c && /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\//.test(file)) upd[c.id] = { ...c, file };
+          if (c && ownBlob(file)) upd[c.id] = { ...c, file };
         }
         if (Object.keys(upd).length) await redis.hset(K.cred, upd);
         return ok({ attached: Object.keys(upd).length });
@@ -135,6 +131,7 @@ export default async function handler(req, res) {
         return no(400, "Unknown action.");
     }
   } catch (e) {
-    return no(500, String(e.message || e));
+    console.error("admin", b.action, e);
+    return no(500, "Something went wrong on the server. Try again.");
   }
 }

@@ -1,0 +1,53 @@
+// /c/:id is answered here: the site's own index.html with this credential's title, description and share card
+// written into <head>, so a link pasted into LinkedIn, WhatsApp or Telegram shows who earned what. The page itself
+// is the same single-page app; people see no difference.
+import { lookup } from "./_registry.js";
+import { SITE } from "../src/core/brand.js";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+let shell = null;
+
+export default async function handler(req, res) {
+  try {
+    const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0];
+    shell ??= await fetch(`${proto}://${req.headers.host}/index.html`).then((r) => { if (!r.ok) throw new Error("shell " + r.status); return r.text(); });
+    const r = await lookup(req.query.id).catch(() => ({ status: 500 }));
+    const c = r.credential, p = r.program;
+    const id = r.id || String(req.query.id || "").slice(0, 40);
+    const tierName = c?.tier === "excellence" ? "Certificate of Excellence" : "Certificate of Completion";
+    const title = c ? `${c.name} · ${tierName}${c.revoked ? " (revoked)" : ""}` : "Certificate not found";
+    const desc = c
+      ? `${c.revoked ? "Revoked" : "Verified"} credential ${c.id}: ${p?.title || c.program}, final quiz ${c.score}%.`
+      : "No certificate has this credential ID.";
+    const url = `${SITE}/c/${encodeURIComponent(id)}`;
+    const img = `${SITE}/api/og?id=${encodeURIComponent(id)}`;
+    const meta = [
+      `<title>${esc(title)}</title>`,
+      `<meta name="description" content="${esc(desc)}" />`,
+      `<meta name="robots" content="noindex, nofollow" />`,
+      `<link rel="canonical" href="${esc(url)}" />`,
+      `<meta property="og:type" content="website" />`,
+      `<meta property="og:url" content="${esc(url)}" />`,
+      `<meta property="og:title" content="${esc(title)}" />`,
+      `<meta property="og:description" content="${esc(desc)}" />`,
+      `<meta property="og:image" content="${esc(img)}" />`,
+      `<meta property="og:image:width" content="1200" />`,
+      `<meta property="og:image:height" content="630" />`,
+      `<meta property="og:image:alt" content="${esc(title)}" />`,
+      `<meta name="twitter:card" content="summary_large_image" />`,
+    ].join("\n    ");
+    const html = shell
+      .replace(/<title>[\s\S]*?<\/title>/, "")
+      .replace(/<meta name="description"[^>]*>/, "")
+      .replace(/<meta property="og:[^>]*>\s*/g, "")
+      .replace("</head>", `    ${meta}\n  </head>`);
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.status(200).end(html); /* the page itself says "not found"; noindex keeps it out of search */
+  } catch (e) {
+    console.error("page", e);
+    res.setHeader("Location", "/");
+    res.status(302).end();
+  }
+}

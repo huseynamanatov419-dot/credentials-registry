@@ -46,7 +46,7 @@
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   html { overflow-x: clip; }
-  body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+  body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
   #root { isolation: isolate; min-height: 100vh; }
   ::selection { background: var(--color-gold-soft); color: var(--color-ink); }
   :focus-visible { outline: 2px solid var(--color-seal-2); outline-offset: 2px; border-radius: 4px; }
@@ -192,8 +192,17 @@
 .ex-in { animation: labelIn .5s cubic-bezier(0.22,1,0.36,1) both; }
 @media (prefers-reduced-motion: reduce) { .exdialog[open], .ex-in { animation: none; } }
 
-.fbdialog::backdrop { background: rgba(16,24,32,.55); backdrop-filter: blur(4px); }
-.fbdialog[open] { animation: exIn .4s cubic-bezier(0.22,1,0.36,1) both; box-shadow: 0 40px 100px -30px rgba(16,50,74,.6); }
+/* the contact form: a pane of frosted glass hanging over the page */
+.fbdialog { background: transparent; border: 0; }
+.fbdialog::backdrop { background: rgba(20, 20, 19, 0.28); backdrop-filter: blur(3px); }
+.fbdialog[open] { animation: exIn .45s cubic-bezier(0.22,1,0.36,1) both; }
+.glass-pane { background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(20, 20, 19, 0.04), 0 1px 2px rgba(20, 20, 19, 0.06), 0 12px 24px -8px rgba(20, 20, 19, 0.16), 0 40px 80px -24px rgba(20, 20, 19, 0.35), 0 80px 140px -60px rgba(20, 20, 19, 0.35);
+  transform-style: preserve-3d; transition: transform .35s cubic-bezier(0.22,1,0.36,1); will-change: transform; }
+.glass-sheen { background: radial-gradient(420px circle at var(--sx, 30%) var(--sy, 0%), rgba(255, 255, 255, 0.55), transparent 55%); opacity: .55; }
+.glass-pane .field { background: rgba(255, 255, 255, 0.7); }
+@media (prefers-reduced-motion: reduce) { .glass-pane { transition: none; } }
 
 /* the dark bands (ticker, trust, footer): carbon, not colour; crimson stays for action */
 .band { background-color: #111315 !important; }
@@ -210,3 +219,5 @@ body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), 
 .trow:hover, .trow[data-open="true"] { background-color: rgba(255, 255, 255, 0.55); }
 .tfloat { position: fixed; left: 0; top: 0; width: 210px; z-index: 30; pointer-events: none; border-radius: 3px; background: #fff; padding: 4px;
   box-shadow: 0 24px 50px -18px rgba(20, 20, 19, 0.45), 0 2px 6px rgba(20, 20, 19, 0.12); will-change: transform, opacity; transition: opacity .25s var(--ease); }
+.rail-dot { box-shadow: 0 0 0 4px rgba(220, 220, 217, 0.9), 0 0 14px 2px rgba(227, 6, 19, 0.35); transition: top .15s linear; }
+.rail-label { animation: labelIn .45s cubic-bezier(0.22,1,0.36,1) both; }

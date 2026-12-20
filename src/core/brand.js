@@ -1,4 +1,6 @@
 /* Who issues the certificates. Change these lines and every page follows. */
+export const SITE_TITLE = "IMechE ASOIU · Official Proof & Credential Vault";
+
 export const BRAND = {
   /* The organisation's name is left empty on purpose until it is decided; every page reads it from here. */
   issuer: "",          /* full name, e.g. on certificates and in the footer */

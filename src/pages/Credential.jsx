@@ -3,7 +3,7 @@ import { ArrowLeft, Check, Copy, Download, Printer, ShieldCheck, ShieldX, Search
 import { useApp, go } from "../store.jsx";
 import { verify } from "../core/api.js";
 import { normalize, PASS } from "../core/id.js";
-import { BRAND, verifyUrl } from "../core/brand.js";
+import { BRAND, SITE_TITLE, verifyUrl } from "../core/brand.js";
 import { fmtDate } from "../content/i18n.js";
 import { TopNav, Footer, Kicker, TierBadge, Button, CountUp } from "../ui.jsx";
 import Certificate from "../components/Certificate.jsx";
@@ -22,7 +22,7 @@ export default function Credential({ id: raw }) {
 
   useEffect(() => {
     if (res?.credential) document.title = `${res.credential.name} · ${res.credential.id} · ${BRAND.short || BRAND.unit}`;
-    return () => { document.title = BRAND.short ? `Verify a certificate · ${BRAND.short}` : "Verify a certificate"; };
+    return () => { document.title = SITE_TITLE; };
   }, [res]);
 
   return (

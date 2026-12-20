@@ -8,6 +8,16 @@ export default function FeedbackDialog({ open, onClose }) {
   const { t } = useApp();
   const f = t.fb;
   const ref = useRef(null);
+  const pane = useRef(null);
+  /* a very small tilt toward the pointer, as if the glass hung in the air */
+  const tilt = (e) => {
+    if (e.pointerType !== "mouse" || !pane.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = pane.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    pane.current.style.transform = `perspective(1200px) rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 3.5).toFixed(2)}deg)`;
+    pane.current.style.setProperty("--sx", `${((x + 0.5) * 100).toFixed(1)}%`); pane.current.style.setProperty("--sy", `${((y + 0.5) * 100).toFixed(1)}%`);
+  };
+  const untilt = () => { if (pane.current) pane.current.style.transform = ""; };
   const uid = useId();
   const blank = { name: "", contact: "", category: "training", message: "", website: "" };
   const [v, setV] = useState(blank);
@@ -36,8 +46,9 @@ export default function FeedbackDialog({ open, onClose }) {
 
   return (
     <dialog ref={ref} aria-labelledby={`${uid}-t`} onCancel={(e) => { e.preventDefault(); close(); }} onClick={(e) => e.target === ref.current && close()}
-      className="fbdialog m-auto w-[min(560px,94vw)] rounded-xl border border-line bg-raised p-0 text-ink">
-      <div className="p-6 sm:p-8">
+      className="fbdialog glass m-auto w-[min(560px,94vw)] overflow-visible rounded-[22px] p-0 text-ink">
+      <div ref={pane} className="glass-pane relative rounded-[22px] p-6 sm:p-8" onPointerMove={tilt} onPointerLeave={untilt}>
+        <span className="glass-sheen pointer-events-none absolute inset-0 rounded-[22px]" aria-hidden />
         <div className="flex items-start justify-between gap-4">
           <h2 id={`${uid}-t`} className="display text-[28px] leading-tight">{f.title}</h2>
           <button type="button" onClick={close} aria-label={f.close} className="-mr-2 -mt-1 grid h-10 w-10 place-items-center rounded-full text-muted hover:bg-sunk hover:text-ink"><X size={18} aria-hidden /></button>

@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { ClipboardCheck, Percent, Award, Send, ShieldCheck, Hash, Ban, FileCheck2, Plus } from "lucide-react";
+import { ClipboardCheck, Percent, Award, Send, Plus } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { programs as fetchPrograms } from "../core/api.js";
 import { fmtDate } from "../content/i18n.js";
 import { PASS } from "../core/id.js";
+import { SITE_TITLE } from "../core/brand.js";
 import { TopNav, Footer, Kicker, Reveal, CountUp, TierBadge } from "../ui.jsx";
 import VerifyForm from "../components/VerifyForm.jsx";
 import Trainings from "../components/Trainings.jsx";
+import SectionRail from "../components/SectionRail.jsx";
 import HeroCarousel from "../components/HeroCarousel.jsx";
 import { CATALOGUE, ORG, SEASON_TOTALS } from "../content/programs.js";
 
@@ -22,15 +24,17 @@ function season(reg) {
 export default function Home() {
   const [reg, setReg] = useState(null);
   useEffect(() => { fetchPrograms().then(setReg).catch(() => setReg({ programs: [], sample: true })); }, []);
+  useEffect(() => { document.title = SITE_TITLE; }, []);
   return (
     <div className="grain">
       <TopNav />
+      <SectionRail />
       <Hero reg={reg} />
       <Ticker reg={reg} />
       <How />
       <Tiers />
       <Programs reg={reg} />
-      <Trust />
+      <Stats />
       <Faq />
       <Again reg={reg} />
       <Footer />
@@ -185,14 +189,28 @@ function Tiers() {
 function Programs({ reg }) {
   const { t } = useApp();
   const list = reg ? season(reg) : [];
-  const S = SEASON_TOTALS;
   return (
     <section id="programs" className="scroll-mt-16 border-b border-line">
       <div className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
         <SectionHead k={t.progKicker} title={t.progTitle} />
 
+        <div className="mt-12">
+          {!reg ? <div className="h-40 animate-pulse rounded-xl bg-sunk" /> : <Trainings list={list} t={t} />}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* the season in four numbers, after the list of trainings */
+function Stats() {
+  const { t } = useApp();
+  const S = SEASON_TOTALS;
+  return (
+    <section id="stats" className="scroll-mt-24 border-b border-line">
+      <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 lg:py-20">
         {/* the season in four numbers */}
-        <Reveal className="mt-10">
+        <Reveal>
           <p className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-faint">{t.season.lead}</p>
           <dl className="mt-4 grid grid-cols-2 border-y border-line md:grid-cols-4">
             {[[S.programs, (v) => Math.round(v), t.season.programs], [S.apps, (v) => Math.round(v), t.season.apps], [S.grads, (v) => Math.round(v), t.season.grads], [S.rate, (v) => `${v.toFixed(1)}%`, t.season.rate]].map(([v, f, l], i) => (
@@ -204,9 +222,6 @@ function Programs({ reg }) {
           </dl>
         </Reveal>
 
-        <div className="mt-12">
-          {!reg ? <div className="h-40 animate-pulse rounded-xl bg-sunk" /> : <Trainings list={list} t={t} />}
-        </div>
         <p className="mt-5 text-[12.5px] text-faint">{t.pg.note}</p>
       </div>
     </section>
@@ -214,33 +229,6 @@ function Programs({ reg }) {
 }
 
 
-function Trust() {
-  const { t } = useApp();
-  const icons = [FileCheck2, Hash, Ban, ShieldCheck];
-  return (
-    <section id="trust" className="band relative scroll-mt-16 overflow-hidden bg-seal text-white">
-      <div className="relative mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
-        <Reveal className="max-w-[640px]">
-          <h2 className="display mt-4 text-[clamp(30px,3.8vw,50px)] leading-[1.04]">{t.trustTitle}</h2>
-        </Reveal>
-        <div className="mt-14 grid gap-x-10 gap-y-10 md:grid-cols-2">
-          {t.trust.map(([h, d], i) => {
-            const I = icons[i];
-            return (
-              <Reveal key={h} delay={i * 90} className="flex gap-5 border-t border-white/15 pt-6">
-                <I size={22} className="mt-0.5 shrink-0 text-gold-bright" />
-                <div>
-                  <h3 className="text-[17px] font-semibold">{h}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-white/70">{d}</p>
-                </div>
-              </Reveal>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function Faq() {
   const { t } = useApp();

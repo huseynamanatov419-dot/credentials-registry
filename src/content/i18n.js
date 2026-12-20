@@ -1,7 +1,7 @@
 /* Every word on the site, in Azerbaijani and English. */
 export const T = {
   az: {
-    nav: { overview: "Ümumi baxış", tabs: "Səhifələr", verify: "Yoxla", how: "Necə işləyir", tiers: "Sertifikat növləri", programs: "Təlimlər", faq: "Suallar", admin: "İdarə" },
+    nav: { overview: "Ümumi baxış", search: "Credential ID axtar", lang: "Dili dəyiş: AZ / EN", tabs: "Səhifələr", verify: "Yoxla", how: "Necə işləyir", tiers: "Sertifikat növləri", programs: "Təlimlər", faq: "Suallar", admin: "İdarə" },
     heroKicker: "Rəsmi sertifikat reyestri",
     h1a: "Hər sertifikatın", h1b: "arxasında", h1c: "yoxlanıla bilən nəticə var.",
     lead: "Bizim verdiyimiz hər sertifikatın öz Credential ID-si var. Kodu yazın: kimə verildiyi, kuiz nəticəsi, təlim, tarixlər və sertifikatın özü bir saniyədə açılır.",
@@ -15,6 +15,7 @@ export const T = {
     trySample: "Nümunə kodları sınayın",
     againTitle: "Əlinizdə sertifikat var? Yoxlayın.",
     sampleNote: "Nümunə qeydlər: reyestr hələ doldurulmayıb.",
+    rail: { label: "Səhifənin bölmələri", search: "Axtarış", trainings: "Təlimlər", stats: "Statistika", contact: "Əlaqə" },
     sampleTag: "nümunə qeyd",
     heroShow: "Sertifikat vitrini", heroStrip: (s, n) => `Mövsüm ${s} · ${n} təlimdən nümunələr`,
     stats: { issued: "verilmiş sertifikat", programs: "təlim", excellence: "Excellence payı", threshold: "Excellence həddi" },
@@ -72,8 +73,8 @@ export const T = {
       about: "IMechE (Institution of Mechanical Engineers) ASOIU Student Chapter: sertifikatların rəsmi reyestri və yoxlanma xidməti.",
       links: "Keçidlər", overview: "Ümumi baxış", museum: "Muzey", aboutUs: "Haqqımızda", feedback: "Rəy və əlaqə",
       follow: "Bizi izləyin", admin: "İdarə paneli", contact: "Əlaqə",
-      colMission: "Missiya", colChannels: "Əlaqə və şəbəkələr", colPlace: "Ünvan", colQuick: "Qısa rəy", getInTouch: "Əlaqə saxla",
-      address: "ASOIU, Azadlıq prospekti 20, Bakı", quickPh: "Fikrinizi yazın…", quickSend: "Göndər", quickDone: "Göndərildi. Təşəkkür edirik.",
+      colMission: "Missiya", colChannels: "Əlaqə və şəbəkələr", colPlace: "Ünvan", colQuick: "Bizə yazın", getInTouch: "Əlaqə saxla", mapsAria: "UFAZ-ı Google Maps-də aç",
+      address: "UFAZ (French-Azerbaijani University), Nizami küç. 183, Bakı", quickLead: "Təlim təklifi, sertifikatda düzəliş və ya əməkdaşlıq: bir neçə sətir yazın, komanda cavab verəcək.", quickPh: "Fikrinizi yazın…", quickSend: "Göndər", quickDone: "Göndərildi. Təşəkkür edirik.",
     },
     fb: {
       title: "Rəy və əlaqə", lead: "Təklifiniz, sualınız və ya sertifikatınızda düzəliş varsa, yazın. Komanda cavabı göstərdiyiniz ünvana göndərəcək.",
@@ -131,7 +132,7 @@ export const T = {
     home: "Ana səhifə",
   },
   en: {
-    nav: { overview: "Overview", tabs: "Pages", verify: "Verify", how: "How it works", tiers: "Certificate types", programs: "Trainings", faq: "FAQ", admin: "Admin" },
+    nav: { overview: "Overview", search: "Search a Credential ID", lang: "Change language: AZ / EN", tabs: "Pages", verify: "Verify", how: "How it works", tiers: "Certificate types", programs: "Trainings", faq: "FAQ", admin: "Admin" },
     heroKicker: "Official certificate registry",
     h1a: "Behind every", h1b: "certificate", h1c: "is a result you can check.",
     lead: "Every certificate we issue carries its own Credential ID. Type it in: who earned it, the quiz result, the training, the dates and the certificate itself open in a second.",
@@ -145,6 +146,7 @@ export const T = {
     trySample: "Try a sample code",
     againTitle: "Holding a certificate? Check it.",
     sampleNote: "Sample records: the registry hasn't been filled yet.",
+    rail: { label: "Parts of the page", search: "Search", trainings: "Trainings", stats: "Statistics", contact: "Contact" },
     sampleTag: "sample record",
     heroShow: "Certificate showcase", heroStrip: (s, n) => `Season ${s} · samples from ${n} trainings`,
     stats: { issued: "certificates issued", programs: "trainings", excellence: "earned Excellence", threshold: "Excellence threshold" },
@@ -202,8 +204,8 @@ export const T = {
       about: "IMechE (Institution of Mechanical Engineers) ASOIU Student Chapter: the official credentials and verification registry.",
       links: "Links", overview: "Overview", museum: "Museum", aboutUs: "About us", feedback: "Feedback & Contact",
       follow: "Follow us", admin: "Admin", contact: "Get in touch",
-      colMission: "Mission", colChannels: "Contact & channels", colPlace: "Where we are", colQuick: "Quick feedback", getInTouch: "Get in touch",
-      address: "ASOIU, 20 Azadliq Ave, Baku", quickPh: "Write your thought…", quickSend: "Send", quickDone: "Sent. Thank you.",
+      colMission: "Mission", colChannels: "Contact & channels", colPlace: "Where we are", colQuick: "Write to us", getInTouch: "Get in touch", mapsAria: "Open UFAZ in Google Maps",
+      address: "UFAZ (French-Azerbaijani University), 183 Nizami St, Baku", quickLead: "A training idea, a certificate correction or a partnership: write a few lines and the team will answer.", quickPh: "Write your thought…", quickSend: "Send", quickDone: "Sent. Thank you.",
     },
     fb: {
       title: "Feedback & Contact", lead: "A suggestion, a question or a correction to your certificate? Write to us; the team will answer at the address you give.",

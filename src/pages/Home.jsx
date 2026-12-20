@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ClipboardCheck, Percent, Award, Send, ShieldCheck, Hash, Ban, FileCheck2, Plus, CalendarDays, Clock3, Layers } from "lucide-react";
+import { ClipboardCheck, Percent, Award, Send, ShieldCheck, Hash, Ban, FileCheck2, Plus, Users, ArrowRight } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { programs as fetchPrograms } from "../core/api.js";
 import { fmtDate } from "../content/i18n.js";
@@ -7,7 +7,8 @@ import { PASS } from "../core/id.js";
 import { TopNav, Footer, Kicker, Reveal, CountUp, TierBadge } from "../ui.jsx";
 import VerifyForm from "../components/VerifyForm.jsx";
 import HeroCarousel from "../components/HeroCarousel.jsx";
-import { CATALOGUE, ORG } from "../content/programs.js";
+import { CATALOGUE, ORG, SEASON_TOTALS } from "../content/programs.js";
+import { COURSES, EXHIBITS } from "../content/museum.js";
 
 /* the season's nine programs, with what the registry knows about each (dates, counts); any program the
    admin adds beyond the nine follows them */
@@ -91,7 +92,7 @@ function Ticker({ reg }) {
       <span className="font-mono text-[12px] text-gold-bright">{p.id}</span>
       <span className="text-[14px] text-white/90">{p.title}</span>
       {p.end && <span className="font-mono text-[12px] text-white/55">{fmtDate(p.end, lang)}</span>}
-      <span className="font-mono text-[12px] text-white/55">{p.issued} {t.issuedN}</span>
+      {p.apps != null && <span className="font-mono text-[12px] text-white/55">{p.apps} {t.pg.appsN}</span>}
       <span className="text-white/25">/</span>
     </span>
   ));
@@ -185,50 +186,90 @@ function Tiers() {
 }
 
 function Programs({ reg }) {
-  const { t, lang } = useApp();
+  const { t } = useApp();
   const list = reg ? season(reg) : [];
+  const [open, setOpen] = useState(null);
+  const S = SEASON_TOTALS;
   return (
     <section id="programs" className="scroll-mt-16 border-b border-line">
       <div className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
         <SectionHead k={t.progKicker} title={t.progTitle} />
-        <div className="mt-12 flex flex-col gap-4">
+
+        {/* the season in four numbers */}
+        <Reveal className="mt-10">
+          <p className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-faint">{t.season.lead}</p>
+          <dl className="mt-4 grid grid-cols-2 border-y border-line md:grid-cols-4">
+            {[[S.programs, (v) => Math.round(v), t.season.programs], [S.apps, (v) => Math.round(v), t.season.apps], [S.grads, (v) => Math.round(v), t.season.grads], [S.rate, (v) => `${v.toFixed(1)}%`, t.season.rate]].map(([v, f, l], i) => (
+              <div key={l} className={`py-5 pr-4 ${i % 2 ? "border-l border-line pl-5" : ""} ${i >= 2 ? "border-t border-line md:border-t-0" : ""} ${i === 2 ? "md:border-l md:pl-5" : ""}`}>
+                <dd className="display num text-[clamp(28px,3.4vw,42px)] leading-none"><CountUp value={v} format={f} /></dd>
+                <dt className="mt-2 text-[13px] text-muted">{l}</dt>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+
+        <div className="mt-10 flex flex-col gap-3">
           {!reg && <div className="h-40 animate-pulse rounded-xl bg-sunk" />}
           {list.map((p, i) => (
-            <Reveal key={p.id} delay={i * 80}>
-              <details className="group rounded-xl border border-line bg-raised transition-shadow duration-500 open:shadow-[0_30px_60px_-40px_rgba(16,50,74,.5)]">
-                <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-6 gap-y-3 p-6 lg:p-7 [&::-webkit-details-marker]:hidden">
-                  <span className="rounded-md bg-seal px-2.5 py-1 font-mono text-[12px] text-white">{p.id}</span>
-                  <span className="display min-w-[240px] flex-1 text-[clamp(20px,2.2vw,27px)] leading-tight">{p.title}</span>
-                  <span className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
-                    {(p.start || p.end) && <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} />{fmtDate(p.start, lang)} – {fmtDate(p.end, lang)}</span>}
-                    {!!p.sessions && <span className="inline-flex items-center gap-1.5"><Layers size={14} />{p.sessions} {t.sessions}</span>}
-                    {!!p.hours && <span className="inline-flex items-center gap-1.5"><Clock3 size={14} />{p.hours} {t.hours}</span>}
-                    <span className="inline-flex items-center gap-1.5 font-medium text-ink"><Award size={14} />{p.issued} {t.issuedN}</span>
-                  </span>
-                  <Plus size={20} className="text-muted transition-transform duration-500 ease-out-expo group-open:rotate-45" />
-                </summary>
-                <div className="grid gap-6 border-t border-line-soft px-6 pb-7 pt-6 md:grid-cols-[1.3fr_1fr] lg:px-7">
-                  <div>
-                    <p className="text-[15px] leading-relaxed text-muted">{p.summary}</p>
-                    <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[14px]">
-                      <dt className="text-muted">{t.issuer}</dt><dd>{p.org}{p.team ? ` · ${p.team}` : ""}</dd>
-                      <dt className="text-muted">{t.instructor}</dt><dd>{p.instructor || "—"}</dd>
-                      {p.quiz && <><dt className="text-muted">Quiz</dt><dd>{p.quiz}</dd></>}
-                    </dl>
-                  </div>
-                  {p.skills?.length > 0 && (
-                    <div>
-                      <Kicker>{t.skills}</Kicker>
-                      <div className="mt-3 flex flex-wrap gap-2">{p.skills.map((s) => <span key={s} className="rounded-full border border-line bg-surface px-3 py-1 text-[13px]">{s}</span>)}</div>
-                    </div>
-                  )}
-                </div>
-              </details>
+            <Reveal key={p.id} delay={Math.min(i, 5) * 60}>
+              <ProgramRow p={p} t={t} open={open === p.id} toggle={() => setOpen(open === p.id ? null : p.id)} />
             </Reveal>
           ))}
         </div>
+        <p className="mt-5 text-[12.5px] text-faint">{t.pg.note}</p>
       </div>
     </section>
+  );
+}
+
+/* one program: a row that opens, smoothly, onto its description, three figures and its sample certificate */
+function ProgramRow({ p, t, open, toggle }) {
+  const g = t.pg;
+  const course = COURSES.find((c) => c.program === p.id);
+  const first = EXHIBITS.find((e) => e.course.program === p.id);
+  const tiers = course ? Object.keys(course.tiers) : [];
+  const gradN = p.grads ? (p.grads.excellence || 0) + (p.grads.completion || 0) : null;
+  const type = p.cert === false ? g.noCert : tiers.length ? tiers.map((x) => (x === "excellence" ? "Excellence" : "Participation")).join(" / ") : g.pending;
+  const id = `prog-${p.id}`;
+  const cards = [
+    [g.apps, p.apps ?? "—", p.accepted ? g.accepted(p.accepted) : g.appsN],
+    [g.grads, p.cert === false ? "—" : gradN ?? "—", p.cert === false ? g.noCert : gradN != null ? g.split(p.grads.excellence, p.grads.completion) : g.noData],
+    [g.type, type, null],
+  ];
+  return (
+    <div className={`rounded-xl border bg-raised transition-[box-shadow,border-color] duration-500 ${open ? "border-line-strong shadow-[0_30px_60px_-40px_rgba(16,50,74,.5)]" : "border-line"}`}>
+      <h3>
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={toggle}
+          className="flex w-full flex-wrap items-center gap-x-6 gap-y-3 p-5 text-left lg:px-7 lg:py-6">
+          <span className="w-[104px] shrink-0 rounded-md bg-seal px-2.5 py-1 text-center font-mono text-[12px] text-white">{p.id}</span>
+          <span className="display min-w-[220px] flex-1 text-[clamp(19px,2vw,25px)] leading-tight">{p.title}</span>
+          <span className="flex items-center gap-5 text-[13px] text-muted">
+            {p.apps != null && <span className="inline-flex items-center gap-1.5"><Users size={14} aria-hidden /><b className="num font-semibold text-ink">{p.apps}</b> {g.appsN}</span>}
+            <Plus size={20} aria-hidden className={`transition-transform duration-500 ease-out-expo ${open ? "rotate-45" : ""}`} />
+          </span>
+        </button>
+      </h3>
+      <div id={id} role="region" aria-label={p.title} className="grid transition-[grid-template-rows] duration-500 ease-out-expo" style={{ gridTemplateRows: open ? "1fr" : "0fr" }} inert={open ? undefined : ""}>
+        <div className="overflow-hidden">
+          <div className="border-t border-line-soft px-5 pb-6 pt-5 lg:px-7">
+            <p className="max-w-[720px] text-[15px] leading-relaxed text-muted">{g.desc[p.id] || p.summary}</p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              {cards.map(([k, v, sub]) => (
+                <div key={k} className="rounded-lg border border-line bg-surface p-4">
+                  <div className="text-[12.5px] text-muted">{k}</div>
+                  <div className={`mt-1.5 leading-tight text-ink ${typeof v === "number" ? "display num text-[30px]" : "text-[16px] font-semibold"}`}>{v}</div>
+                  {sub && <div className="mt-1 text-[12.5px] text-muted">{sub}</div>}
+                </div>
+              ))}
+            </div>
+            {first && (
+              <a href={`/museum#${first.key}`} onClick={(e) => { e.preventDefault(); history.pushState(null, "", `/museum#${first.key}`); dispatchEvent(new PopStateEvent("popstate")); scrollTo(0, 0); }}
+                className="link-u mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-seal">{g.see} <ArrowRight size={15} aria-hidden /></a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -1,8 +1,11 @@
 {
     "owner": {
-        "username": "huseynamanatov419-dot"
+        "username": "huseynamanatov419-dot",
+        "email": "huseynamanatov419@gmail.com"
     },
     "records": {
-        "A": ["216.198.79.1"]
+        "A": [
+            "216.198.79.1"
+        ]
     }
 }

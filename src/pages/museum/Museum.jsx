@@ -53,23 +53,23 @@ export default function Museum() {
   return (
     <>
       <TopNav sections={false} />
-      <main id="main" className="gallery relative flex min-h-[calc(100svh-64px)] flex-col overflow-hidden" data-fade={fade ? "on" : "off"}>
+      <main id="main" className="gallery relative overflow-hidden" data-fade={fade ? "on" : "off"}>
         <div className="drape" aria-hidden />
 
-        <header className="relative mx-auto max-w-[1100px] px-5 pt-5 text-center">
-          <p className="hall-kicker font-mono text-[11.5px] uppercase tracking-[0.2em] text-[#c9ad6e]">{m.hall} · {ORGANIZER} · {SEASON}</p>
-          <h1 className="display mx-auto mt-1.5 text-[clamp(22px,2.3vw,32px)] leading-[1.12] text-[#f3ead6]">{m.title}</h1>
+        <header className="relative mx-auto max-w-[900px] px-5 pt-10 text-center sm:pt-12">
+          <p className="font-mono text-[11.5px] uppercase tracking-[0.2em] text-[#c9ad6e]">{m.hall} · {ORGANIZER} · {SEASON}</p>
+          <h1 className="display mx-auto mt-3 max-w-[720px] text-[clamp(26px,3.4vw,44px)] leading-[1.08] text-[#f3ead6]">{m.title}</h1>
         </header>
 
-        <section aria-label={m.exhibit} className="relative mx-auto w-full max-w-[1080px] flex-1 px-4 pb-4 pt-3 sm:px-8">
+        <section aria-label={m.exhibit} className="relative mx-auto max-w-[1080px] px-4 pb-16 pt-8 sm:px-8">
           {/* the picture light, and the cone it throws */}
-          <div className="beam" style={{ top: 40 }} aria-hidden />
+          <div className="beam" style={{ top: 64 }} aria-hidden />
           <Lamp />
 
           <div className="relative grid grid-cols-1 items-center gap-4 sm:grid-cols-[auto_1fr_auto] sm:gap-6">
             <Arrow dir={-1} label={m.prev} onClick={() => show(idx - 1)} className="hidden sm:inline-flex" />
 
-            <figure className="gfit mx-auto w-full">
+            <figure className="mx-auto w-full max-w-[760px]">
               <div {...tilt} className="tilt gframe relative">
                 <div className="mat">
                   <div className="relative" style={{ aspectRatio: "640 / 452" }}>
@@ -86,28 +86,30 @@ export default function Museum() {
           </div>
 
           {/* the wall label */}
-          <div className={`mx-auto mt-4 max-w-[760px] text-center transition-opacity duration-300 ${fade ? "opacity-0" : "opacity-100"}`} aria-live="polite">
+          <div className={`mx-auto mt-9 max-w-[560px] text-center transition-opacity duration-300 ${fade ? "opacity-0" : "opacity-100"}`} aria-live="polite">
             <div className="flex items-center justify-center gap-4 sm:hidden">
               <Arrow dir={-1} label={m.prev} onClick={() => show(idx - 1)} />
               <span className="font-mono text-[12px] tracking-[0.18em] text-[#c9ad6e]">{String(idx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
               <Arrow dir={1} label={m.next} onClick={() => show(idx + 1)} />
             </div>
-            <h2 className="display mt-3 text-[clamp(18px,1.7vw,23px)] leading-tight text-[#f3ead6] sm:mt-0">
-              <span className="mr-3 hidden font-mono text-[11px] tracking-[0.18em] text-[#c9ad6e] sm:inline">{String(idx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>{c.title}
-            </h2>
-            <p className="mt-1 text-[13.5px] text-[#b9b2a2]">
-              <span className={ex.tier === "excellence" ? "text-[#e3c77f]" : "text-[#d9d2c2]"}>{tierName}</span>
-              {c.period ? ` · ${c.period}` : ""} · {c.signatories.map((s) => s.name).join(", ")}
+            <p className="mt-4 hidden font-mono text-[11.5px] uppercase tracking-[0.2em] text-[#c9ad6e] sm:mt-0 sm:block">
+              {m.exhibit} {String(idx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
             </p>
+            <h2 className="display mt-3 text-[clamp(22px,2.4vw,30px)] leading-tight text-[#f3ead6]">{c.title}</h2>
+            <p className="mt-2 text-[14.5px] text-[#b9b2a2]">
+              <span className={ex.tier === "excellence" ? "text-[#e3c77f]" : "text-[#d9d2c2]"}>{tierName}</span>
+              {c.period ? ` · ${c.period}` : ""} · {m.season} {SEASON}
+            </p>
+            <p className="mt-3 text-[13.5px] leading-relaxed text-[#8f897b]">{m.signed}: {c.signatories.map((s) => `${s.name} (${s.role})`).join(" · ")}</p>
           </div>
 
           {/* every exhibit of the season, as a rail of small frames */}
-          <nav aria-label={m.choose} className="mx-auto mt-3 max-w-[960px] overflow-x-auto pb-1">
+          <nav aria-label={m.choose} className="mx-auto mt-9 max-w-[960px] overflow-x-auto pb-2">
             <ul className="mx-auto flex w-max gap-3 px-1">
               {EXHIBITS.map((e, k) => (
                 <li key={e.key}>
                   <button type="button" onClick={() => show(k)} aria-current={k === idx} aria-label={`${e.course.title} · ${e.tier === "excellence" ? m.excellence : m.completion}`}
-                    className={`gthumb block w-[72px] overflow-hidden rounded-[2px] border border-[#3d2e12] bg-[#efe9dc] p-[3px] sm:w-[80px] ${k === idx ? "opacity-100" : "opacity-45 hover:-translate-y-0.5 hover:opacity-90"}`}>
+                    className={`gthumb block w-[84px] overflow-hidden rounded-[2px] border border-[#3d2e12] bg-[#efe9dc] p-[3px] sm:w-[96px] ${k === idx ? "opacity-100" : "opacity-45 hover:-translate-y-0.5 hover:opacity-90"}`}>
                     <img src={imgUrl(e.img, true)} alt="" loading="lazy" width="640" height="452" className="block aspect-[640/452] w-full object-cover" />
                   </button>
                 </li>
@@ -115,12 +117,13 @@ export default function Museum() {
             </ul>
           </nav>
 
-          <p className="mt-3 text-center">
+          <p className="mt-8 text-center">
             <a href="/" onClick={(e) => { e.preventDefault(); go("/"); setTimeout(() => document.getElementById("cid")?.focus(), 300); }}
               className="link-u inline-flex items-center gap-2 text-[14px] text-[#d9c189] hover:text-[#f0d996]">
               <ShieldCheck className="h-4 w-4" aria-hidden /> {m.verifyCta}
             </a>
           </p>
+          <p className="mt-3 text-center text-[12.5px] text-[#6f6a5e]">{m.note}</p>
         </section>
       </main>
       <Footer />
@@ -141,7 +144,7 @@ function Arrow({ dir, label, onClick, className = "" }) {
 /* a brass picture light: hood, two arms and the wall plate, lit from inside */
 function Lamp() {
   return (
-    <div className="pointer-events-none relative z-10 mx-auto -mb-3 h-[58px] w-[min(320px,64%)]" aria-hidden>
+    <div className="pointer-events-none relative z-10 mx-auto -mb-3 h-[74px] w-[min(320px,64%)]" aria-hidden>
       <span className="lamp-glow absolute left-[8%] right-[8%] top-[30px] h-[16px] rounded-full bg-[#ffd9a0]/70" />
       <svg viewBox="0 0 320 74" className="relative h-full w-full" preserveAspectRatio="none">
         <defs>

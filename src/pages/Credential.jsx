@@ -9,12 +9,15 @@ import { TopNav, Footer, Kicker, TierBadge, Button, CountUp } from "../ui.jsx";
 import Certificate from "../components/Certificate.jsx";
 import VerifyForm from "../components/VerifyForm.jsx";
 import QR from "../components/QR.jsx";
+import { isSpecimen } from "../core/specimen.js";
 
 export default function Credential({ id: raw }) {
   const { t } = useApp();
-  const id = normalize(raw);
+  const specimen = isSpecimen(raw);
+  const id = specimen ? "SPECIMEN" : normalize(raw);
   const [res, setRes] = useState(null);
   useEffect(() => {
+    if (specimen) return;
     if (id !== raw) history.replaceState(null, "", `/c/${id}`);
     setRes(null);
     verify(id).then(setRes).catch(() => setRes({ status: 500, error: "server" }));
@@ -30,9 +33,11 @@ export default function Credential({ id: raw }) {
       <TopNav sections={false} />
       <main className="mx-auto max-w-[1240px] px-5 pb-24 pt-8 sm:px-8 lg:pt-12">
         <button onClick={() => go("/")} className="no-print link-u inline-flex items-center gap-2 text-[14px] text-muted hover:text-ink"><ArrowLeft size={15} />{t.back}</button>
-        {!res && <Loading id={id} t={t} />}
-        {res?.credential && <Found res={res} />}
-        {res && !res.credential && <NotFound res={res} id={id} />}
+        {specimen ? <Specimen /> : <>
+          {!res && <Loading id={id} t={t} />}
+          {res?.credential && <Found res={res} />}
+          {res && !res.credential && <NotFound res={res} id={id} />}
+        </>}
       </main>
       <Footer />
     </div>
@@ -45,6 +50,29 @@ function Loading({ id, t }) {
       <span className="spin h-8 w-8 rounded-full border-2 border-line border-t-seal" />
       <div className="font-mono text-[13px] text-muted">{t.loading}</div>
       <div className="font-mono text-[15px] tracking-[0.06em]">{id}</div>
+    </div>
+  );
+}
+
+/* /c/SPECIMEN is where the QR code on every museum template leads */
+function Specimen() {
+  const { t } = useApp();
+  const s = t.specimen;
+  return (
+    <div className="mx-auto max-w-[680px] py-14">
+      <section role="alert" className="rounded-[14px] border border-[#e8c46a] bg-[#fdf6e3] p-6 sm:p-8">
+        <div className="flex items-start gap-4">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#fde2e3] text-[#c0050f]"><ShieldX size={24} aria-hidden /></div>
+          <div>
+            <h1 className="display text-[clamp(26px,3.6vw,38px)] leading-tight text-[#141413]">{s.title}</h1>
+            <div className="mt-2 font-mono text-[14px] tracking-[0.06em] text-[#a8040d]">SPECIMEN-SAMPLE</div>
+          </div>
+        </div>
+        <p className="mt-5 text-[16.5px] leading-relaxed text-[#2a2a28]">{s.body}</p>
+        <p className="mt-3 text-[14.5px] text-[#4a4a48]">{s.hint}</p>
+        <a href="/museum" onClick={(e) => { e.preventDefault(); go("/museum"); }} className="link-u mt-5 inline-block text-[14px] text-[#141413]">{s.museum}</a>
+      </section>
+      <div className="mt-10"><VerifyForm big={false} autoFocus /></div>
     </div>
   );
 }

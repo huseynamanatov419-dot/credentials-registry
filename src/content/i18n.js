@@ -101,6 +101,7 @@ export const T = {
     certOf: { excellence: "Certificate of Excellence", completion: "Certificate of Completion" },
     awarded: "is awarded to", forDone: "for successfully completing", withScore: "with a final quiz score of",
     notFoundTitle: "Bu kodla sertifikat yoxdur",
+    specimen: { title: "Bu, nümunə şablondur", body: "Bu sənəd IMechE ASOIU Muzey Qalereyasının nümunə şablonudur və heç bir şəxsə verilmiş rəsmi sertifikat deyil.", hint: "Real sertifikatın öz Credential ID-si olur. Onu aşağıda yoxlayın.", museum: "Muzeyə qayıt" },
     loading: "Reyestrdə axtarılır…",
     retry: "Yenidən yoxla",
     museum: {
@@ -231,6 +232,7 @@ export const T = {
     certOf: { excellence: "Certificate of Excellence", completion: "Certificate of Completion" },
     awarded: "is awarded to", forDone: "for successfully completing", withScore: "with a final quiz score of",
     notFoundTitle: "No certificate has this code",
+    specimen: { title: "This is a sample template", body: "This document is a sample template from the IMechE ASOIU Museum Gallery. It is not an official certificate issued to anyone.", hint: "A real certificate has its own Credential ID. Check it below.", museum: "Back to the museum" },
     loading: "Searching the registry…",
     retry: "Try again",
     museum: {

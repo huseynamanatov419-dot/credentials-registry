@@ -1,3 +1,4 @@
+import { guard } from "../../core/specimen.js";
 import { useEffect, useRef, useState } from "react";
 import { imgUrl } from "../../content/museum.js";
 
@@ -80,8 +81,8 @@ export default function Carousel({ items, active, onPick, onOpen, m }) {
                 onClick={() => (k === target ? onOpen?.() : pick(k))} onFocus={(ev) => ev.target.matches(":focus-visible") && pick(k)}
                 className={`ccard block w-full rounded-[3px] p-[5px] ${mid ? "is-mid" : ""}`}>
 {e.img ? (
-                  <img src={imgUrl(e.img, true)} alt="" width="640" height="452" loading="lazy" draggable="false"
-                    className="block w-full rounded-[1px] object-cover" style={{ aspectRatio: "640 / 452" }} />
+                  <img {...guard} src={imgUrl(e.img, true)} alt="" width="640" height="452" loading="lazy"
+                    className="specimen block w-full rounded-[1px] object-cover" style={{ aspectRatio: "640 / 452" }} />
                 ) : (
                   <span className="grid w-full place-items-center bg-[#f7f2e6] px-3 text-center" style={{ aspectRatio: "640 / 452" }}>
                     <span>

@@ -1,3 +1,4 @@
+import { guard } from "../core/specimen.js";
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../store.jsx";
 import { COURSES, imgUrl, SEASON } from "../content/museum.js";
@@ -38,9 +39,9 @@ export default function HeroCarousel() {
           {SLIDES.map((x, k) => (
             <div key={x.code} aria-hidden={k !== i} className="absolute inset-0 transition-opacity duration-[1200ms] ease-in-out" style={{ opacity: k === i ? 1 : 0 }}>
               {x.img ? (
-                <img src={imgUrl(x.img)} srcSet={`${imgUrl(x.img, true)} 640w, ${imgUrl(x.img)} 1400w`} sizes="(min-width: 1024px) 540px, 92vw"
+                <img {...guard} src={imgUrl(x.img)} srcSet={`${imgUrl(x.img, true)} 640w, ${imgUrl(x.img)} 1400w`} sizes="(min-width: 1024px) 540px, 92vw"
                   width="1400" height="989" alt={k === i ? `${x.title} · ${x.tier === "excellence" ? m.excellence : m.completion}` : ""}
-                  loading={k < 2 ? "eager" : "lazy"} decoding="async" className="block h-full w-full object-cover" />
+                  loading={k < 2 ? "eager" : "lazy"} decoding="async" className="specimen block h-full w-full object-cover" />
               ) : (
                 <div className="grid h-full w-full place-items-center bg-surface p-[8%] text-center">
                   <div>

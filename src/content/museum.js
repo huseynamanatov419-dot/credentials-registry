@@ -44,5 +44,5 @@ export const EXHIBITS = COURSES.flatMap((c) => {
   const t = Object.entries(c.tiers);
   return t.length ? t.map(([tier, v]) => ({ key: `${c.id}-${tier}`, course: c, tier, ...v })) : [{ key: c.id, course: c, tier: null, img: null, line: "" }];
 });
-export const imgUrl = (name, small) => (name ? `/museum/${name}${small ? "-sm" : ""}.webp` : "");
+export const imgUrl = (name, small) => (name ? `/museum/${name}${small ? "-sm" : ""}.webp?v=specimen1` : "");
 

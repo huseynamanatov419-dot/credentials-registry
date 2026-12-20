@@ -1,3 +1,4 @@
+import { guard } from "../core/specimen.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { go } from "../store.jsx";
@@ -67,7 +68,7 @@ export default function Trainings({ list, t }) {
       </ul>
       {/* the certificate that follows the cursor */}
       <div ref={float} className="tfloat" aria-hidden style={{ opacity: shown?.img && !fly ? 1 : 0 }}>
-        {shown?.img && <img src={imgUrl(shown.img, true)} alt="" width="640" height="452" className="block w-full rounded-[2px]" style={{ aspectRatio: "640 / 452" }} />}
+        {shown?.img && <img {...guard} src={imgUrl(shown.img, true)} alt="" width="640" height="452" className="specimen block w-full rounded-[2px]" style={{ aspectRatio: "640 / 452" }} />}
       </div>
     </div>
   );
@@ -128,8 +129,8 @@ function Row({ p, n, t, open, onToggle, onEnter, fly, onLanded }) {
               {s?.img ? (
                 <a href={`/museum?open=1#${s.key}`} onClick={toMuseum} aria-label={`${g.see}: ${p.title}`}
                   className="group block max-w-[460px] rounded-[3px] bg-white p-1.5 shadow-[0_20px_44px_-22px_rgba(20,20,19,.45)] transition-transform duration-500 ease-out-expo hover:-translate-y-1">
-                  <img ref={target} src={imgUrl(s.img, true)} srcSet={`${imgUrl(s.img, true)} 640w, ${imgUrl(s.img)} 1400w`} sizes="460px" alt="" width="640" height="452"
-                    loading="lazy" className="block w-full rounded-[2px]" style={{ aspectRatio: "640 / 452", opacity: landed ? 1 : 0, transition: "opacity .25s" }} />
+                  <img {...guard} ref={target} src={imgUrl(s.img, true)} srcSet={`${imgUrl(s.img, true)} 640w, ${imgUrl(s.img)} 1400w`} sizes="460px" alt="" width="640" height="452"
+                    loading="lazy" className="specimen block w-full rounded-[2px]" style={{ aspectRatio: "640 / 452", opacity: landed ? 1 : 0, transition: "opacity .25s" }} />
                 </a>
               ) : (
                 <div className="grid max-w-[460px] place-items-center rounded-[3px] border border-dashed border-line-strong bg-white/50 p-6 text-center text-[14px] text-muted" style={{ aspectRatio: "640 / 452" }}>
@@ -157,7 +158,7 @@ function Row({ p, n, t, open, onToggle, onEnter, fly, onLanded }) {
       {ghost && (
         <div aria-hidden className="pointer-events-none fixed left-0 top-0 z-30 rounded-[3px] bg-white p-1 shadow-[0_24px_50px_-18px_rgba(20,20,19,.45)]"
           style={{ width: ghost.w, transform: `translate3d(${ghost.x}px, ${ghost.y}px, 0) rotate(${ghost.r}deg)`, transition: ghost.go ? `transform .6s ${EASE}, width .6s ${EASE}` : "none" }}>
-          <img src={imgUrl(s.img, true)} alt="" className="block w-full rounded-[2px]" style={{ aspectRatio: "640 / 452" }} />
+          <img {...guard} src={imgUrl(s.img, true)} alt="" className="specimen block w-full rounded-[2px]" style={{ aspectRatio: "640 / 452" }} />
         </div>
       )}
     </li>

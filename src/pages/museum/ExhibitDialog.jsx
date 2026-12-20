@@ -1,3 +1,4 @@
+import { guard } from "../../core/specimen.js";
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, ShieldCheck, X } from "lucide-react";
 import { go } from "../../store.jsx";
@@ -43,7 +44,7 @@ export default function ExhibitDialog({ m, open, idx, onClose, onStep, onPick })
             <div className="mat">
               <div className="relative" style={{ aspectRatio: "640 / 452" }}>
                 {ex.img ? (
-                  <img key={ex.img} src={imgUrl(ex.img)} width="1400" height="990" alt={`${c.title} · ${tierName}`} className="ex-in absolute inset-0 h-full w-full bg-white object-cover" />
+                  <img {...guard} key={ex.img} src={imgUrl(ex.img)} width="1400" height="990" alt={`${c.title} · ${tierName}`} className="specimen ex-in absolute inset-0 h-full w-full bg-white object-cover" />
                 ) : (
                   <div className="ex-in absolute inset-0 grid place-items-center bg-[#f7f2e6] p-[8%] text-center">
                     <div>

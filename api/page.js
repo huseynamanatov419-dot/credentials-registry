@@ -11,12 +11,13 @@ export default async function handler(req, res) {
   try {
     const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0];
     shell ??= await fetch(`${proto}://${req.headers.host}/index.html`).then((r) => { if (!r.ok) throw new Error("shell " + r.status); return r.text(); });
-    const r = await lookup(req.query.id).catch(() => ({ status: 500 }));
+    const specimen = /^SPECIMEN(-?SAMPLE)?$/i.test(String(req.query.id || "").trim());
+    const r = specimen ? { id: "SPECIMEN" } : await lookup(req.query.id).catch(() => ({ status: 500 }));
     const c = r.credential, p = r.program;
     const id = r.id || String(req.query.id || "").slice(0, 40);
     const tierName = c?.tier === "excellence" ? "Certificate of Excellence" : "Certificate of Completion";
-    const title = c ? `${c.name} · ${p?.title || c.program}${c.revoked ? " (revoked)" : ""}` : "Certificate not found";
-    const desc = c
+    const title = specimen ? "Sample template, not a certificate" : c ? `${c.name} · ${p?.title || c.program}${c.revoked ? " (revoked)" : ""}` : "Certificate not found";
+    const desc = specimen ? "This is a sample template from the IMechE ASOIU Museum Gallery, not an official certificate issued to anyone." : c
       ? `${tierName} · ${c.revoked ? "revoked" : "verified"} credential ${c.id}, final quiz ${c.score}%. IMechE ASOIU Student Chapter, 2026/27.`
       : "No certificate has this credential ID.";
     const url = `${SITE}/c/${encodeURIComponent(id)}`;

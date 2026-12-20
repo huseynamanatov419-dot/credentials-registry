@@ -1,3 +1,4 @@
+import { guard } from "../../core/specimen.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { useApp, go } from "../../store.jsx";
@@ -13,7 +14,7 @@ import ExhibitDialog from "./ExhibitDialog.jsx";
 const keyIndex = () => Math.max(0, EXHIBITS.findIndex((e) => e.key === location.hash.slice(1)));
 
 export default function Museum() {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   const m = t.museum;
   const [idx, setIdx] = useState(keyIndex);
   const [fade, setFade] = useState(false);
@@ -58,6 +59,8 @@ export default function Museum() {
   const tierName = !ex.tier ? m.soon : ex.tier === "excellence" ? m.excellence : m.completion;
   return (
     <>
+      <p className="print-only specimen-print-note">{lang === "en" ? "The museum shows sample templates only and cannot be printed. A real certificate is printed from its own page: credentials-registry.vercel.app/c/<ID>." : "Muzey yalnız nümunə şablonlarını göstərir və çap olunmur. Real sertifikat öz səhifəsindən çap edilir: credentials-registry.vercel.app/c/<ID>."}</p>
+      <div className="museum-page contents">
       <TopNav sections={false} />
       <main id="main" className="gallery relative overflow-hidden" data-fade={fade ? "on" : "off"}>
         <div className="drape" aria-hidden />
@@ -80,9 +83,9 @@ export default function Museum() {
                 <div className="mat">
                   <div className="relative" style={{ aspectRatio: "640 / 452" }}>
                     {ex.img ? (
-                      <img key={ex.img} src={imgUrl(ex.img)} srcSet={`${imgUrl(ex.img, true)} 640w, ${imgUrl(ex.img)} 1400w`}
+                      <img {...guard} key={ex.img} src={imgUrl(ex.img)} srcSet={`${imgUrl(ex.img, true)} 640w, ${imgUrl(ex.img)} 1400w`}
                       sizes="(min-width: 1000px) 680px, 90vw" width="1400" height="989" alt={`${c.title} · ${tierName}`}
-                      className="sheet absolute inset-0 h-full w-full bg-white object-cover" />
+                      className="specimen sheet absolute inset-0 h-full w-full bg-white object-cover" />
                     ) : (
                       <div className="sheet absolute inset-0 grid place-items-center bg-[#f7f2e6] p-[8%] text-center">
                         <div>
@@ -145,6 +148,7 @@ export default function Museum() {
       </main>
       <Footer />
       <ExhibitDialog m={m} open={open} idx={idx} onClose={() => setOpen(false)} onStep={(d) => show(idx + d)} onPick={show} />
+      </div>
     </>
   );
 }

@@ -20,13 +20,13 @@ export default function Credential({ id: raw }) {
   }, [v.data, id]);
 
   return (
-    <div className="grain">
+    <div>
       <TopNav sections={false} />
-      <main id="main" className="mx-auto max-w-[1240px] px-5 pb-24 pt-8 sm:px-8 lg:pt-12">
+      <main id="main" className="mx-auto max-w-[1200px] px-5 pb-24 pt-8 sm:px-8 lg:pt-12">
         <button onClick={() => go("/")} className="no-print link-u inline-flex min-h-11 items-center gap-2 text-[14px] text-muted hover:text-ink"><ArrowLeft size={15} aria-hidden />{t.back}</button>
         {v.phase === "loading" && (
           <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center" role="status" aria-live="polite">
-            <span className="spin h-8 w-8 rounded-full border-2 border-line border-t-seal" aria-hidden />
+            <span className="spin h-8 w-8 rounded-full border-2 border-line border-t-ink" aria-hidden />
             <div className="text-[14px] text-muted">{t.loading}</div>
             <div className="font-mono text-[15px] tracking-[0.06em]">{id}</div>
           </div>

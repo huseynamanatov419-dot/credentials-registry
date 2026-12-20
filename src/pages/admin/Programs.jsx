@@ -26,7 +26,7 @@ export default function Programs({ a, progs, reload, say, guard, ask }) {
     <div className="mt-8">
       {!edit && <Button onClick={() => setEdit({ ...BLANK })}><Plus size={16} aria-hidden />{a.newProg}</Button>}
       {edit && (
-        <form onSubmit={save} className="rounded-xl border border-line bg-raised p-6 lg:p-8">
+        <form onSubmit={save} className="rounded-[10px] border border-line bg-raised p-6 lg:p-8">
           <h2 className="display text-[26px]">{exists ? a.editProg : a.newProg}</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {FIELDS.map(([k, type, ph]) => (
@@ -47,9 +47,9 @@ export default function Programs({ a, progs, reload, say, guard, ask }) {
       )}
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         {progs.map((p) => (
-          <div key={p.id} className="rounded-xl border border-line bg-raised p-6">
+          <div key={p.id} className="rounded-[10px] border border-line bg-raised p-6">
             <div className="flex items-start justify-between gap-3">
-              <span className="rounded bg-seal px-2 py-0.5 font-mono text-[12px] text-white">{p.id}</span>
+              <span className="rounded bg-ink px-2 py-0.5 font-mono text-[12px] text-white">{p.id}</span>
               <div className="flex gap-1">
                 <button className="grid h-10 w-10 place-items-center rounded text-muted hover:bg-sunk hover:text-ink" aria-label={`${a.edit} ${p.id}`} onClick={() => setEdit({ ...p, skills: (p.skills || []).join(", ") })}><Pencil size={15} aria-hidden /></button>
                 <button className="grid h-10 w-10 place-items-center rounded text-muted hover:bg-bad-tint hover:text-bad" aria-label={`${a.del} ${p.id}`} onClick={() => del(p.id)}><Trash2 size={15} aria-hidden /></button>

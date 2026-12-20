@@ -21,7 +21,7 @@ function Routes() {
 export default function App() {
   return (
     <AppProvider>
-      <a href="#main" className="fixed left-4 top-4 z-[70] -translate-y-24 rounded bg-seal px-4 py-2 text-white transition-transform focus:translate-y-0">Skip to content</a>
+      <a href="#main" className="fixed left-4 top-4 z-[70] -translate-y-24 rounded bg-ink px-4 py-2 text-white transition-transform focus:translate-y-0">Skip to content</a>
       <Routes />
     </AppProvider>
   );

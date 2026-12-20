@@ -17,20 +17,20 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-paper">
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-8">
-          <div className="flex items-center gap-4"><Logo /><span className="rounded bg-seal px-2 py-0.5 text-[12px] font-medium text-white">{a.badge}</span></div>
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-5 sm:px-8">
+          <div className="flex items-center gap-4"><Logo /><span className="rounded bg-ink px-2 py-0.5 text-[12px] font-medium text-white">{a.badge}</span></div>
           <div className="flex items-center gap-3">
             <LangSwitch />
             {auth.signed && st?.store && <Button variant="ghost" size="sm" onClick={auth.signOut}><LogOut size={15} aria-hidden />{a.signOut}</Button>}
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8">
+      <main id="main" className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8">
         {!st && <Spinner />}
         {st?.error && <ErrorBlock text={`${a.statusError} ${st.error}`} retry={auth.reload} retryLabel={a.retry} />}
         {st && !st.error && !st.store && (
-          <div className="mx-auto max-w-[620px] rounded-xl border border-line bg-raised p-8">
-            <Database className="text-seal" aria-hidden />
+          <div className="mx-auto max-w-[620px] rounded-[10px] border border-line bg-raised p-8">
+            <Database className="text-ink" aria-hidden />
             <h1 className="display mt-4 text-[30px] leading-tight">{a.noStoreTitle}</h1>
             <p className="mt-3 text-[15px] text-muted">{a.noStore}</p>
           </div>

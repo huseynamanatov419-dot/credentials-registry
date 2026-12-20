@@ -7,31 +7,31 @@ import { lookup } from "./_registry.js";
 const font = (f) => readFileSync(new URL(`./_fonts/${f}.woff`, import.meta.url));
 let FONTS;
 const fonts = () => (FONTS ??= [
-  ["Literata", "literata-latin-400-normal", 400, "normal"], ["LiterataX", "literata-latin-ext-400-normal", 400, "normal"],
-  ["Literata", "literata-latin-400-italic", 400, "italic"], ["LiterataX", "literata-latin-ext-400-italic", 400, "italic"],
-  ["Onest", "onest-latin-400-normal", 400, "normal"], ["OnestX", "onest-latin-ext-400-normal", 400, "normal"],
-  ["Onest", "onest-latin-600-normal", 600, "normal"], ["OnestX", "onest-latin-ext-600-normal", 600, "normal"],
-].map(([name, f, weight, style]) => ({ name, data: font(f), weight, style })));
+  ["Jakarta", "plus-jakarta-sans-latin-500-normal", 500], ["JakartaX", "plus-jakarta-sans-latin-ext-500-normal", 500],
+  ["Jakarta", "plus-jakarta-sans-latin-700-normal", 700], ["JakartaX", "plus-jakarta-sans-latin-ext-700-normal", 700],
+].map(([name, f, weight]) => ({ name, data: font(f), weight, style: "normal" })));
 
-const C = { paper: "#f3f0e8", ink: "#141d26", muted: "#55626d", seal: "#10324a", gold: "#8a6418", goldBright: "#d9a441", steel: "#52606c", ok: "#1e7a4f", bad: "#b0392a" };
+/* DESIGN.md §10: white sheet, red top rule, status pill, name, tier, program, score, ID */
+const C = { paper: "#ffffff", ink: "#0f172a", muted: "#475569", line: "#e2e8f0", red: "#e30613", redInk: "#b8050f", ok: "#15803d", okTint: "#f0fdf4", bad: "#b91c1c", badTint: "#fef2f2" };
 
 function card({ credential: c, program: p }) {
   const ex = c?.tier === "excellence";
-  const tint = c?.revoked ? "#6b747c" : ex ? C.gold : C.steel;
-  const state = !c ? null : c.revoked ? ["Revoked", C.bad] : ["Verified", C.ok];
-  return h("div", { style: { width: 1200, height: 630, display: "flex", background: C.paper, fontFamily: "Onest, OnestX", color: C.ink, position: "relative" } },
-    h("div", { style: { position: "absolute", top: 28, left: 28, width: 1144, height: 574, border: `2px solid ${ex ? "rgba(169,122,34,.55)" : "rgba(82,96,108,.45)"}`, borderRadius: 6, display: "flex" } }),
-    h("div", { style: { display: "flex", flexDirection: "column", padding: "76px 80px", flex: 1 } },
-      state && h("div", { style: { display: "flex", alignItems: "center", gap: 12, fontSize: 26, fontWeight: 600, color: state[1] } },
-        h("div", { style: { width: 18, height: 18, borderRadius: 9, background: state[1] } }), state[0]),
-      h("div", { style: { fontFamily: "Literata, LiterataX", fontStyle: "italic", fontSize: c && c.name.length > 22 ? 70 : 84, lineHeight: 1.04, marginTop: 34, maxWidth: 760 } }, c ? c.name : "Certificate not found"),
-      c && h("div", { style: { fontFamily: "Literata, LiterataX", fontSize: 38, color: ex ? C.gold : C.seal, marginTop: 22 } }, ex ? "Certificate of Excellence" : "Certificate of Completion"),
-      p && h("div", { style: { fontSize: 28, color: C.muted, marginTop: 14, maxWidth: 760, lineHeight: 1.3 } }, p.title),
-      h("div", { style: { marginTop: "auto", display: "flex", gap: 18, fontSize: 24, color: C.muted } }, c ? `Credential ID  ${c.id}` : "Check the code and try again")),
-    c && h("div", { style: { width: 330, display: "flex", alignItems: "center", justifyContent: "center" } },
-      h("div", { style: { width: 230, height: 230, borderRadius: 115, background: tint, display: "flex", alignItems: "center", justifyContent: "center", border: "10px solid rgba(255,255,255,.55)" } },
-        h("div", { style: { display: "flex", alignItems: "flex-start", color: "#fff", fontFamily: "Literata, LiterataX" } },
-          h("span", { style: { fontSize: 92, lineHeight: 1 } }, String(Math.round(c.score))), h("span", { style: { fontSize: 40, marginTop: 10 } }, "%")))));
+  const state = !c ? null : c.revoked ? ["Revoked", C.bad, C.badTint] : ["Verified", C.ok, C.okTint];
+  return h("div", { style: { width: 1200, height: 630, display: "flex", flexDirection: "column", background: C.paper, fontFamily: "Jakarta, JakartaX", color: C.ink, position: "relative" } },
+    h("div", { style: { position: "absolute", top: 0, left: 0, width: 1200, height: 10, background: C.red, display: "flex" } }),
+    h("div", { style: { display: "flex", flexDirection: "column", padding: "72px 80px 64px", flex: 1 } },
+      h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
+        h("div", { style: { display: "flex", alignItems: "center", gap: 14, fontSize: 26, fontWeight: 700 } },
+          h("div", { style: { width: 44, height: 44, borderRadius: 10, background: C.ink, display: "flex" } }), "Credentials Registry"),
+        state && h("div", { style: { display: "flex", alignItems: "center", gap: 10, fontSize: 24, fontWeight: 700, color: state[1], background: state[2], border: `2px solid ${state[1]}`, borderRadius: 999, padding: "8px 20px" } }, state[0])),
+      h("div", { style: { fontSize: c && c.name.length > 22 ? 64 : 76, fontWeight: 700, letterSpacing: "-0.035em", lineHeight: 1.04, marginTop: 56, maxWidth: 820 } }, c ? c.name : "Certificate not found"),
+      c && h("div", { style: { fontSize: 30, fontWeight: 700, color: ex ? C.redInk : C.muted, marginTop: 18 } }, ex ? "Certificate of Excellence" : "Certificate of Completion"),
+      p && h("div", { style: { fontSize: 26, fontWeight: 500, color: C.muted, marginTop: 10, maxWidth: 820 } }, p.title),
+      h("div", { style: { marginTop: "auto", display: "flex", alignItems: "flex-end", justifyContent: "space-between", borderTop: `2px solid ${C.line}`, paddingTop: 24 } },
+        h("div", { style: { fontSize: 24, fontWeight: 500, color: C.muted } }, c ? `Credential ID  ${c.id}` : "Check the code and try again"),
+        c && h("div", { style: { display: "flex", alignItems: "baseline", gap: 10 } },
+          h("span", { style: { fontSize: 72, fontWeight: 700, lineHeight: 1, color: c.revoked ? C.muted : ex ? C.red : C.ink, letterSpacing: "-0.03em" } }, `${Math.round(c.score)}%`),
+          h("span", { style: { fontSize: 22, color: C.muted } }, "final quiz")))));
 }
 
 export default async function handler(req, res) {

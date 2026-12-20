@@ -31,11 +31,11 @@ export default function AttachPdf({ a, prog, creds, onDone, guard }) {
     } catch (e) { guard(e); } finally { setBusy(false); setStep(""); }
   };
   return (
-    <section aria-labelledby="pdf-t" className="fadein mt-6 rounded-xl border border-line bg-raised p-6 lg:p-8">
+    <section aria-labelledby="pdf-t" className="fadein mt-6 rounded-[10px] border border-line bg-raised p-6 lg:p-8">
       <h3 id="pdf-t" className="display text-[24px]">{a.pdfTitle}</h3>
       <p className="mt-1.5 max-w-[760px] text-[14px] text-muted">{a.pdfLead}</p>
-      <label className={`mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line bg-surface px-6 py-10 text-center transition-colors focus-within:border-seal-2 hover:border-seal-2 ${busy ? "pointer-events-none opacity-60" : ""}`}>
-        <FileStack className="text-seal" aria-hidden /><span className="text-[15px] font-medium">{a.choosePdf}</span>
+      <label className={`mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[10px] border-2 border-dashed border-line bg-surface px-6 py-10 text-center transition-colors focus-within:border-ink-2 hover:border-ink-2 ${busy ? "pointer-events-none opacity-60" : ""}`}>
+        <FileStack className="text-ink" aria-hidden /><span className="text-[15px] font-medium">{a.choosePdf}</span>
         <span className="text-[13px] text-muted" aria-live="polite">{step || a.anyPages}</span>
         <input type="file" accept="application/pdf" className="sr-only" onChange={(e) => read(e.target.files[0])} />
       </label>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../store.jsx";
 import { COURSES, imgUrl, SEASON } from "../content/museum.js";
+import SealStamp from "./SealStamp.jsx";
 
 /* The hero's certificate: one real IMechE ASOIU certificate at a time, on a hairline frame with a quiet paper
    shadow. Every 4.5 s it fades to the next program's design. It holds still under the pointer, on focus, in a
@@ -32,7 +33,7 @@ export default function HeroCarousel() {
     <figure className="m-0 mx-auto max-w-[560px]" role="region" aria-roledescription="carousel" aria-label={t.heroShow}
       onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHeld(false)}>
-      <div className="paper-sheet relative overflow-hidden rounded-[4px] border border-line bg-raised p-2 sm:p-2.5">
+      <div className="paper-sheet relative rounded-[4px] border border-line bg-raised p-2 sm:p-2.5">
         <div className="relative overflow-hidden rounded-[2px]" style={{ aspectRatio: "640 / 452" }}>
           {SLIDES.map((x, k) => (
             <div key={x.code} aria-hidden={k !== i} className="absolute inset-0 transition-opacity duration-[1200ms] ease-in-out" style={{ opacity: k === i ? 1 : 0 }}>
@@ -51,6 +52,7 @@ export default function HeroCarousel() {
             </div>
           ))}
         </div>
+        <SealStamp turn={i} />
       </div>
 
       <figcaption className="mt-5 flex items-start justify-between gap-4">

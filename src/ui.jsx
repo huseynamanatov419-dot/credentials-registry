@@ -162,6 +162,38 @@ export function Footer() {
 /* opens the Feedback & Contact form from anywhere (the footer owns it) */
 export const openContact = () => dispatchEvent(new Event("cv:contact"));
 
+/* The tabs of the header: a carbon pill slides (with a little spring) under the active one, a faint pill
+   follows the pointer over the others. */
+function PillNav({ links, active, to, small = false }) {
+  const box = useRef(null);
+  const items = useRef([]);
+  const [pill, setPill] = useState(null);
+  const [hov, setHov] = useState(null);
+  const measure = (i) => { const el = items.current[i]; return el ? { x: el.offsetLeft, w: el.offsetWidth } : null; };
+  useEffect(() => {
+    const f = () => setPill(active >= 0 ? measure(active) : null);
+    f(); addEventListener("resize", f);
+    document.fonts?.ready?.then(f);
+    return () => removeEventListener("resize", f);
+  }, [active]);
+  const hp = hov != null && hov !== active ? measure(hov) : null;
+  return (
+    <ul ref={box} onPointerLeave={() => setHov(null)}
+      className={`relative flex w-max items-center rounded-full ${small ? "gap-0.5 p-0.5 text-[13px]" : "gap-1 border border-[#141413]/10 bg-white/45 p-1 text-[14px]"}`}>
+      <span aria-hidden className="pointer-events-none absolute inset-y-1 rounded-full bg-[#141413]/[.07] transition-[transform,width,opacity] duration-300 ease-out"
+        style={{ width: hp?.w || 0, transform: `translateX(${hp?.x || 0}px)`, opacity: hp ? 1 : 0, left: 0 }} />
+      <span aria-hidden className={`pill-active pointer-events-none absolute rounded-full bg-[#141413] shadow-[0_6px_16px_-8px_rgba(20,20,19,.6)] ${small ? "inset-y-0.5" : "inset-y-1"}`}
+        style={{ width: pill?.w || 0, transform: `translateX(${pill?.x || 0}px)`, opacity: pill ? 1 : 0, left: 0 }} />
+      {links.map(([pg, h, l], i) => (
+        <li key={l} ref={(el) => (items.current[i] = el)} onPointerEnter={() => setHov(i)}>
+          <a href={h ? `${pg}#${h}` : pg} onClick={(e) => to(e, pg, h)} aria-current={i === active ? (h ? "location" : "page") : undefined}
+            className={`relative z-10 inline-flex items-center whitespace-nowrap rounded-full transition-colors duration-300 ${small ? "h-8 px-3" : "h-9 px-4"} ${i === active ? "text-white" : "text-[#3d3d3b] hover:text-[#141413]"}`}>{l}</a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /* The header, after Halden Peaks: a small kicker over the mark on the left, plain words in the middle with
    the active one underlined, and search, admin, language and "Get in touch" on the right. It stays on top
    (sticky) and morphs: wide and fully transparent at the top of the page, compact frosted glass with a
@@ -195,14 +227,7 @@ export function TopNav() {
   };
   const links = [["/", "", t.nav.overview], ["/museum", "", t.museum.nav], ["/", "programs", t.nav.programs], ["/", "faq", t.nav.faq]];
   const on = (pg, h) => (h ? path === "/" && here === h : pg === "/" ? path === "/" && !here : path.startsWith(pg));
-  const Links = ({ className }) => (
-    <ul className={className}>
-      {links.map(([pg, h, l]) => (
-        <li key={l}><a href={h ? `${pg}#${h}` : pg} onClick={(e) => to(e, pg, h)} aria-current={on(pg, h) ? (h ? "location" : "page") : undefined}
-          className={`inline-block whitespace-nowrap border-b-[1.5px] pb-1 transition-colors duration-300 ${on(pg, h) ? "border-[#141413] text-[#141413]" : "border-transparent text-[#4a4a48] hover:text-[#141413]"}`}>{l}</a></li>
-      ))}
-    </ul>
-  );
+  const active = links.findIndex(([pg, h]) => on(pg, h));
   const icon = "grid h-9 w-9 place-items-center rounded-full text-[#141413] transition-colors hover:bg-white/60";
   return (
     <header className={`no-print sticky top-0 z-40 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-500 ease-out-expo ${compact ? "border-b border-[#c6c6c2] bg-[#dcdcd9]/70 backdrop-blur-[14px] backdrop-saturate-150" : "border-b border-transparent bg-transparent"}`}>
@@ -211,7 +236,7 @@ export function TopNav() {
           <span lang="en" className={`overflow-hidden font-mono text-[11px] uppercase tracking-[0.18em] text-[#4a4a48] transition-all duration-500 ease-out-expo ${compact ? "max-h-0 opacity-0" : "mb-1.5 max-h-4 opacity-100"}`}>Official verification registry</span>
           <Logo />
         </div>
-        <nav aria-label={t.nav.tabs} className="hidden justify-center md:flex"><Links className="flex items-center gap-7 text-[14.5px]" /></nav>
+        <nav aria-label={t.nav.tabs} className="hidden justify-center md:flex"><PillNav links={links} active={active} to={to} /></nav>
         <div className="col-start-3 flex items-center gap-1 sm:gap-2">
           <button type="button" onClick={search} aria-label={t.nav.search} title={t.nav.search} className={icon}><Search size={18} aria-hidden /></button>
           <a href="/admin" onClick={(e) => { e.preventDefault(); go("/admin"); }} aria-label={t.foot.admin} title={t.foot.admin} className={`${icon} hidden sm:grid`}><UserRound size={18} aria-hidden /></a>
@@ -221,7 +246,7 @@ export function TopNav() {
           <button type="button" onClick={openContact} className="ml-1 hidden h-10 items-center rounded-[3px] bg-[#141413] px-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#2a2a28] sm:inline-flex">{t.foot.getInTouch}</button>
         </div>
       </div>
-      <nav aria-label={t.nav.tabs} className={`overflow-x-auto px-5 md:hidden ${compact ? "pb-2" : "pb-3"}`}><Links className="flex w-max items-center gap-5 text-[13.5px]" /></nav>
+      <nav aria-label={t.nav.tabs} className={`overflow-x-auto px-4 md:hidden ${compact ? "pb-2" : "pb-3"}`}><PillNav links={links} active={active} to={to} small /></nav>
     </header>
   );
 }

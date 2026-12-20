@@ -202,26 +202,34 @@ function Programs({ reg }) {
   );
 }
 
-/* the season in four numbers, after the list of trainings */
+/* the season in four numbers, after the list of trainings: one tactile card each, with a thin bar that says
+   how much of the whole it is */
 function Stats() {
   const { t } = useApp();
   const S = SEASON_TOTALS;
+  const cards = [
+    [S.programs, (v) => Math.round(v), t.season.programs, 1, "#141413"],
+    [S.apps, (v) => Math.round(v), t.season.apps, 1, "#e30613"],
+    [S.grads, (v) => Math.round(v), t.season.grads, S.grads / S.apps, "#141413"],
+    [S.rate, (v) => `${v.toFixed(1)}%`, t.season.rate, S.rate / 100, "#e30613"],
+  ];
   return (
     <section id="stats" className="scroll-mt-24 border-b border-line">
       <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 lg:py-20">
-        {/* the season in four numbers */}
-        <Reveal>
-          <p className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-faint">{t.season.lead}</p>
-          <dl className="mt-4 grid grid-cols-2 border-y border-line md:grid-cols-4">
-            {[[S.programs, (v) => Math.round(v), t.season.programs], [S.apps, (v) => Math.round(v), t.season.apps], [S.grads, (v) => Math.round(v), t.season.grads], [S.rate, (v) => `${v.toFixed(1)}%`, t.season.rate]].map(([v, f, l], i) => (
-              <div key={l} className={`py-5 pr-4 ${i % 2 ? "border-l border-line pl-5" : ""} ${i >= 2 ? "border-t border-line md:border-t-0" : ""} ${i === 2 ? "md:border-l md:pl-5" : ""}`}>
-                <dd className="display num text-[clamp(28px,3.4vw,42px)] leading-none"><CountUp value={v} format={f} /></dd>
-                <dt className="mt-2 text-[13px] text-muted">{l}</dt>
+        <Reveal><p className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-faint">{t.season.lead}</p></Reveal>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {cards.map(([v, f, l, share, color], i) => (
+            <Reveal key={l} delay={i * 80}>
+              <div className="capsule h-full p-5 sm:p-6">
+                <p className="display num text-[clamp(32px,3.6vw,48px)] leading-none text-ink"><CountUp value={v} format={f} /></p>
+                <p className="mt-2 text-[13.5px] text-muted">{l}</p>
+                <div className="mt-5 h-[3px] overflow-hidden rounded-full bg-[#141413]/10" aria-hidden>
+                  <div className="capsule-bar h-full rounded-full" style={{ "--w": `${Math.round(share * 100)}%`, background: color }} />
+                </div>
               </div>
-            ))}
-          </dl>
-        </Reveal>
-
+            </Reveal>
+          ))}
+        </div>
         <p className="mt-5 text-[12.5px] text-faint">{t.pg.note}</p>
       </div>
     </section>
@@ -232,20 +240,31 @@ function Stats() {
 
 function Faq() {
   const { t } = useApp();
+  const [open, setOpen] = useState(null);
   return (
     <section id="faq" className="scroll-mt-16 border-b border-line">
       <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:py-28">
         <SectionHead k={t.faqKicker} title={t.faqTitle} />
-        <div className="divide-y divide-line border-y border-line">
-          {t.faq.map(([q, a]) => (
-            <details key={q} className="group py-1">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] font-medium [&::-webkit-details-marker]:hidden">
-                {q}<Plus size={18} className="shrink-0 text-muted transition-transform duration-500 ease-out-expo group-open:rotate-45" />
-              </summary>
-              <p className="pb-5 pr-8 text-[15px] leading-relaxed text-muted">{a}</p>
-            </details>
-          ))}
-        </div>
+        <ul className="flex flex-col gap-3">
+          {t.faq.map(([q, a], i) => {
+            const on = open === i, id = `faq-a-${i}`;
+            return (
+              <li key={q} className={`capsule ${on ? "is-open" : ""}`}>
+                <h3>
+                  <button type="button" aria-expanded={on} aria-controls={id} onClick={() => setOpen(on ? null : i)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[16px] font-medium text-ink sm:px-6 sm:py-5">
+                    {q}
+                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-300 ${on ? "bg-[#141413] text-white" : "bg-[#141413]/5 text-ink"}`}>
+                      <Plus size={16} aria-hidden className={`transition-transform duration-500 ease-out-expo ${on ? "rotate-45" : ""}`} /></span>
+                  </button>
+                </h3>
+                <div id={id} role="region" aria-label={q} className="grid transition-[grid-template-rows] duration-500 ease-out-expo" style={{ gridTemplateRows: on ? "1fr" : "0fr" }} inert={on ? undefined : ""}>
+                  <div className="overflow-hidden"><p className="px-5 pb-5 pr-14 text-[15px] leading-relaxed text-muted sm:px-6">{a}</p></div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

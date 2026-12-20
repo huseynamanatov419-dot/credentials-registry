@@ -5,8 +5,8 @@ import { createElement as h } from "react";
 import { lookup } from "./_registry.js";
 import { ipOf, limited } from "./_lib.js";
 
-const file = (f) => readFileSync(new URL(f, import.meta.url));
-const font = (f) => file(`./_fonts/${f}.woff`);
+/* the URLs are written out in full so Vercel's bundler sees the files and ships them with the function */
+const font = (f) => readFileSync(new URL(`./_fonts/${f}.woff`, import.meta.url));
 let FONTS, LOGO;
 /* the site's own type: Lora for names and figures, Onest for text, JetBrains Mono for IDs and labels
    (each face twice: the latin file, then latin-ext for ə, ş, ğ …) */
@@ -17,7 +17,7 @@ const fonts = () => (FONTS ??= [
   ["Onest", "onest-latin-600-normal", 600, "normal"], ["OnestX", "onest-latin-ext-600-normal", 600, "normal"],
   ["Mono", "jetbrains-mono-latin-500-normal", 500, "normal"], ["MonoX", "jetbrains-mono-latin-ext-500-normal", 500, "normal"],
 ].map(([name, f, weight, style]) => ({ name, data: font(f), weight, style })));
-const logo = () => (LOGO ??= `data:image/png;base64,${file("./_assets/imeche-logo.png").toString("base64")}`);
+const logo = () => (LOGO ??= `data:image/png;base64,${readFileSync(new URL("./_assets/imeche-logo.png", import.meta.url)).toString("base64")}`);
 
 /* DESIGN.md: architectural grey ground, white sheet, carbon text, IMechE red; gold only for Excellence */
 const C = { ground: "#DCDCD9", sheet: "#FFFFFF", line: "#C6C6C2", ink: "#141413", muted: "#4A4A48", faint: "#5C5C59", red: "#E30613", redInk: "#A8040D", gold: "#8A6410", ok: "#15803D", okTint: "#DCFCE7", bad: "#C0050F", badTint: "#FDE2E3", sunk: "#ECECEA" };

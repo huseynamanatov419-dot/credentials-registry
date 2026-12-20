@@ -6,7 +6,7 @@ import { fmtDate } from "../content/i18n.js";
 import { PASS } from "../core/id.js";
 import { TopNav, Footer, Kicker, Reveal, CountUp, TierBadge } from "../ui.jsx";
 import VerifyForm from "../components/VerifyForm.jsx";
-import Certificate from "../components/Certificate.jsx";
+import HeroCarousel from "../components/HeroCarousel.jsx";
 import { CATALOGUE, ORG } from "../content/programs.js";
 
 /* the season's nine programs, with what the registry knows about each (dates, counts); any program the
@@ -37,11 +37,6 @@ export default function Home() {
   );
 }
 
-/* sample records drawn in the hero: two certificates on a desk */
-const HERO_PROG = { title: "WellOps: Subsurface to Surface", org: ORG, instructor: "Madina Jafarova", role: "Chairperson" };
-const HERO_A = { id: "WELLOPS-0X96-QHA7", name: "Leyla Məmmədova", score: 96, tier: "excellence", issued: "2026-12-14" };
-const HERO_B = { id: "WELLOPS-RRHN-MT7V", name: "Murad Əliyev", score: 84, tier: "completion", issued: "2026-12-14" };
-
 function Hero({ reg }) {
   const { t } = useApp();
   const tot = reg?.totals;
@@ -64,18 +59,7 @@ function Hero({ reg }) {
         </div>
 
         <div className="col-span-12 lg:col-span-6">
-          <div className="rise relative mx-auto max-w-[560px] lg:mt-6" style={{ animationDelay: "300ms" }}>
-            <div className="absolute inset-x-6 top-10 rotate-[4deg] opacity-90 transition-transform duration-700 ease-out-expo">
-              <Certificate cred={HERO_B} program={HERO_PROG} t={t} compact />
-            </div>
-            <div className="relative rotate-[-2.4deg] transition-transform duration-700 ease-out-expo hover:rotate-0">
-              <Certificate cred={HERO_A} program={HERO_PROG} t={t} />
-              <div className="stamp absolute -right-3 -top-5 grid h-[72px] w-[72px] place-items-center rounded-full border-[3px] border-ok bg-white/85 text-center font-mono text-[8.5px] sm:h-[92px] sm:w-[92px] sm:text-[10px] font-semibold uppercase leading-tight tracking-[0.12em] text-ok shadow-lg">
-                <span><ShieldCheck size={22} className="mx-auto mb-1" />{t.verified}</span>
-              </div>
-            </div>
-            <div className="mt-14 text-center font-mono text-[11px] text-faint">{t.sampleNote.split(":")[0]}</div>
-          </div>
+          <div className="rise lg:mt-6" style={{ animationDelay: "300ms" }}><HeroCarousel /></div>
         </div>
 
         <div className="col-span-12">

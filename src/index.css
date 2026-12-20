@@ -177,3 +177,6 @@
 .label-in { animation: labelIn .55s cubic-bezier(0.22,1,0.36,1) both; }
 @keyframes labelIn { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .label-in { animation: none; } .carousel li { transition: none !important; } }
+
+@keyframes hcBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hc-sheet { box-shadow: 0 1px 2px rgba(16,50,74,.08), 0 22px 44px -22px rgba(16,50,74,.45); will-change: transform, opacity; }

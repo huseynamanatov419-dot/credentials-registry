@@ -3,6 +3,7 @@
 // is the same single-page app; people see no difference.
 import { lookup } from "./_registry.js";
 import { SITE } from "../src/core/brand.js";
+import { ipOf, limited } from "./_lib.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 let shell = null;
@@ -11,6 +12,7 @@ export default async function handler(req, res) {
   try {
     const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0];
     shell ??= await fetch(`${proto}://${req.headers.host}/index.html`).then((r) => { if (!r.ok) throw new Error("shell " + r.status); return r.text(); });
+    if (await limited("page", ipOf(req), 40, 60)) { res.setHeader("Retry-After", "60"); res.setHeader("Cache-Control", "no-store"); res.setHeader("Content-Type", "text/plain; charset=utf-8"); return res.status(429).end("Too many requests. Try again in a minute."); }
     const specimen = /^SPECIMEN(-?SAMPLE)?$/i.test(String(req.query.id || "").trim());
     const r = specimen ? { id: "SPECIMEN" } : await lookup(req.query.id).catch(() => ({ status: 500 }));
     const c = r.credential, p = r.program;
@@ -18,7 +20,7 @@ export default async function handler(req, res) {
     const tierName = c?.tier === "excellence" ? "Certificate of Excellence" : "Certificate of Completion";
     const title = specimen ? "Sample template, not a certificate" : c ? `${c.name} · ${p?.title || c.program}${c.revoked ? " (revoked)" : ""}` : "Certificate not found";
     const desc = specimen ? "This is a sample template from the IMechE ASOIU Museum Gallery, not an official certificate issued to anyone." : c
-      ? `${tierName} · ${c.revoked ? "revoked" : "verified"} credential ${c.id}, final quiz ${c.score}%. IMechE ASOIU Student Chapter, 2026/27.`
+      ? `${tierName} · ${c.revoked ? "revoked" : "verified"} credential ${c.id}, ${c.score != null ? `final quiz ${c.score}%.` : ""} IMechE ASOIU Student Chapter, 2026/27.`
       : "No certificate has this credential ID.";
     const url = `${SITE}/c/${encodeURIComponent(id)}`;
     const img = `${SITE}/api/og?id=${encodeURIComponent(id)}`;

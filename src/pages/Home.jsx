@@ -135,7 +135,7 @@ function How() {
                 {i === 2 && (
                   <div className="mt-5 flex gap-2"><TierBadge tier="excellence" t={t} /><TierBadge tier="completion" t={t} /></div>
                 )}
-                {i === 3 && <div className="mt-5 inline-block rounded border border-dashed border-line px-2 py-1 font-mono text-[12px] text-seal">WELLOPS-0X96-QHA7</div>}
+                {i === 3 && <div className="mt-5 inline-block rounded border border-dashed border-line px-2 py-1 font-mono text-[12px] text-seal">WELLOPS-0X96-QHAW</div>}
               </Reveal>
             );
           })}

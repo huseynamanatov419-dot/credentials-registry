@@ -66,9 +66,9 @@ export const DEMO_PROGS = Object.fromEntries(CATALOGUE.map((p) => [p.id, {
   id: p.id, title: p.title, org: ORG, team: "", start: "", end: "", sessions: 0, hours: 0, instructor: "", summary: p.summary, skills: [], quiz: "",
 }]));
 export const DEMO_CREDS = {
-  "WELLOPS-0X96-QHA7": { id: "WELLOPS-0X96-QHA7", program: "WELLOPS", name: "Leyla Mammadova", score: 96, issued: "2026-12-14" },
-  "ROBOTICS-0E91-VDGK": { id: "ROBOTICS-0E91-VDGK", program: "ROBOTICS", name: "Murad Aliyev", score: 84, issued: "2026-12-14" },
-  "AGENTIC-BPP1-NEXA": { id: "AGENTIC-BPP1-NEXA", program: "AGENTIC", name: "Nigar Hasanli", score: 91, issued: "2026-12-14", revoked: true, reason: "Issued twice by mistake; replaced by a new credential." },
+  "WELLOPS-0X96-QHAW": { id: "WELLOPS-0X96-QHAW", program: "WELLOPS", name: "Leyla Mammadova", score: 96, issued: "2026-12-14" },
+  "ROBOTICS-0E91-VDGM": { id: "ROBOTICS-0E91-VDGM", program: "ROBOTICS", name: "Murad Aliyev", score: 84, issued: "2026-12-14" },
+  "AGENTIC-BPP1-NEX1": { id: "AGENTIC-BPP1-NEX1", program: "AGENTIC", name: "Nigar Hasanli", score: 91, issued: "2026-12-14", revoked: true, reasonPublic: true, reason: "Issued twice by mistake; replaced by a new credential." },
 };
 for (const c of Object.values(DEMO_CREDS)) c.tier = tierOf(c.score);
 
@@ -106,5 +106,10 @@ export async function authed(tok) {
   } catch { return false; }
 }
 
-/* the public view of a credential: never the e-mail */
-export const pub = (c) => c && ({ id: c.id, program: c.program, name: c.name, score: c.score, tier: c.tier || tierOf(c.score), issued: c.issued, file: c.file || "", revoked: !!c.revoked, reason: c.revoked ? c.reason || "" : "" });
+/* the public view of a credential: never the e-mail; the grade only if the admin left it on (showGrade,
+   default on); a revocation reason only if the admin chose to publish it (reasonPublic, default off) */
+export const pub = (c) => c && ({
+  id: c.id, program: c.program, name: c.name, tier: c.tier || tierOf(c.score), issued: c.issued, file: c.file || "",
+  ...(c.showGrade === false ? { gradeHidden: true } : { score: c.score }),
+  revoked: !!c.revoked, reason: c.revoked && c.reasonPublic ? c.reason || "" : "",
+});

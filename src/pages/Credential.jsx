@@ -168,7 +168,7 @@ function Found({ res }) {
             <div className="display mt-2 text-[clamp(28px,3vw,38px)] leading-[1.05]">{c.name}</div>
             <div className="mt-4"><TierBadge tier={c.tier} t={t} size="lg" /></div>
 
-            <div className="mt-7">
+            {c.score != null && <div className="mt-7">
               <div className="flex items-end justify-between">
                 <Kicker>{t.result}</Kicker>
                 <span className="display num text-[44px] leading-none" style={{ color: ex ? "#a97a22" : "#10324A" }}><CountUp value={c.score} format={(v) => `${Math.round(v)}`} /><span className="text-[22px]">%</span></span>
@@ -181,7 +181,7 @@ function Found({ res }) {
                 <span className="absolute left-0">0</span>
                 <span className="absolute right-0 whitespace-nowrap font-semibold text-gold">{PASS}% · {t.threshold}</span>
               </div>
-            </div>
+            </div>}
           </div>
 
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 rounded-xl border border-line bg-raised text-[14px]">

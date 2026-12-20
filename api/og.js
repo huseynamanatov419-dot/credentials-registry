@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { ImageResponse } from "@vercel/og";
 import { createElement as h } from "react";
 import { lookup } from "./_registry.js";
+import { ipOf, limited } from "./_lib.js";
 
 const font = (f) => readFileSync(new URL(`./_fonts/${f}.woff`, import.meta.url));
 let FONTS;
@@ -28,18 +29,20 @@ function card({ credential: c, program: p }) {
       c && h("div", { style: { fontFamily: "Literata, LiterataX", fontSize: 38, color: ex ? C.gold : C.seal, marginTop: 22 } }, ex ? "Certificate of Excellence" : "Certificate of Completion"),
       p && h("div", { style: { fontSize: 28, color: C.muted, marginTop: 14, maxWidth: 760, lineHeight: 1.3 } }, p.title),
       h("div", { style: { marginTop: "auto", display: "flex", gap: 18, fontSize: 24, color: C.muted } }, c ? `Credential ID  ${c.id}` : "Check the code and try again")),
-    c && h("div", { style: { width: 330, display: "flex", alignItems: "center", justifyContent: "center" } },
+    c && c.score != null && h("div", { style: { width: 330, display: "flex", alignItems: "center", justifyContent: "center" } },
       h("div", { style: { width: 230, height: 230, borderRadius: 115, background: tint, display: "flex", alignItems: "center", justifyContent: "center", border: "10px solid rgba(255,255,255,.55)" } },
         h("div", { style: { display: "flex", alignItems: "flex-start", color: "#fff", fontFamily: "Literata, LiterataX" } },
-          h("span", { style: { fontSize: 92, lineHeight: 1 } }, String(Math.round(c.score))), h("span", { style: { fontSize: 40, marginTop: 10 } }, "%")))));
+          h("span", { style: { fontSize: 92, lineHeight: 1 } }, String(Math.round(c.score ?? 0))), h("span", { style: { fontSize: 40, marginTop: 10 } }, "%")))));
 }
 
 export default async function handler(req, res) {
   try {
+    /* cached at the edge, so only a cache miss counts; 40 a minute per address */
+    if (await limited("og", ipOf(req), 40, 60)) { res.setHeader("Retry-After", "60"); res.setHeader("Cache-Control", "no-store"); return res.status(429).end(); }
     const r = await lookup(req.query.id);
     const img = new ImageResponse(card(r.status === 200 ? r : {}), { width: 1200, height: 630, fonts: fonts() });
     res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
     res.status(200).end(Buffer.from(await img.arrayBuffer()));
   } catch (e) {
     console.error("og", e);

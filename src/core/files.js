@@ -148,7 +148,7 @@ export function idOnPage(text, known) {
   for (const m of String(text).toUpperCase().matchAll(ID_RE)) {
     const cand = normalize(`${m[1]}-${m[2]}-${m[3]}`);
     if (known.has(cand)) return cand;
-    if (!id && validate(cand) === "ok") id = cand;
+    if (!id && validate(cand) === "ok") id = cand; /* new IDs only: a legacy one must be known */
   }
   return id;
 }

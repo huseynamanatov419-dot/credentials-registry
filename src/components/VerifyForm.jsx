@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, ScanLine } from "lucide-react";
 import { useApp, go } from "../store.jsx";
-import { normalize, validate } from "../core/id.js";
+import { normalize, validate, lookupable } from "../core/id.js";
 
 /* the one input of the site: checks format and the check character before asking the server */
 export default function VerifyForm({ initial = "", big = true, autoFocus = false, samples = [], fieldId = "cid" }) {
@@ -13,7 +13,7 @@ export default function VerifyForm({ initial = "", big = true, autoFocus = false
     e?.preventDefault();
     const id = normalize(raw);
     const r = validate(id);
-    if (r !== "ok") { setErr(r === "typo" ? t.errTypo : t.errFormat); setShake((s) => s + 1); return; }
+    if (!lookupable(r)) { setErr(r === "typo" ? t.errTypo : t.errFormat); setShake((s) => s + 1); return; }
     setErr(""); go(`/c/${id}`);
   };
   return (

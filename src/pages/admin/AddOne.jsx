@@ -13,7 +13,7 @@ const bakuToday = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 1
 export default function AddOne({ a, progs, ensure, onDone, onClose, guard, initialProg }) {
   const { t } = useApp();
   const options = [...CATALOGUE.filter((c) => c.cert !== false), ...progs.filter((p) => !CATALOGUE.some((c) => c.id === p.id))];
-  const [f, setF] = useState({ name: "", program: initialProg || options[0]?.id || "", grade: "", issued: bakuToday(), email: "" });
+  const [f, setF] = useState({ name: "", program: initialProg || options[0]?.id || "", grade: "", issued: bakuToday(), email: "", showGrade: true });
   const [busy, setBusy] = useState(false);
   const g = parseFloat(String(f.grade).replace(",", "."));
   const okGrade = Number.isFinite(g) && g >= 0 && g <= 100;
@@ -21,7 +21,7 @@ export default function AddOne({ a, progs, ensure, onDone, onClose, guard, initi
     e.preventDefault(); setBusy(true);
     try {
       await ensure([f.program]);
-      const j = await admin("creds.import", { program: f.program, rows: [{ name: latinName(f.name), email: f.email, score: g }], issued: f.issued });
+      const j = await admin("creds.import", { program: f.program, rows: [{ name: latinName(f.name), email: f.email, score: g, showGrade: f.showGrade }], issued: f.issued });
       onDone(j.created[0]);
     } catch (er) { guard(er); } finally { setBusy(false); }
   };
@@ -45,6 +45,9 @@ export default function AddOne({ a, progs, ensure, onDone, onClose, guard, initi
           <input type="date" className="field mt-1.5" required value={f.issued} onChange={set("issued")} /></label>
         <label className="block md:col-span-2"><span className="text-[13px] font-medium">{a.email}</span>
           <input type="email" className="field mt-1.5" value={f.email} onChange={set("email")} /></label>
+        <label className="flex cursor-pointer items-center gap-3 md:col-span-2">
+          <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--color-seal)]" checked={f.showGrade} onChange={(e) => setF({ ...f, showGrade: e.target.checked })} />
+          <span className="text-[14px]">{a.showGrade}</span></label>
       </div>
       <Button className="mt-5" disabled={busy || !f.name.trim() || !okGrade || !f.program}>{busy && <Loader2 size={15} className="spin" aria-hidden />}{a.createOne}</Button>
     </form>

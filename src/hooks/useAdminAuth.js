@@ -7,8 +7,8 @@ export function useAdminAuth() {
   const [signed, setSigned] = useState(() => !!tokenStore.get());
   const load = useCallback(() => { setStatus(null); admin("status").then(setStatus).catch((e) => setStatus({ error: e.message })); }, []);
   useEffect(load, [load]);
-  const signIn = useCallback(async (password, first, remember = true) => {
-    const j = await admin(first ? "setup" : "login", { password });
+  const signIn = useCallback(async (password, first, remember = true, setupSecret = "") => {
+    const j = await admin(first ? "setup" : "login", first ? { password, setupSecret } : { password });
     tokenStore.set(j.token, remember); setSigned(true);
   }, []);
   const signOut = useCallback(() => { tokenStore.set(""); setSigned(false); }, []);

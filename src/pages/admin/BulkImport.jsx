@@ -18,6 +18,7 @@ export default function BulkImport({ a, progs, ensure, onDone, guard }) {
   const [fileName, setFileName] = useState("");
   const [paste, setPaste] = useState(false);
   const [date, setDate] = useState(bakuToday);
+  const [showGrade, setShowGrade] = useState(true);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(""), [err, setErr] = useState("");
   const inp = useRef(null);
@@ -44,7 +45,7 @@ export default function BulkImport({ a, progs, ensure, onDone, guard }) {
       let n = 0;
       for (const [k, list] of Object.entries(groups)) {
         const [program, issued] = k.split("|");
-        const j = await admin("creds.import", { program, rows: list, issued }); n += j.created.length;
+        const j = await admin("creds.import", { program, rows: list, issued, showGrade }); n += j.created.length;
       }
       reset(); onDone(n);
     } catch (e) { guard(e); } finally { setBusy(""); }
@@ -102,6 +103,7 @@ export default function BulkImport({ a, progs, ensure, onDone, guard }) {
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <Button disabled={!ready.length || !!busy} onClick={write}>{busy === "write" && <Loader2 size={15} className="spin" aria-hidden />}{a.writeAll(ready.length)}</Button>
             <label className="inline-flex items-center gap-2 text-[13px] text-muted">{a.fallbackDate}<input type="date" className="field !w-auto !py-1.5" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={showGrade} onChange={(e) => setShowGrade(e.target.checked)} />{a.showGrade}</label>
           </div>
         </div>
       )}

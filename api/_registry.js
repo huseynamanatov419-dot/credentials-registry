@@ -1,7 +1,7 @@
 // Reading the registry: shared by /api/verify and by the credential page's share card (/api/page, /api/og).
 import crypto from "node:crypto";
 import { redis, K, DEMO_PROGS, DEMO_CREDS, pub, ready } from "./_lib.js";
-import { normalize, validate, tierOf } from "../src/core/id.js";
+import { normalize, validate, lookupable, tierOf } from "../src/core/id.js";
 
 /* the registry is "live" once the admin has added anything; until then the sample records answer */
 export async function isLive() {
@@ -15,7 +15,7 @@ export async function isLive() {
 export async function lookup(raw, { count = false, ip = "" } = {}) {
   const id = normalize(raw);
   const v = validate(id);
-  if (v !== "ok") return { status: 400, error: v, id };
+  if (!lookupable(v)) return { status: 400, error: v, id };
   const live = await isLive();
   let c, p, views = 0;
   if (live) {
@@ -31,7 +31,8 @@ export async function lookup(raw, { count = false, ip = "" } = {}) {
   /* the three sample IDs on the home page always answer, marked as samples, so a visitor can try the check */
   let sample = !live;
   if (!c && DEMO_CREDS[id]) { c = DEMO_CREDS[id]; p = DEMO_PROGS[c.program]; views = 1; sample = true; }
-  if (!c) return { status: 404, error: "notfound", id, sample };
+  /* an ID that passes only the old check is real only if the registry has it; otherwise it is a typo */
+  if (!c) return v === "legacy" ? { status: 400, error: "typo", id } : { status: 404, error: "notfound", id, sample };
   return { status: 200, id, sample, credential: pub(c), program: p || null, views };
 }
 

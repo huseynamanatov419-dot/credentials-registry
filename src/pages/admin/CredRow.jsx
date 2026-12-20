@@ -27,8 +27,8 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
     } catch (e) { guard(e); } finally { setUp(false); if (inp.current) inp.current.value = ""; }
   };
   const revoke = async () => {
-    const reason = await ask({ title: a.revokeTitle, lead: a.revokeLead, input: a.reason, ok: a.revoke, cancel: a.cancel, danger: true });
-    if (reason) run("cred.revoke", { id: c.id, reason }, a.saved);
+    const r = await ask({ title: a.revokeTitle, lead: a.revokeLead, input: a.reason, check: a.reasonPublic, ok: a.revoke, cancel: a.cancel, danger: true });
+    if (r?.text) run("cred.revoke", { id: c.id, reason: r.text, reasonPublic: r.checked }, a.saved);
   };
   const del = async () => {
     if (await ask({ title: a.delTitle(c.id), lead: a.delLead, ok: a.del, cancel: a.cancel, danger: true })) run("cred.delete", { id: c.id }, a.deleted);
@@ -39,7 +39,8 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
       <td />
       <td className="font-mono text-[12.5px]">{c.id}</td>
       <td><input aria-label={a.th[1]} className="field !py-1.5" value={ed.name} onChange={(e) => setEd({ ...ed, name: e.target.value })} /></td>
-      <td><input aria-label={a.th[2]} className="field !w-24 !py-1.5 text-right" type="number" min="0" max="100" step="0.1" value={ed.score} onChange={(e) => setEd({ ...ed, score: e.target.value })} /></td>
+      <td><input aria-label={a.th[2]} className="field !w-24 !py-1.5 text-right" type="number" min="0" max="100" step="0.1" value={ed.score} onChange={(e) => setEd({ ...ed, score: e.target.value })} />
+        <label className="mt-1.5 flex cursor-pointer items-center justify-end gap-1.5 text-[12px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={ed.showGrade} onChange={(e) => setEd({ ...ed, showGrade: e.target.checked })} />{a.showGrade}</label></td>
       <td><TierBadge tier={tierOf(ed.score)} t={t} /></td>
       <td><input aria-label={a.th[4]} className="field !py-1.5" type="date" value={ed.issued} onChange={(e) => setEd({ ...ed, issued: e.target.value })} /></td>
       <td colSpan={2}><input aria-label="E-mail" type="email" className="field !py-1.5" placeholder="e-mail" value={ed.email} onChange={(e) => setEd({ ...ed, email: e.target.value })} /></td>
@@ -54,7 +55,7 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
       <td><input type="checkbox" aria-label={`${a.selOne}: ${c.name}`} className="h-4 w-4 accent-[var(--color-seal)]" checked={!!picked} onChange={onPick} /></td>
       <td className="whitespace-nowrap font-mono text-[12.5px]">{c.id}{c.revoked && <span className="ml-2 rounded bg-bad-tint px-1.5 py-0.5 font-sans text-[12px] text-bad">{a.revokedTag}</span>}</td>
       <td><div className="font-medium">{c.name}</div>{prog && <div className="text-[12.5px] text-seal">{prog}</div>}{c.email && <div className="text-[12.5px] text-muted">{c.email}</div>}</td>
-      <td className="num text-right font-medium">{c.score}%</td>
+      <td className="num text-right font-medium">{c.score}%{c.showGrade === false && <div className="font-sans text-[11.5px] font-normal text-muted">{a.gradeHidden}</div>}</td>
       <td><TierBadge tier={c.tier} t={t} /></td>
       <td className="whitespace-nowrap text-[13px] text-muted">{c.issued}</td>
       <td className="whitespace-nowrap">
@@ -68,7 +69,7 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
       <td className="num text-right text-[13px]">{c.views || 0}</td>
       <td className="whitespace-nowrap text-right">
         <a className="inline-grid h-10 w-10 place-items-center rounded text-muted hover:bg-sunk hover:text-ink" aria-label={a.open} title={a.open} href={`/c/${c.id}`} target="_blank" rel="noreferrer"><ExternalLink size={15} aria-hidden /></a>
-        <Icon label={a.edit} onClick={() => setEd({ name: c.name, score: c.score, issued: c.issued, email: c.email || "" })}><Pencil size={15} aria-hidden /></Icon>
+        <Icon label={a.edit} onClick={() => setEd({ name: c.name, score: c.score, issued: c.issued, email: c.email || "", showGrade: c.showGrade !== false })}><Pencil size={15} aria-hidden /></Icon>
         {c.revoked ? <Icon label={a.restore} tone="hover:bg-ok-tint hover:text-ok" onClick={() => run("cred.restore", { id: c.id }, a.saved)}><RotateCcw size={15} aria-hidden /></Icon>
           : <Icon label={a.revoke} tone="hover:bg-bad-tint hover:text-bad" onClick={revoke}><Ban size={15} aria-hidden /></Icon>}
         <Icon label={a.del} tone="hover:bg-bad-tint hover:text-bad" onClick={del}><Trash2 size={15} aria-hidden /></Icon>

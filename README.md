@@ -1,14 +1,17 @@
 # Credentials — certificate verification
 
-Every certificate gets a Credential ID such as `WELLOPS-0X96-QHA7`. Anyone can type it on the site (or scan the QR code)
+Every certificate gets a Credential ID such as `WELLOPS-0X96-QHAW`. Anyone can type it on the site (or scan the QR code)
 and see the holder, the quiz result, the certificate type, the program and the original certificate PDF.
 
 - 90% and above on the final quiz → **Certificate of Excellence**; below 90% → **Certificate of Completion**.
-- The last character of every ID is a check character, so a mistyped code is caught before any lookup.
+- The last character of every ID is a check character (Damm algorithm over GF(32)): every single mistyped character and
+  every swap of two neighbouring characters is caught before any lookup. `npm test` proves it on 3,600 IDs.
+  IDs issued before December 2026 used an older check; they still verify if they are in the registry.
 - Revoked certificates stay in the registry and show the reason in red.
 
 ## Admin (`/admin`)
-1. First visit: set the admin password (stored only as a scrypt hash).
+1. First visit: enter the setup secret (`ADMIN_SETUP_SECRET`) and choose the admin password (stored only as a scrypt hash).
+   Without that variable nobody can claim an empty registry.
 2. **Programs** → add the course (short code starts every ID).
 3. **Credentials → Add people** → paste name, e-mail, score from Google Sheets / Excel → IDs are created.
 4. **Canva CSV** → Canva → Bulk create (fields: Name, CredentialID, CertificateType, Score, IssueDate, VerifyURL).
@@ -17,6 +20,36 @@ and see the holder, the quiz result, the certificate type, the program and the o
    and the page is saved as that person's certificate.
 
 ## Deploy (Vercel)
-Vite site + functions in `api/`. Connect in Vercel → Storage: an **Upstash Redis** store (keys start with `cv:`)
-and a **Blob** store (files under `certs/`). Without a store the site shows sample records.
+Vite site + serverless functions in `api/`.
+
+**1. Connect two stores** (Vercel → the project → **Storage** → Connect):
+
+| Store | Used for | Variables Vercel adds |
+|---|---|---|
+| Upstash Redis | programs, credentials, view counts, admin password hash, rate limits (keys start with `cv:`) | `KV_REST_API_URL`, `KV_REST_API_TOKEN` (or `REGISTRY_KV_REST_API_URL` / `REGISTRY_KV_REST_API_TOKEN` with a `REGISTRY` prefix) |
+| Vercel Blob | the original certificate PDFs / images (under `certs/`) | `BLOB_READ_WRITE_TOKEN` |
+
+Without Redis the site runs on the three sample records; without Blob everything works except attaching files.
+
+**2. Environment variables** (Settings → Environment Variables, Production):
+
+| Variable | Needed | What it is |
+|---|---|---|
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | yes | added by connecting Upstash Redis |
+| `BLOB_READ_WRITE_TOKEN` | for PDFs | added by connecting Vercel Blob |
+| `ADMIN_SETUP_SECRET` | once | a long random string; `/admin` asks for it before the first password can be set. Remove it after setup if you like. |
+| `VITE_SITE_URL` | yes | the public address, e.g. `https://credentials-registry.vercel.app`; QR codes, LinkedIn and Canva links are built from it |
+| `SITE_URL` | yes | the same address, for the API (share cards and link previews) |
+
+**3. Redeploy.** Environment variables reach the site only on the next build (`VITE_` values are written into the
+JavaScript at build time): Deployments → the latest one → ⋯ → **Redeploy**.
+
+Limits and caching: `/api/verify`, `/api/og` and the `/c/:id` link-preview page allow 40 requests a minute per address
+(counted in Redis); share-card images are cached by the CDN for a day.
+
+Privacy: per certificate the admin chooses whether the grade is public ("Show the grade on the public page", on by default),
+and a revocation reason is public only when ticked while revoking.
+
+Tests: `npm test` (Node 20+, no extra packages).
+
 The organisation name is still empty: set it, the e-mail and social links in `src/core/brand.js`.

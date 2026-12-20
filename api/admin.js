@@ -1,6 +1,6 @@
 // POST /api/admin {action, token?, ...}
 //   status                       -> { store, files, claimed }
-//   setup {password}             -> { token }   (only while no password exists: the owner sets it once, on the site)
+//   setup {password, setupSecret} -> { token }  (only while no password exists, and only with ADMIN_SETUP_SECRET)
 //   login {password}             -> { token }
 //   with a token:
 //   password {password, next}    -> { token }   (change it; every other session ends)
@@ -8,18 +8,22 @@
 //   program.save {program}       -> { program }
 //   program.delete {id}          (only when it has no credentials)
 //   creds {program?}             -> { creds }   (with e-mail and view counts)
-//   creds.import {program, rows:[{name,email,score}], issued?}  -> { created }
-//   cred.update {id, patch:{name?,email?,score?,file?,issued?}}  -> { cred }
-//   cred.revoke {id, reason} / cred.restore {id} / cred.delete {id}
+//   creds.import {program, rows:[{name,email,score,showGrade?}], issued?, showGrade?}  -> { created }
+//   cred.update {id, patch:{name?,email?,score?,file?,issued?,showGrade?}}  -> { cred }
+//   cred.revoke {id, reason, reasonPublic?} / cred.restore {id} / cred.delete {id}
 //   feedback / feedback.read {id, read} / feedback.delete {id | ids}
 //   creds.delete {ids:[...]}    -> { deleted }   (many at once; their files go too)
 //   files.attach {pairs:[{id,file}]}
+import crypto from "node:crypto";
 import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ready, settled } from "./_lib.js";
 import { del as delBlob } from "@vercel/blob";
 import { makeId, tierOf, normalize } from "../src/core/id.js";
 import { latinName } from "../src/core/names.js";
 
 const today = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Baku date
+/* equal-time comparison of two strings of any length */
+const same = (a, b) => crypto.timingSafeEqual(crypto.createHash("sha256").update(String(a)).digest(), crypto.createHash("sha256").update(String(b)).digest());
+
 const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? s : "");
 
 export default async function handler(req, res) {
@@ -29,7 +33,7 @@ export default async function handler(req, res) {
   const ok = (j) => res.status(200).json(j), no = (code, msg) => res.status(code).json({ error: msg });
   try {
     await ready();
-    if (b.action === "status") return ok({ store: !!redis, files: !!process.env.BLOB_READ_WRITE_TOKEN, claimed: !!(redis && (await redis.get(K.admin))) });
+    if (b.action === "status") return ok({ store: !!redis, files: !!process.env.BLOB_READ_WRITE_TOKEN, claimed: !!(redis && (await redis.get(K.admin))), setupOpen: !!process.env.ADMIN_SETUP_SECRET });
     if (!redis) return no(503, "No store is connected yet. In Vercel open this project → Storage and connect the Upstash store, then redeploy.");
 
     if (b.action === "setup" || b.action === "login") {
@@ -38,6 +42,10 @@ export default async function handler(req, res) {
       const rec = await redis.get(K.admin);
       if (b.action === "setup") {
         if (rec) return no(409, "A password is already set. Sign in instead.");
+        /* nobody can claim an empty registry: the first password needs the secret set in Vercel */
+        const want = process.env.ADMIN_SETUP_SECRET || "";
+        if (!want) return no(403, "Setting the first password is switched off. Add ADMIN_SETUP_SECRET in Vercel → Settings → Environment Variables, redeploy, then enter it here.");
+        if (!same(b.setupSecret || "", want)) return no(403, "The setup secret is wrong.");
         if (!(await settled())) return no(503, "The registry is moving to its new database. Try again in a minute.");
         if (pw.length < 10) return no(400, "Use at least 10 characters.");
         const set = await redis.set(K.admin, { ...hashPw(pw), ver: 1, at: Date.now() }, { nx: true });
@@ -96,7 +104,8 @@ export default async function handler(req, res) {
           const name = latinName(clean(r.name, 120)), score = Math.round(Math.max(0, Math.min(100, Number(String(r.score).replace(",", ".")))) * 10) / 10;
           if (!name || !Number.isFinite(score)) continue;
           let id; do id = makeId(prog.id); while (have.has(id) || out[id]);
-          const c = { id, program: prog.id, name, email: clean(r.email, 160), score, tier: tierOf(score), issued, file: "", at: Date.now() };
+          const showGrade = (r.showGrade ?? b.showGrade) !== false;
+          const c = { id, program: prog.id, name, email: clean(r.email, 160), score, tier: tierOf(score), showGrade, issued, file: "", at: Date.now() };
           out[id] = c; created.push(c);
         }
         if (created.length) await redis.hset(K.cred, out);
@@ -110,6 +119,7 @@ export default async function handler(req, res) {
         if ("email" in p) c.email = clean(p.email, 160);
         if ("score" in p && Number.isFinite(+p.score)) { c.score = Math.max(0, Math.min(100, +p.score)); c.tier = tierOf(c.score); }
         if ("issued" in p && date(p.issued)) c.issued = p.issued;
+        if ("showGrade" in p) c.showGrade = p.showGrade !== false;
         if ("file" in p) {
           if (p.file !== "" && !ownBlob(p.file)) return no(400, "That file is not in this site's store.");
           if (c.file && c.file !== p.file && ownBlob(c.file)) { try { await delBlob(c.file); } catch (e) { console.error("blob delete", e); } }
@@ -130,7 +140,7 @@ export default async function handler(req, res) {
       case "cred.revoke": case "cred.restore": {
         const id = normalize(b.id), c = await redis.hget(K.cred, id);
         if (!c) return no(404, "No such credential.");
-        c.revoked = b.action === "cred.revoke"; c.reason = c.revoked ? clean(b.reason, 300) : "";
+        c.revoked = b.action === "cred.revoke"; c.reason = c.revoked ? clean(b.reason, 300) : ""; c.reasonPublic = c.revoked && b.reasonPublic === true;
         await redis.hset(K.cred, { [id]: c });
         return ok({ cred: c });
       }

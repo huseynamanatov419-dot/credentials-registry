@@ -25,7 +25,7 @@ export default function Certificate({ cred, program, t, className = "", compact 
         <div className="mx-auto mt-[1.6cqw] h-px w-[46cqw]" style={{ background: `linear-gradient(90deg,transparent,${gold},transparent)` }} />
         <div className="mt-[2cqw] text-[1.75cqw] text-muted">{t.forDone}</div>
         <div className="display mt-[0.6cqw] max-w-[64cqw] text-[2.6cqw] leading-tight text-ink">{program?.title || cred.program}</div>
-        {!compact && <div className="mt-[1.2cqw] text-[1.6cqw] text-muted">{t.withScore} <b className="num font-semibold text-ink">{cred.score}%</b></div>}
+        {!compact && cred.score != null && <div className="mt-[1.2cqw] text-[1.6cqw] text-muted">{t.withScore} <b className="num font-semibold text-ink">{cred.score}%</b></div>}
         <div className="mt-auto flex w-full items-end justify-between pb-[6.4cqw] text-left">
           <div className="w-[24cqw]">
             <div className="display border-b pb-[0.6cqw] text-[2.1cqw] italic text-ink" style={{ borderColor: gold }}>{program?.instructor || "—"}</div>
@@ -40,7 +40,7 @@ export default function Certificate({ cred, program, t, className = "", compact 
               <circle cx="50" cy="50" r="29" fill="none" stroke="#fff" strokeWidth="1" opacity=".7" />
               <text fontSize="8.2" fill="#fff" fontFamily="JetBrains Mono Variable, monospace" letterSpacing="2.2"><textPath href={`#sc-${cred.id}`}>{`${ex ? "EXCELLENCE" : "COMPLETION"} · VERIFIED · ${BRAND.short || "CREDENTIAL"} ·`}</textPath></text>
             </svg>
-            <span className="display relative text-[3.4cqw] text-white">{cred.score}<span className="text-[1.8cqw]">%</span></span>
+            {cred.score != null ? <span className="display relative text-[3.4cqw] text-white">{cred.score}<span className="text-[1.8cqw]">%</span></span> : <span className="display relative text-[2.2cqw] italic text-white">{ex ? "★" : "✓"}</span>}
           </div>
           <div className="flex w-[24cqw] items-end justify-end gap-[1.4cqw]">
             <div className="text-right">

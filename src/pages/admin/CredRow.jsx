@@ -5,6 +5,7 @@ import { admin } from "../../core/api.js";
 import { uploadCert } from "../../core/upload.js";
 import { tierOf } from "../../core/id.js";
 import { TierBadge } from "../../ui.jsx";
+import { latinName } from "../../core/names.js";
 
 const Icon = ({ label, tone = "", ...p }) => (
   <button type="button" aria-label={label} title={label} {...p}
@@ -43,7 +44,7 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
       <td><input aria-label={a.th[4]} className="field !py-1.5" type="date" value={ed.issued} onChange={(e) => setEd({ ...ed, issued: e.target.value })} /></td>
       <td colSpan={2}><input aria-label="E-mail" type="email" className="field !py-1.5" placeholder="e-mail" value={ed.email} onChange={(e) => setEd({ ...ed, email: e.target.value })} /></td>
       <td className="whitespace-nowrap text-right">
-        <Icon label={a.save} tone="text-ok hover:bg-ok-tint" onClick={async () => { await run("cred.update", { id: c.id, patch: ed }, a.saved); setEd(null); }}><Check size={16} aria-hidden /></Icon>
+        <Icon label={a.save} tone="text-ok hover:bg-ok-tint" onClick={async () => { await run("cred.update", { id: c.id, patch: { ...ed, name: latinName(ed.name) } }, a.saved); setEd(null); }}><Check size={16} aria-hidden /></Icon>
         <Icon label={a.cancel} onClick={() => setEd(null)}><X size={16} aria-hidden /></Icon>
       </td>
     </tr>

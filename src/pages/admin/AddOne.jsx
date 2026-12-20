@@ -4,6 +4,7 @@ import { useApp } from "../../store.jsx";
 import { admin } from "../../core/api.js";
 import { tierOf } from "../../core/id.js";
 import { CATALOGUE } from "../../content/programs.js";
+import { latinName, hasAzLetters } from "../../core/names.js";
 import { Button, TierBadge } from "../../ui.jsx";
 
 const bakuToday = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10);
@@ -20,7 +21,7 @@ export default function AddOne({ a, progs, ensure, onDone, onClose, guard, initi
     e.preventDefault(); setBusy(true);
     try {
       await ensure([f.program]);
-      const j = await admin("creds.import", { program: f.program, rows: [{ name: f.name, email: f.email, score: g }], issued: f.issued });
+      const j = await admin("creds.import", { program: f.program, rows: [{ name: latinName(f.name), email: f.email, score: g }], issued: f.issued });
       onDone(j.created[0]);
     } catch (er) { guard(er); } finally { setBusy(false); }
   };
@@ -33,7 +34,8 @@ export default function AddOne({ a, progs, ensure, onDone, onClose, guard, initi
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <label className="block"><span className="text-[13px] font-medium">{a.fullName}</span>
-          <input className="field mt-1.5" required value={f.name} onChange={set("name")} autoFocus /></label>
+          <input className="field mt-1.5" required value={f.name} onChange={set("name")} autoFocus aria-describedby="one-latin" />
+          <span id="one-latin" className="mt-1.5 block min-h-[18px] text-[12.5px] text-muted">{hasAzLetters(f.name) && a.willBe(latinName(f.name))}</span></label>
         <label className="block"><span className="text-[13px] font-medium">{a.progCol}</span>
           <select className="field mt-1.5" value={f.program} onChange={set("program")}>{options.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
         <label className="block"><span className="text-[13px] font-medium">{a.grade}</span>

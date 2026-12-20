@@ -89,7 +89,7 @@ export default function BulkImport({ a, progs, ensure, onDone, guard }) {
               <thead><tr>{a.th2.map((h, i) => <th key={i} scope="col" className={i === 2 ? "text-right" : ""}>{h}</th>)}</tr></thead>
               <tbody>{people.map((p, i) => (
                 <tr key={i} className={p.ok ? "" : "bg-bad-tint/40"}>
-                  <td className="font-medium">{p.name || "—"}</td>
+                  <td><div className="font-medium">{p.name || "—"}</div>{p.orig && <div className="text-[12px] text-muted">{a.wasName(p.orig)}</div>}</td>
                   <td className="text-[13px]">{p.program ? title(p.program) : <span className="text-bad">{p.progRaw || "—"}</span>}</td>
                   <td className="num text-right">{Number.isFinite(p.grade) ? `${p.grade}%` : "—"}</td>
                   <td>{p.tier && <TierBadge tier={p.tier} t={t} />}</td>

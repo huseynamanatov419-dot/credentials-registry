@@ -2,6 +2,7 @@
 export const A = {
   az: {
     badge: "İdarə paneli", signOut: "Çıxış",
+    wasName: (o) => `əvvəl: ${o}`, willBe: (n) => `Sertifikatda belə yazılacaq: ${n}`,
     enter: "Parolu daxil et", remember: "Məni bu cihazda yadda saxla", rememberHint: "7 gün ərzində yenidən parol soruşulmayacaq. Ortaq kompüterdə işarələməyin.",
     allProgs: "Bütün proqramlar", progCol: "Proqram",
     drop: "Excel / CSV faylını bura at və ya seç", dropHint: "Sütunlar: Full Name · Program · Grade · Issue Date. Excel (.xlsx) və CSV olur.", dropOr: "və ya cədvəldən yapışdır",
@@ -67,6 +68,7 @@ export const A = {
   },
   en: {
     badge: "Admin", signOut: "Sign out",
+    wasName: (o) => `was: ${o}`, willBe: (n) => `On the certificate: ${n}`,
     enter: "Enter the password", remember: "Remember me on this device", rememberHint: "You won't be asked again for 7 days. Leave it off on a shared computer.",
     allProgs: "All programs", progCol: "Program",
     drop: "Drop an Excel / CSV file here, or choose one", dropHint: "Columns: Full Name · Program · Grade · Issue Date. Excel (.xlsx) and CSV both work.", dropOr: "or paste from a sheet",

@@ -16,6 +16,7 @@
 import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ready, settled } from "./_lib.js";
 import { del as delBlob } from "@vercel/blob";
 import { makeId, tierOf, normalize } from "../src/core/id.js";
+import { latinName } from "../src/core/names.js";
 
 const today = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Baku date
 const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? s : "");
@@ -91,7 +92,7 @@ export default async function handler(req, res) {
         const have = new Set(Object.keys((await redis.hgetall(K.cred)) || {}));
         const issued = date(b.issued) || today(), out = {}, created = [];
         for (const r of rows) {
-          const name = clean(r.name, 120), score = Math.round(Math.max(0, Math.min(100, Number(String(r.score).replace(",", ".")))) * 10) / 10;
+          const name = latinName(clean(r.name, 120)), score = Math.round(Math.max(0, Math.min(100, Number(String(r.score).replace(",", ".")))) * 10) / 10;
           if (!name || !Number.isFinite(score)) continue;
           let id; do id = makeId(prog.id); while (have.has(id) || out[id]);
           const c = { id, program: prog.id, name, email: clean(r.email, 160), score, tier: tierOf(score), issued, file: "", at: Date.now() };
@@ -104,7 +105,7 @@ export default async function handler(req, res) {
         const id = normalize(b.id), c = await redis.hget(K.cred, id);
         if (!c) return no(404, "No such credential.");
         const p = b.patch || {};
-        if ("name" in p) c.name = clean(p.name, 120) || c.name;
+        if ("name" in p) c.name = latinName(clean(p.name, 120)) || c.name;
         if ("email" in p) c.email = clean(p.email, 160);
         if ("score" in p && Number.isFinite(+p.score)) { c.score = Math.max(0, Math.min(100, +p.score)); c.tier = tierOf(c.score); }
         if ("issued" in p && date(p.issued)) c.issued = p.issued;

@@ -4,6 +4,7 @@ import QRCode from "qrcode";
 import { verifyUrl } from "./brand.js";
 import { normalize, validate, tierOf } from "./id.js";
 import { CATALOGUE } from "../content/programs.js";
+import { latinName } from "./names.js";
 
 export function parseTable(text) {
   const src = String(text || "").replace(/^\uFEFF/, "").trim();
@@ -67,12 +68,12 @@ export function toBulk(rows, extra = [], fallbackDate = "") {
     gi = find(/grade|score|^bal|nəticə|result|faiz|%/), di = find(/date|tarix/), ei = find(/mail|e-?poçt/);
   if (ni < 0 || gi < 0) return [];
   return rows.slice(1).map((r) => {
-    const name = String(r[ni] || "").trim(), progRaw = pi >= 0 ? String(r[pi] || "").trim() : "";
+    const orig = String(r[ni] || "").trim(), name = latinName(orig), progRaw = pi >= 0 ? String(r[pi] || "").trim() : "";
     const grade = parseFloat(String(r[gi] ?? "").replace("%", "").replace(",", "."));
     const date = (di >= 0 && toIsoDate(r[di])) || fallbackDate;
     const program = matchProgram(progRaw, extra);
     const ok = !!name && Number.isFinite(grade) && grade >= 0 && grade <= 100 && !!program && !!date;
-    return { name, email: ei >= 0 ? String(r[ei] || "").trim() : "", progRaw, program, grade, date, tier: Number.isFinite(grade) ? tierOf(grade) : null, ok,
+    return { name, orig: orig !== name ? orig : "", email: ei >= 0 ? String(r[ei] || "").trim() : "", progRaw, program, grade, date, tier: Number.isFinite(grade) ? tierOf(grade) : null, ok,
       why: !name ? "name" : !Number.isFinite(grade) || grade < 0 || grade > 100 ? "grade" : !program ? "program" : !date ? "date" : "" };
   }).filter((x) => x.name || x.progRaw);
 }

@@ -72,6 +72,8 @@ export const T = {
       about: "IMechE (Institution of Mechanical Engineers) ASOIU Student Chapter: sertifikatların rəsmi reyestri və yoxlanma xidməti.",
       links: "Keçidlər", overview: "Ümumi baxış", museum: "Muzey", aboutUs: "Haqqımızda", feedback: "Rəy və əlaqə",
       follow: "Bizi izləyin", admin: "İdarə paneli", contact: "Əlaqə",
+      colMission: "Missiya", colChannels: "Əlaqə və şəbəkələr", colPlace: "Ünvan", colQuick: "Qısa rəy", getInTouch: "Əlaqə saxla",
+      address: "ASOIU, Azadlıq prospekti 20, Bakı", quickPh: "Fikrinizi yazın…", quickSend: "Göndər", quickDone: "Göndərildi. Təşəkkür edirik.",
     },
     fb: {
       title: "Rəy və əlaqə", lead: "Təklifiniz, sualınız və ya sertifikatınızda düzəliş varsa, yazın. Komanda cavabı göstərdiyiniz ünvana göndərəcək.",
@@ -200,6 +202,8 @@ export const T = {
       about: "IMechE (Institution of Mechanical Engineers) ASOIU Student Chapter: the official credentials and verification registry.",
       links: "Links", overview: "Overview", museum: "Museum", aboutUs: "About us", feedback: "Feedback & Contact",
       follow: "Follow us", admin: "Admin", contact: "Get in touch",
+      colMission: "Mission", colChannels: "Contact & channels", colPlace: "Where we are", colQuick: "Quick feedback", getInTouch: "Get in touch",
+      address: "ASOIU, 20 Azadliq Ave, Baku", quickPh: "Write your thought…", quickSend: "Send", quickDone: "Sent. Thank you.",
     },
     fb: {
       title: "Feedback & Contact", lead: "A suggestion, a question or a correction to your certificate? Write to us; the team will answer at the address you give.",

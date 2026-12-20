@@ -202,15 +202,9 @@
 .paper-sheet { box-shadow: 0 1px 1px rgba(17, 19, 21, 0.04), 0 2px 4px rgba(17, 19, 21, 0.04), 0 18px 40px -18px rgba(17, 19, 21, 0.22); }
 
 /* the ground: architectural grey with a soft fall of light from the top */
-body { background: linear-gradient(180deg, #d6d6d4 0%, #dcdcd9 38%, #dfdfdc 100%) fixed; }
+body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), transparent 70%) no-repeat, #dcdcd9; background-size: 100% 100vh, auto; }
 /* IMechE red is for fills; as small text it needs its darker step to read on grey */
 .text-seal, .hover\:text-seal:hover { color: #a8040d; }
-/* One Birdcage Walk, drawn in pencil, behind the whole overview; it drifts down slowly as the page scrolls */
-.hq-sketch { position: fixed; inset: auto 0 0 0; height: 100vh; z-index: -1; pointer-events: none;
-  background: url("/imeche-hq.webp") center bottom / cover no-repeat; opacity: .08; mix-blend-mode: multiply;
-  filter: grayscale(1) contrast(1.4) brightness(1.05); will-change: transform; }
-.over-sketch { position: relative; z-index: 1; }
-@media (prefers-reduced-motion: reduce) { .hq-sketch { transform: none !important; } }
 /* trainings: the row lifts on hover, the certificate follows the cursor */
 .trow { transition: background-color .35s var(--ease); }
 .trow:hover, .trow[data-open="true"] { background-color: rgba(255, 255, 255, 0.55); }

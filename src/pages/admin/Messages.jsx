@@ -55,7 +55,7 @@ export default function Messages({ a, say, guard, ask, onCount }) {
                       <span className="font-mono text-[12px] text-faint">{fmt(m.at)}</span>
                     </div>
                     <div className="mt-2 text-[15px] font-semibold">{m.name || a.msg.noName}</div>
-                    <div className="text-[13.5px]">{href ? <a href={href} target="_blank" rel="noopener noreferrer" className="link-u text-seal">{m.contact}</a> : <span className="text-muted">{m.contact}</span>}</div>
+                    <div className="text-[13.5px]">{href ? <a href={href} target="_blank" rel="noopener noreferrer" className="link-u text-seal">{m.contact}</a> : <span className="text-muted">{m.contact || "—"}</span>}</div>
                   </div>
                   <div className="flex shrink-0 gap-1">
                     {href && /^mailto:/.test(href) && <a href={href} className="grid h-9 w-9 place-items-center rounded text-muted hover:bg-sunk hover:text-ink" aria-label={a.msg.reply} title={a.msg.reply}><Mail size={16} aria-hidden /></a>}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ClipboardCheck, Percent, Award, Send, ShieldCheck, Hash, Ban, FileCheck2, Plus } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { programs as fetchPrograms } from "../core/api.js";
@@ -22,21 +22,8 @@ function season(reg) {
 export default function Home() {
   const [reg, setReg] = useState(null);
   useEffect(() => { fetchPrograms().then(setReg).catch(() => setReg({ programs: [], sample: true })); }, []);
-  const sketch = useRef(null);
-  /* the pencil drawing of One Birdcage Walk drifts down slowly as the page scrolls */
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    const f = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      if (sketch.current) sketch.current.style.transform = `translate3d(0, ${(scrollY / max) * 14}vh, 0)`;
-    }); };
-    f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f);
-    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", f); removeEventListener("resize", f); };
-  }, []);
   return (
     <div className="grain">
-      <div ref={sketch} className="hq-sketch" aria-hidden />
       <TopNav />
       <Hero reg={reg} />
       <Ticker reg={reg} />

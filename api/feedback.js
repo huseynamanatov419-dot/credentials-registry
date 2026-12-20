@@ -18,10 +18,11 @@ export default async function handler(req, res) {
     if (b.website) return res.status(200).json({ ok: true }); // a bot filled the hidden field: say yes, keep nothing
     if (await limited("feedback", ipOf(req), 5, 600)) { res.setHeader("Retry-After", "600"); return res.status(429).json({ error: "busy" }); }
     const m = {
-      name: clean(b.name, 120), contact: clean(b.contact, 200), category: CATS.includes(b.category) ? b.category : "other",
+      name: clean(b.name, 120), contact: clean(b.contact, 200), source: b.source === "footer" ? "footer" : "form", category: CATS.includes(b.category) ? b.category : "other",
       message: String(b.message ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, 4000),
     };
-    if (!m.contact || m.message.length < 5) return res.status(400).json({ error: "fields" });
+    /* the footer's one-line form sends no contact; the full form always does */
+    if (m.message.length < 5 || (b.source !== "footer" && !m.contact)) return res.status(400).json({ error: "fields" });
     const id = `${Date.now().toString(36)}-${crypto.randomBytes(4).toString("hex")}`;
     await redis.hset(K.feedback, { [id]: { id, ...m, at: new Date().toISOString(), read: false } });
     /* keep the store small: past the cap, the oldest go */

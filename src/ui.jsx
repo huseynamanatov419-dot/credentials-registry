@@ -14,13 +14,17 @@ export function Logo({ dark = false, className = "" }) {
   );
 }
 
+/* AZ / EN as words: the active language in carbon with a thin rule under it, the other in grey */
 export function LangSwitch({ dark = false }) {
   const { lang, setLang } = useApp();
   return (
-    <div className={`flex rounded-full border p-0.5 font-mono text-[11px] ${dark ? "border-white/20" : "border-line"}`}>
-      {["az", "en"].map((l) => (
-        <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
-          className={`rounded-full px-2.5 py-1 uppercase transition-colors ${lang === l ? (dark ? "bg-white text-seal" : "bg-seal text-white") : dark ? "text-white/70 hover:text-white" : "text-muted hover:text-ink"}`}>{l}</button>
+    <div className={`flex items-center gap-1.5 text-[13px] tracking-[0.06em] ${dark ? "text-white/60" : "text-[#6e6e6b]"}`} role="group" aria-label="Language">
+      {["az", "en"].map((l, i) => (
+        <span key={l} className="flex items-center gap-1.5">
+          {i > 0 && <span aria-hidden>/</span>}
+          <button type="button" onClick={() => setLang(l)} aria-pressed={lang === l}
+            className={`min-h-8 uppercase transition-colors ${lang === l ? `font-semibold underline decoration-[1.5px] underline-offset-[6px] ${dark ? "text-white" : "text-[#141413]"}` : dark ? "hover:text-white" : "hover:text-[#141413]"}`}>{l}</button>
+        </span>
       ))}
     </div>
   );
@@ -77,59 +81,81 @@ export function TierBadge({ tier, t, size = "md" }) {
   );
 }
 
-const LinkedInIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11Z" /></svg>
-);
-const InstagramIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" /></svg>
-);
-
-/* the footer: the Institution's motto and what this site is, quick links, the two channels, and the
-   Feedback & Contact form */
+/* The footer, editorial and wide: four columns (mission, channels, where we are, a one-line message),
+   then the chapter's name set across the full width in Lora, then the small print. */
 export function Footer() {
   const { t } = useApp();
   const f = t.foot;
   const [fb, setFb] = useState(false);
-  useEffect(() => { const f = () => setFb(true); addEventListener("cv:contact", f); return () => removeEventListener("cv:contact", f); }, []);
-  const nav = (e, to, hash) => { e.preventDefault(); go(to); setTimeout(() => (hash ? document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }) : scrollTo(0, 0)), 80); };
-  const social = [["LinkedIn", BRAND.links.linkedin, LinkedInIcon], ["Instagram", BRAND.links.instagram, InstagramIcon]].filter(([, u]) => u);
+  const [msg, setMsg] = useState("");
+  const [sent, setSent] = useState(""); // "" | sending | done | error | busy
+  useEffect(() => { const h = () => setFb(true); addEventListener("cv:contact", h); return () => removeEventListener("cv:contact", h); }, []);
+  const nav = (e, to, hash) => { e.preventDefault(); go(to); setTimeout(() => (hash ? document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }) : scrollTo(0, 0)), 120); };
+  const quick = async (e) => {
+    e.preventDefault();
+    if (msg.trim().length < 5) return;
+    setSent("sending");
+    try {
+      const r = await fetch("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: msg, category: "other", source: "footer" }) });
+      if (r.ok) { setSent("done"); setMsg(""); } else setSent(r.status === 429 ? "busy" : "error");
+    } catch { setSent("error"); }
+  };
+  const label = "font-mono text-[11px] uppercase tracking-[0.12em] text-[#6e6e6b]";
+  const big = "text-[11px] font-medium uppercase tracking-[0.12em] text-[#141413]";
   return (
-    <footer className="band relative overflow-hidden bg-seal text-white">
-      <div className="relative mx-auto grid max-w-[1240px] gap-12 px-5 pb-12 pt-16 sm:px-8 lg:grid-cols-[1.6fr_1fr]">
-        <div>
-          <Logo dark />
-          <p className="display mt-8 max-w-[560px] text-[clamp(26px,3vw,38px)] italic leading-[1.12] text-white" lang="en">{f.motto}</p>
-          <p className="mt-4 max-w-[520px] text-[14px] leading-relaxed text-white/65">{f.about}</p>
-          <nav aria-label={f.links} className="mt-8">
-            <ul className="flex flex-wrap gap-x-7 gap-y-3 text-[14px]">
-              <li><a href="/" onClick={(e) => nav(e, "/")} className="link-u text-white/85 hover:text-white">{f.overview}</a></li>
-              <li><a href="/museum" onClick={(e) => nav(e, "/museum")} className="link-u text-white/85 hover:text-white">{f.museum}</a></li>
-              <li><a href="/#trust" onClick={(e) => nav(e, "/", "trust")} className="link-u text-white/85 hover:text-white">{f.aboutUs}</a></li>
-              <li><button type="button" onClick={() => setFb(true)} className="link-u text-white/85 hover:text-white">{f.feedback}</button></li>
+    <footer className="relative border-t border-[#c6c6c2] text-[#141413]">
+      <div className="mx-auto max-w-[1240px] px-5 pt-16 sm:px-8 lg:pt-20">
+        <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <p className={label}>{f.colMission}</p>
+            <p className="display mt-4 max-w-[260px] text-[22px] italic leading-[1.25]" lang="en">{f.motto}</p>
+            <button type="button" onClick={() => setFb(true)} className={`${big} mt-6 inline-flex items-center gap-1.5 border-b border-[#141413] pb-1 transition-colors hover:border-seal hover:text-seal`}>{f.getInTouch} <span aria-hidden>↗</span></button>
+          </div>
+          <div>
+            <p className={label}>{f.colChannels}</p>
+            {BRAND.email && <a href={`mailto:${BRAND.email}`} className="link-u mt-4 inline-block text-[15px]">{BRAND.email}</a>}
+            <ul className={`${BRAND.email ? "mt-5" : "mt-4"} flex flex-col gap-3`}>
+              {[["LinkedIn", BRAND.links.linkedin], ["Instagram", BRAND.links.instagram]].filter(([, u]) => u).map(([n, u]) => (
+                <li key={n}><a href={u} target="_blank" rel="noopener noreferrer" className={`${big} inline-flex items-center gap-1.5 transition-colors hover:text-seal`}>{n} <span aria-hidden>↗</span></a></li>
+              ))}
             </ul>
-          </nav>
-        </div>
-        <div className="lg:justify-self-end">
-          <div className="kicker !text-white/50">{f.follow}</div>
-          <ul className="mt-4 flex gap-3">
-            {social.map(([name, url, Icon]) => (
-              <li key={name}>
-                <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${name} · IMechE ASOIU`}
-                  className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-white/25 pl-3.5 pr-4 text-[14px] text-white/90 transition-all duration-300 ease-out-expo hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-seal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-white/10 transition-colors duration-300 group-hover:bg-seal group-hover:text-white"><Icon /></span>{name}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <button type="button" onClick={() => setFb(true)}
-            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-5 text-[14px] font-medium text-seal transition-transform duration-300 hover:-translate-y-0.5">{f.feedback} →</button>
+          </div>
+          <div>
+            <p className={label}>{f.colPlace}</p>
+            <address className="mt-4 text-[15px] not-italic leading-relaxed">{f.address}</address>
+            <p className="display mt-3 text-[17px] leading-snug text-[#3d3d3b]"><span className="block">40°22′43″ N</span><span className="block">49°50′53″ E</span></p>
+          </div>
+          <div>
+            <p className={label} id="quick-fb">{f.colQuick}</p>
+            <form onSubmit={quick} className="mt-4" aria-labelledby="quick-fb">
+              <label htmlFor="quick-msg" className="sr-only">{f.quickPh}</label>
+              <textarea id="quick-msg" rows={2} value={msg} maxLength={2000} onChange={(e) => { setMsg(e.target.value); if (sent && sent !== "sending") setSent(""); }}
+                placeholder={f.quickPh} className="block w-full resize-none border-0 border-b border-[#141413]/40 bg-transparent px-0 pb-2 text-[15px] outline-none placeholder:text-[#6e6e6b] focus:border-[#141413]" />
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <span className="text-[12.5px] text-[#4a4a48]" aria-live="polite">{sent === "done" ? f.quickDone : sent === "error" ? t.fb.errServer : sent === "busy" ? t.fb.errBusy : ""}</span>
+                <button type="submit" disabled={sent === "sending" || msg.trim().length < 5} className={`${big} shrink-0 transition-colors hover:text-seal disabled:text-[#6e6e6b]`}>{sent === "sending" ? t.fb.sending : f.quickSend} <span aria-hidden>→</span></button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
-      <div className="relative border-t border-white/10">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-5 py-5 font-mono text-[11px] text-white/45 sm:px-8">
-          <span>© {new Date().getFullYear()} IMechE ASOIU Student Chapter</span>
-          <a href="/admin" onClick={(e) => { e.preventDefault(); go("/admin"); }} className="hover:text-white/80">{f.admin}</a>
-        </div>
+
+      {/* the chapter's name, across the page */}
+      <div className="mx-auto max-w-[1240px] overflow-hidden px-5 pt-16 sm:px-8 lg:pt-24">
+        <p aria-hidden className="display select-none whitespace-nowrap text-[#141413]" style={{ fontSize: "clamp(3.2rem, 11.5vw, 11rem)", letterSpacing: "-0.03em", lineHeight: 0.95, fontWeight: 500 }}>IMechE ASOIU</p>
+      </div>
+
+      <div className="mx-auto mt-8 flex max-w-[1240px] flex-col gap-4 border-t border-[#c6c6c2] px-5 py-6 text-[12.5px] text-[#4a4a48] sm:px-8 md:flex-row md:items-center md:justify-between">
+        <span>© 2026 IMechE ASOIU Student Chapter · Official Credentials Registry</span>
+        <nav aria-label={f.links}>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            <li><a href="/" onClick={(e) => nav(e, "/")} className="link-u hover:text-[#141413]">{f.overview}</a></li>
+            <li><a href="/museum" onClick={(e) => nav(e, "/museum")} className="link-u hover:text-[#141413]">{f.museum}</a></li>
+            <li><a href="/#programs" onClick={(e) => nav(e, "/", "programs")} className="link-u hover:text-[#141413]">{t.nav.programs}</a></li>
+            <li><a href="/#faq" onClick={(e) => nav(e, "/", "faq")} className="link-u hover:text-[#141413]">{t.nav.faq}</a></li>
+            <li><a href="/admin" onClick={(e) => nav(e, "/admin")} className="link-u hover:text-[#141413]">{f.admin}</a></li>
+          </ul>
+        </nav>
       </div>
       <FeedbackDialog open={fb} onClose={() => setFb(false)} />
     </footer>
@@ -142,8 +168,6 @@ export const openContact = () => dispatchEvent(new Event("cv:contact"));
 /* the header: the mark on the left, a few plain words in the middle, language and "Get in touch" on the right */
 export function TopNav() {
   const { t, path } = useApp();
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => { const f = () => setScrolled(scrollY > 8); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
   const to = (e, page, hash) => {
     e.preventDefault();
     if (path !== page) go(page);
@@ -160,7 +184,7 @@ export function TopNav() {
     </ul>
   );
   return (
-    <header className={`no-print sticky top-0 z-40 transition-all duration-500 ease-out-expo ${scrolled ? "border-b border-line bg-paper/85 backdrop-blur-md" : "border-b border-transparent"}`}>
+    <header className="no-print relative z-40 bg-transparent">
       <div className="mx-auto grid h-16 max-w-[1240px] grid-cols-[auto_1fr_auto] items-center gap-4 px-5 sm:h-[72px] sm:px-8">
         <Logo />
         <nav aria-label={t.nav.tabs} className="hidden justify-center md:flex"><Links className="flex items-center gap-7 text-[14.5px]" /></nav>
@@ -169,7 +193,7 @@ export function TopNav() {
           <button type="button" onClick={openContact} className="whitespace-nowrap text-[14.5px] font-medium text-ink underline decoration-1 underline-offset-[5px] transition-colors hover:text-seal">{t.foot.contact}</button>
         </div>
       </div>
-      <nav aria-label={t.nav.tabs} className="overflow-x-auto border-t border-line/70 px-5 py-2.5 md:hidden"><Links className="flex w-max items-center gap-5 text-[13.5px]" /></nav>
+      <nav aria-label={t.nav.tabs} className="overflow-x-auto px-5 pb-2 md:hidden"><Links className="flex w-max items-center gap-5 text-[13.5px]" /></nav>
     </header>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import FeedbackDialog from "./components/FeedbackDialog.jsx";
 import { useApp, go } from "./store.jsx";
 import { BRAND } from "./core/brand.js";
 
@@ -82,33 +83,61 @@ export function TierBadge({ tier, t, size = "md" }) {
   );
 }
 
+const LinkedInIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11Z" /></svg>
+);
+const InstagramIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" /></svg>
+);
+
+/* the footer: the Institution's motto and what this site is, quick links, the two channels, and the
+   Feedback & Contact form */
 export function Footer() {
   const { t } = useApp();
+  const f = t.foot;
+  const [fb, setFb] = useState(false);
+  const nav = (e, to, hash) => { e.preventDefault(); go(to); setTimeout(() => (hash ? document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }) : scrollTo(0, 0)), 80); };
+  const social = [["LinkedIn", BRAND.links.linkedin, LinkedInIcon], ["Instagram", BRAND.links.instagram, InstagramIcon]].filter(([, u]) => u);
   return (
     <footer className="relative overflow-hidden bg-seal text-white">
       <div className="guilloche-dark pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="relative mx-auto grid max-w-[1240px] gap-12 px-5 pb-12 pt-16 sm:px-8 lg:grid-cols-[1.6fr_1fr]">
         <div>
           <Logo dark />
-          <p className="mt-5 max-w-[340px] text-[14px] text-white/70">{t.footer}.{BRAND.issuer ? ` ${BRAND.issuer}, ${BRAND.city}.` : ""}</p>
+          <p className="display mt-8 max-w-[560px] text-[clamp(26px,3vw,38px)] italic leading-[1.12] text-white" lang="en">{f.motto}</p>
+          <p className="mt-4 max-w-[520px] text-[14px] leading-relaxed text-white/65">{f.about}</p>
+          <nav aria-label={f.links} className="mt-8">
+            <ul className="flex flex-wrap gap-x-7 gap-y-3 text-[14px]">
+              <li><a href="/" onClick={(e) => nav(e, "/")} className="link-u text-white/85 hover:text-white">{f.overview}</a></li>
+              <li><a href="/museum" onClick={(e) => nav(e, "/museum")} className="link-u text-white/85 hover:text-white">{f.museum}</a></li>
+              <li><a href="/#trust" onClick={(e) => nav(e, "/", "trust")} className="link-u text-white/85 hover:text-white">{f.aboutUs}</a></li>
+              <li><button type="button" onClick={() => setFb(true)} className="link-u text-white/85 hover:text-white">{f.feedback}</button></li>
+            </ul>
+          </nav>
         </div>
-        <div>
-          <div className="kicker !text-white/50">{t.contact}</div>
-          {BRAND.email ? <a className="link-u mt-3 inline-block text-[14px] text-white/90" href={`mailto:${BRAND.email}`}>{BRAND.email}</a> : <span className="mt-3 inline-block text-[14px] text-white/50">—</span>}
-        </div>
-        <div>
-          <div className="kicker !text-white/50" lang="en">Social</div>
-          <div className="mt-3 flex flex-col gap-1.5 text-[14px] text-white/90">
-            {Object.entries(BRAND.links).filter(([, u]) => u).map(([k, u]) => <a key={k} className="link-u w-fit capitalize" href={u} target="_blank" rel="noreferrer">{k === "linkedin" ? "LinkedIn" : k}</a>)}
-          </div>
+        <div className="lg:justify-self-end">
+          <div className="kicker !text-white/50">{f.follow}</div>
+          <ul className="mt-4 flex gap-3">
+            {social.map(([name, url, Icon]) => (
+              <li key={name}>
+                <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${name} · IMechE ASOIU`}
+                  className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-white/25 pl-3.5 pr-4 text-[14px] text-white/90 transition-all duration-300 ease-out-expo hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-seal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-white/10 transition-colors duration-300 group-hover:bg-seal group-hover:text-white"><Icon /></span>{name}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => setFb(true)}
+            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-5 text-[14px] font-medium text-seal transition-transform duration-300 hover:-translate-y-0.5">{f.feedback} →</button>
         </div>
       </div>
       <div className="relative border-t border-white/10">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-5 py-5 font-mono text-[11px] text-white/45 sm:px-8">
-          <span>© {new Date().getFullYear()} {BRAND.issuer || BRAND.unit}</span>
-          <span className="flex gap-5"><a href="/museum" onClick={(e) => { e.preventDefault(); go("/museum"); }} className="hover:text-white/80">{t.museum.nav}</a><a href="/admin" onClick={(e) => { e.preventDefault(); go("/admin"); }} className="hover:text-white/80">{t.nav.admin}</a></span>
+          <span>© {new Date().getFullYear()} IMechE ASOIU Student Chapter</span>
+          <a href="/admin" onClick={(e) => { e.preventDefault(); go("/admin"); }} className="hover:text-white/80">{f.admin}</a>
         </div>
       </div>
+      <FeedbackDialog open={fb} onClose={() => setFb(false)} />
     </footer>
   );
 }

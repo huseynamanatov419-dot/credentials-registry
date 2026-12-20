@@ -277,7 +277,7 @@ function Trust() {
   const { t } = useApp();
   const icons = [FileCheck2, Hash, Ban, ShieldCheck];
   return (
-    <section className="relative overflow-hidden bg-seal text-white">
+    <section id="trust" className="relative scroll-mt-16 overflow-hidden bg-seal text-white">
       <div className="guilloche-dark pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
         <Reveal className="max-w-[640px]">

@@ -6,7 +6,7 @@ export const BRAND = {
   unit: "Credentials",
   city: "Baku, Azerbaijan",
   email: "",   /* contact e-mail shown in the footer */
-  links: { instagram: "", linkedin: "" },   /* full profile URLs; empty ones are hidden */
+  links: { linkedin: "https://www.linkedin.com/company/imeche-asoiu-student-chapter/posts/", instagram: "https://www.instagram.com/imeche_asoiu/" },
 };
 
 /* The one public address of the registry. Every QR code, LinkedIn link and Canva row is built from it,

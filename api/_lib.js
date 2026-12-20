@@ -36,7 +36,7 @@ export function ready() {
 /* false while a move is pending: the password may not be set again on a half-moved store */
 export const settled = async () => !own || !shared || globalThis.__CV_REDIS || !!(await own.get("cv:migrated"));
 
-export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "cv:admin", secret: "cv:secret" };
+export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "cv:admin", secret: "cv:secret", feedback: "cv:feedback" };
 
 /* the caller's address as Vercel's edge saw it (x-real-ip is set by Vercel, not by the client) */
 export const ipOf = (req) => String(req.headers["x-real-ip"] || String(req.headers["x-forwarded-for"] || "").split(",")[0] || "local").trim().slice(0, 64);

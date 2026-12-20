@@ -6,6 +6,7 @@ import { useAsk } from "../../components/Modal.jsx";
 import Programs from "./Programs.jsx";
 import Creds from "./Creds.jsx";
 import Account from "./Account.jsx";
+import Messages from "./Messages.jsx";
 import { CATALOGUE, ORG } from "../../content/programs.js";
 
 /* signed-in shell: tabs, program list, toast, the shared confirm dialog */
@@ -15,6 +16,7 @@ export default function Panel({ a, files, onOut }) {
   const [progErr, setProgErr] = useState("");
   const [prog, setProg] = useState("");
   const [toast, setToast] = useState("");
+  const [unread, setUnread] = useState(0);
   const [ask, dialog] = useAsk();
   const timer = useRef(0);
   const say = useCallback((m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(""), 3600); }, []);
@@ -31,7 +33,7 @@ export default function Panel({ a, files, onOut }) {
     for (const c of missing) await admin("program.save", { program: { id: c.id, title: c.title, org: ORG, summary: c.summary } });
     if (missing.length) await loadProgs();
   }, [progs, loadProgs]);
-  useEffect(() => { loadProgs(); }, [loadProgs]);
+  useEffect(() => { loadProgs(); admin("feedback").then((j) => setUnread(j.messages.filter((m) => !m.read).length)).catch(() => {}); }, [loadProgs]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const tabs = Object.entries(a.tabs);
@@ -40,7 +42,8 @@ export default function Panel({ a, files, onOut }) {
       <div role="tablist" aria-label={a.badge} className="flex flex-wrap items-center gap-2 border-b border-line pb-4">
         {tabs.map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} id={`tab-${k}`} aria-controls="tabpanel" onClick={() => setTab(k)}
-            className={`min-h-11 rounded-md px-4 text-[14px] font-medium transition-colors ${tab === k ? "bg-seal text-white" : "text-muted hover:bg-sunk hover:text-ink"}`}>{l}</button>
+            className={`inline-flex min-h-11 items-center gap-2 rounded-md px-4 text-[14px] font-medium transition-colors ${tab === k ? "bg-seal text-white" : "text-muted hover:bg-sunk hover:text-ink"}`}>
+            {l}{k === "messages" && unread > 0 && <span className={`rounded-full px-1.5 text-[11.5px] font-semibold leading-5 ${tab === k ? "bg-white text-seal" : "bg-bad text-white"}`} aria-label={`${unread}`}>{unread}</span>}</button>
         ))}
         {!files && <span className="ml-auto inline-flex items-center gap-1.5 text-[13px] text-gold"><AlertTriangle size={14} aria-hidden />{a.noBlob}</span>}
       </div>
@@ -48,6 +51,7 @@ export default function Panel({ a, files, onOut }) {
         {progErr && !progs ? <div className="mt-8"><ErrorBlock text={progErr} retry={loadProgs} retryLabel={a.retry} /></div>
           : !progs ? <Spinner />
           : tab === "programs" ? <Programs a={a} progs={progs} reload={loadProgs} say={say} guard={guard} ask={ask} />
+          : tab === "messages" ? <Messages a={a} say={say} guard={guard} ask={ask} onCount={setUnread} />
           : tab === "account" ? <Account a={a} say={say} guard={guard} />
           : <Creds a={a} progs={progs} prog={prog} setProg={setProg} ensure={ensure} files={files} say={say} guard={guard} ask={ask} />}
       </div>

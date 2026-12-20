@@ -189,3 +189,6 @@
 @keyframes exIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 .ex-in { animation: labelIn .5s cubic-bezier(0.22,1,0.36,1) both; }
 @media (prefers-reduced-motion: reduce) { .exdialog[open], .ex-in { animation: none; } }
+
+.fbdialog::backdrop { background: rgba(16,24,32,.55); backdrop-filter: blur(4px); }
+.fbdialog[open] { animation: exIn .4s cubic-bezier(0.22,1,0.36,1) both; box-shadow: 0 40px 100px -30px rgba(16,50,74,.6); }

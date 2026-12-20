@@ -11,6 +11,7 @@
 //   creds.import {program, rows:[{name,email,score}], issued?}  -> { created }
 //   cred.update {id, patch:{name?,email?,score?,file?,issued?}}  -> { cred }
 //   cred.revoke {id, reason} / cred.restore {id} / cred.delete {id}
+//   feedback / feedback.read {id, read} / feedback.delete {id | ids}
 //   creds.delete {ids:[...]}    -> { deleted }   (many at once; their files go too)
 //   files.attach {pairs:[{id,file}]}
 import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ready, settled } from "./_lib.js";
@@ -138,6 +139,22 @@ export default async function handler(req, res) {
         if (c?.file && ownBlob(c.file)) { try { await delBlob(c.file); } catch (e) { console.error("blob delete", e); } }  /* no orphan PDFs */
         await redis.hdel(K.cred, id); await redis.hdel(K.views, id);
         return ok({});
+      }
+      case "feedback": {
+        const all = Object.values((await redis.hgetall(K.feedback)) || {}).map((x) => (typeof x === "string" ? JSON.parse(x) : x));
+        return ok({ messages: all.sort((x, y) => (x.at < y.at ? 1 : -1)) });
+      }
+      case "feedback.read": {
+        const m = await redis.hget(K.feedback, String(b.id || ""));
+        if (!m) return no(404, "Not found.");
+        const v = typeof m === "string" ? JSON.parse(m) : m;
+        await redis.hset(K.feedback, { [v.id]: { ...v, read: b.read !== false } });
+        return ok({});
+      }
+      case "feedback.delete": {
+        const ids = (Array.isArray(b.ids) ? b.ids : [b.id]).map((x) => String(x || "")).filter(Boolean).slice(0, 1000);
+        if (ids.length) await redis.hdel(K.feedback, ...ids);
+        return ok({ deleted: ids.length });
       }
       case "creds.delete": {
         const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).slice(0, 2000).map((x) => normalize(x)))];

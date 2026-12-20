@@ -5,6 +5,12 @@ import { BRAND, verifyUrl } from "../../core/brand.js";
 import { Kicker, Button } from "../../ui.jsx";
 import Certificate from "../../components/Certificate.jsx";
 import Record from "./Record.jsx";
+import { useTilt } from "../../hooks/useTilt.js";
+
+function TiltSheet({ children }) {
+  const tilt = useTilt(5);
+  return <div {...tilt} className="tilt lift relative overflow-hidden rounded-[2px] border border-line">{children}<span className="glare" aria-hidden /></div>;
+}
 
 const LinkedInIcon = () => (
   <svg viewBox="0 0 24 24" className="h-[15px] w-[15px]" fill="currentColor" aria-hidden><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>
@@ -48,7 +54,7 @@ export default function Found({ res }) {
             ) : c.file ? (
               <img src={c.file} alt={`${t.certificate} · ${c.name} · ${c.id}`} className="float w-full rounded-[2px] border border-line" />
             ) : (
-              <div className="float rounded-[2px] border border-line"><Certificate cred={c} program={p} t={t} className="print-cert" /></div>
+              <TiltSheet><Certificate cred={c} program={p} t={t} className="print-cert" /></TiltSheet>
             )}
           </div>
           {c.file && <div className="print-only"><Certificate cred={c} program={p} t={t} className="print-cert" /></div>}

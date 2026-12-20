@@ -73,6 +73,16 @@ background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
 - Grids of cards share borders (`gap: 1px` over a `line` background) so the rules read as one drawing.
 - Hover on interactive cards: border `line-strong`, no lift, no scale.
 
+## 5a. Depth: tilt, glare, layered shadow
+
+Certificates are objects, so they get depth; everything else stays flat.
+- **Tilt**: a certificate sheet turns toward the pointer, up to 9° in the museum and 5–7° elsewhere,
+  with a soft-light glare that follows the pointer. Off on touch screens and under reduced motion.
+- **Layered shadow** (`.lift`): four stacked shadows (1px contact, 2px, 12px ambient, 32px drop) so a
+  sheet reads as paper lifted off the page. Only certificate sheets and the museum dialog use it.
+- **Stack**: in the hero a blank sheet sits rotated 2.5° under the certificate.
+- **Dot grid** (`.grid-dots`, 20px, 9% ink): the floor of the museum and of the hero's sheet area only.
+
 ## 6. Components
 
 - **Button primary**: ink fill, white text, 44px tall (36px "sm" only in dense admin rows), 6px radius.
@@ -103,6 +113,16 @@ colour/border transitions, the score meter filling once. Nothing loops. Everythi
   At the credential page's desktop width no text is under 11px.
 - **Print**: `@page { size: A4 landscape; margin: 0 }`; only the sheet prints, edge to edge, no shadow,
   no UI, colours exact (`print-color-adjust: exact`).
+
+## 8a. Museum (`/museum`)
+
+The hall of the season's real certificate designs (IMechE ASOIU Student Chapter, 2026/27).
+Anthracite header band with a dot grid, then the exhibits on a dotted floor, three per row.
+Each exhibit: the certificate image (WebP, 640w / 1400w), tilt + glare, course title, field, tier pill.
+Click opens a dialog: the certificate large (tilting), tier switch when a course has both, the facts
+printed on the certificate (course, organizer, partners, dates when printed, signatories, the award line),
+← → to walk the hall, Esc to leave, and a link to check an ID. The open exhibit is in the address
+(`/museum#geostrike-excellence`). Content comes only from the certificates; nothing is invented.
 
 ## 9. Accessibility (WCAG 2.2 AA)
 

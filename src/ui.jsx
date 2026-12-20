@@ -105,7 +105,7 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-[13px] text-faint sm:px-8">
           <span>© {new Date().getFullYear()} {BRAND.issuer || BRAND.unit}</span>
-          <a href="/admin" onClick={(e) => { e.preventDefault(); go("/admin"); }} className="link-u hover:text-ink">{t.nav.admin}</a>
+          <span className="flex gap-5"><a href="/museum" onClick={(e) => { e.preventDefault(); go("/museum"); }} className="link-u hover:text-ink">{t.museum.nav}</a><a href="/admin" onClick={(e) => { e.preventDefault(); go("/admin"); }} className="link-u hover:text-ink">{t.nav.admin}</a></span>
         </div>
       </div>
     </footer>
@@ -123,7 +123,7 @@ export function TopNav({ sections = true }) {
         <Logo />
         {sections && (
           <nav aria-label="Sections" className="hidden items-center gap-7 text-[14px] font-medium text-muted lg:flex">
-            {[["how", t.nav.how], ["tiers", t.nav.tiers], ["programs", t.nav.programs], ["faq", t.nav.faq]].map(([id, l]) => (
+            {[["how", t.nav.how], ["tiers", t.nav.tiers], ["museum", t.museum.nav], ["faq", t.nav.faq]].map(([id, l]) => (
               <button key={id} onClick={() => jump(id)} className="link-u hover:text-ink">{l}</button>
             ))}
           </nav>

@@ -4,6 +4,7 @@ import { PASS } from "../../core/id.js";
 import { Kicker, CountUp } from "../../ui.jsx";
 import VerifyForm from "../../components/VerifyForm.jsx";
 import Certificate from "../../components/Certificate.jsx";
+import { useTilt } from "../../hooks/useTilt.js";
 
 /* the sample record drawn beside the form (marked as a sample under the figures) */
 const HERO_PROG = { title: "ETAP Power System Analysis & Simulation", org: "", instructor: "Hüseyn Amanatov" };
@@ -12,6 +13,7 @@ const HERO_A = { id: "ETAP26-0X96-QHAY", name: "Leyla Məmmədova", score: 96, t
 export default function Hero({ reg }) {
   const { t } = useApp();
   const tot = reg?.totals;
+  const tilt = useTilt(7);
   const figures = [
     [tot?.issued, (v) => Math.round(v), t.stats.issued],
     [reg?.programs?.length, (v) => Math.round(v), t.stats.programs],
@@ -33,10 +35,12 @@ export default function Hero({ reg }) {
         </div>
 
         <div className="rise relative min-w-0 self-center" style={{ animationDelay: "160ms" }} aria-hidden>
-          <div className="float rounded-[2px] border border-line">
+          <div className="absolute inset-x-8 -bottom-4 top-6 rotate-[2.5deg] rounded-[2px] border border-line bg-white shadow-sm" />
+          <div {...tilt} className="tilt lift relative overflow-hidden rounded-[2px] border border-line">
             <Certificate cred={HERO_A} program={HERO_PROG} t={t} />
+            <span className="glare" />
           </div>
-          <div className="absolute -top-3 right-4 inline-flex items-center gap-1.5 rounded-full border border-ok/30 bg-ok-tint px-3 py-1 text-[13px] font-semibold text-ok">
+          <div className="absolute -top-3 right-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-ok/30 bg-ok-tint px-3 py-1 text-[13px] font-semibold text-ok">
             <ShieldCheck size={15} />{t.verified}
           </div>
         </div>

@@ -7,12 +7,14 @@ import { Spinner } from "./components/StateBlock.jsx";
 const Credential = lazy(() => import("./pages/credential/Credential.jsx"));
 const Admin = lazy(() => import("./pages/admin/Admin.jsx"));
 const Lost = lazy(() => import("./pages/Lost.jsx"));
+const Museum = lazy(() => import("./pages/museum/Museum.jsx"));
 
 function Routes() {
   const { path } = useApp();
   const m = path.match(/^\/c\/([^/]+)\/?$/);
   const page = m ? <Credential id={decodeURIComponent(m[1])} />
     : /^\/admin\/?$/.test(path) ? <Admin />
+    : /^\/museum\/?$/.test(path) ? <Museum />
     : path === "/" || path === "/index.html" ? <Home />
     : <Lost />;
   return <Suspense fallback={<Spinner />}>{page}</Suspense>;

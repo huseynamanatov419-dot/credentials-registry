@@ -13,7 +13,8 @@ export function go(path) {
 }
 
 export function AppProvider({ children }) {
-  const [lang, setLangS] = useState(() => { try { return localStorage.getItem("cv-lang") || "az"; } catch { return "az"; } });
+  /* English unless the visitor picked a language with the AZ / EN switch (only that click is stored) */
+  const [lang, setLangS] = useState(() => { try { const v = localStorage.getItem("cv-lang"); return v === "az" || v === "en" ? v : "en"; } catch { return "en"; } });
   const [path, setPath] = useState(location.pathname);
   useEffect(() => { const f = () => setPath(location.pathname); addEventListener("popstate", f); return () => removeEventListener("popstate", f); }, []);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);

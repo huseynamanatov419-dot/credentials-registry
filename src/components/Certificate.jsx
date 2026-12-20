@@ -29,7 +29,7 @@ export default function Certificate({ cred, program, t, className = "", compact 
         <div className="mt-auto flex w-full items-end justify-between pb-[6.4cqw] text-left">
           <div className="w-[24cqw]">
             <div className="display border-b pb-[0.6cqw] text-[2.1cqw] italic text-ink" style={{ borderColor: gold }}>{program?.instructor || "—"}</div>
-            <div className="mt-[0.7cqw] font-mono text-[1.15cqw] uppercase tracking-[0.14em] text-muted">Instructor</div>
+            <div className="mt-[0.7cqw] font-mono text-[1.15cqw] uppercase tracking-[0.14em] text-muted">{program?.role || "Instructor"}</div>
           </div>
           {/* seal */}
           <div className="relative grid h-[13cqw] w-[13cqw] place-items-center">

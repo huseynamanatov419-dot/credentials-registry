@@ -1,4 +1,4 @@
-// GET /api/og?id=ETAP26-XXXX-XXXX -> 1200x630 PNG share card (what LinkedIn, WhatsApp and Telegram show next to the link)
+// GET /api/og?id=WELLOPS-XXXX-XXXX -> 1200x630 PNG share card (what LinkedIn, WhatsApp and Telegram show next to the link)
 import { readFileSync } from "node:fs";
 import { ImageResponse } from "@vercel/og";
 import { createElement as h } from "react";

@@ -61,7 +61,7 @@ export default async function handler(req, res) {
       case "program.save": {
         const p = b.program || {};
         const id = String(p.id || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
-        if (id.length < 2) return no(400, "The short code needs 2–12 letters or digits, e.g. ETAP26.");
+        if (id.length < 2) return no(400, "The short code needs 2–12 letters or digits, e.g. WELLOPS.");
         if (!clean(p.title)) return no(400, "Give the program a title.");
         const prog = {
           id, title: clean(p.title, 140), org: clean(p.org, 120), team: clean(p.team, 120), instructor: clean(p.instructor, 160),

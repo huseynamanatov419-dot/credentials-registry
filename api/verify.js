@@ -1,4 +1,4 @@
-// GET /api/verify?id=ETAP26-XXXX-XXXX -> { credential, program, views, sample } or { error: format|typo|notfound }  (429 too many)
+// GET /api/verify?id=WELLOPS-XXXX-XXXX -> { credential, program, views, sample } or { error: format|typo|notfound }  (429 too many)
 // GET /api/verify?programs=1          -> { programs, totals, sample, samples }    (cached at the edge for a minute)
 import { ipOf, limited } from "./_lib.js";
 import { lookup, programList } from "./_registry.js";

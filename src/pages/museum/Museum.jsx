@@ -50,10 +50,10 @@ export default function Museum() {
     addEventListener("keydown", f); return () => removeEventListener("keydown", f);
   }, [idx, show]);
   /* the neighbours load before the visitor asks for them */
-  useEffect(() => { [idx + 1, idx - 1].forEach((k) => { const i = new Image(); i.src = imgUrl(EXHIBITS[(k + n) % n].img); }); }, [idx, n]);
+  useEffect(() => { [idx + 1, idx - 1].forEach((k) => { const u = imgUrl(EXHIBITS[(k + n) % n].img); if (u) { const i = new Image(); i.src = u; } }); }, [idx, n]);
 
   const c = ex.course;
-  const tierName = ex.tier === "excellence" ? m.excellence : m.completion;
+  const tierName = !ex.tier ? m.soon : ex.tier === "excellence" ? m.excellence : m.completion;
   return (
     <>
       <TopNav sections={false} />
@@ -77,9 +77,19 @@ export default function Museum() {
               <div {...tilt} className="tilt gframe relative">
                 <div className="mat">
                   <div className="relative" style={{ aspectRatio: "640 / 452" }}>
-                    <img key={ex.img} src={imgUrl(ex.img)} srcSet={`${imgUrl(ex.img, true)} 640w, ${imgUrl(ex.img)} 1400w`}
+                    {ex.img ? (
+                      <img key={ex.img} src={imgUrl(ex.img)} srcSet={`${imgUrl(ex.img, true)} 640w, ${imgUrl(ex.img)} 1400w`}
                       sizes="(min-width: 1000px) 680px, 90vw" width="1400" height="989" alt={`${c.title} · ${tierName}`}
                       className="sheet absolute inset-0 h-full w-full bg-white object-cover" />
+                    ) : (
+                      <div className="sheet absolute inset-0 grid place-items-center bg-[#f7f2e6] p-[8%] text-center">
+                        <div>
+                          <p className="font-mono text-[clamp(9px,1vw,11.5px)] uppercase tracking-[0.22em] text-[#8c6d32]">{m.soon}</p>
+                          <p className="display mt-[3%] text-[clamp(18px,3.2vw,38px)] leading-tight text-[#2a2418]">{c.title}</p>
+                          <p className="mx-auto mt-[3%] max-w-[44ch] text-[clamp(11px,1.3vw,14.5px)] text-[#6d6352]">{m.soonLine}</p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
                 <span className="glare" aria-hidden />
@@ -116,7 +126,7 @@ export default function Museum() {
               <span className={ex.tier === "excellence" ? "text-[#e3c77f]" : "text-[#d9d2c2]"}>{tierName}</span>
               {" · "}{m.fields[c.field]}{c.period ? ` · ${c.period}` : ""} · {m.season} {SEASON}
             </p>
-            <p className="mt-3 text-[13.5px] leading-relaxed text-[#8f897b]">{m.signed}: {c.signatories.map((s) => `${s.name} (${s.role})`).join(" · ")}</p>
+            <p className="mt-3 text-[13.5px] leading-relaxed text-[#8f897b]">{c.signatories.length ? `${m.signed}: ${c.signatories.map((s) => `${s.name} (${s.role})`).join(" · ")}` : m.soonLine}</p>
           </div>
 
           <p className="mt-10 text-center">

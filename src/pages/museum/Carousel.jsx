@@ -69,7 +69,7 @@ export default function Carousel({ items, active, onPick, m }) {
           const a = Math.abs(o), mid = o === 0, shown = a <= reach;
           const x = mid ? 0 : Math.sign(o) * (near + (a - 1) * step);
           const tf = `translateX(calc(-50% + ${x}px)) translateY(-50%) rotateY(${mid ? 0 : o < 0 ? 18 : -18}deg) scale(${mid ? 1.22 : 0.88})`;
-          const label = `${e.course.title} · ${e.tier === "excellence" ? m.excellence : m.completion}`;
+          const label = `${e.course.title} · ${!e.tier ? m.soon : e.tier === "excellence" ? m.excellence : m.completion}`;
           return (
             <li key={e.key} className="absolute left-1/2 top-1/2" style={{
               width: w, transform: tf, zIndex: 20 - a, opacity: shown ? (mid ? 1 : 0.65 - (a - 1) * 0.12) : 0,
@@ -79,8 +79,17 @@ export default function Carousel({ items, active, onPick, m }) {
                 onPointerEnter={(ev) => ev.pointerType === "mouse" && dwell(k)}
                 onClick={() => pick(k)} onFocus={(ev) => ev.target.matches(":focus-visible") && pick(k)}
                 className={`ccard block w-full rounded-[3px] p-[5px] ${mid ? "is-mid" : ""}`}>
-                <img src={imgUrl(e.img, true)} alt="" width="640" height="452" loading="lazy" draggable="false"
-                  className="block w-full rounded-[1px] object-cover" style={{ aspectRatio: "640 / 452" }} />
+{e.img ? (
+                  <img src={imgUrl(e.img, true)} alt="" width="640" height="452" loading="lazy" draggable="false"
+                    className="block w-full rounded-[1px] object-cover" style={{ aspectRatio: "640 / 452" }} />
+                ) : (
+                  <span className="grid w-full place-items-center bg-[#f7f2e6] px-3 text-center" style={{ aspectRatio: "640 / 452" }}>
+                    <span>
+                      <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-[#8c6d32]">{m.soon}</span>
+                      <span className="display mt-1 block text-[15px] leading-tight text-[#2a2418]">{e.course.title}</span>
+                    </span>
+                  </span>
+                )}
               </button>
             </li>
           );

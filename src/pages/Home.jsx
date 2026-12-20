@@ -7,6 +7,16 @@ import { PASS } from "../core/id.js";
 import { TopNav, Footer, Kicker, Reveal, CountUp, TierBadge } from "../ui.jsx";
 import VerifyForm from "../components/VerifyForm.jsx";
 import Certificate from "../components/Certificate.jsx";
+import { CATALOGUE, ORG } from "../content/programs.js";
+
+/* the season's nine programs, with what the registry knows about each (dates, counts); any program the
+   admin adds beyond the nine follows them */
+function season(reg) {
+  const live = reg?.programs || [];
+  const byId = Object.fromEntries(live.map((p) => [p.id, p]));
+  const nine = CATALOGUE.map((c) => ({ org: ORG, issued: 0, skills: [], ...c, ...(byId[c.id] || {}) }));
+  return [...nine, ...live.filter((p) => !CATALOGUE.some((c) => c.id === p.id))];
+}
 
 export default function Home() {
   const [reg, setReg] = useState(null);
@@ -28,9 +38,9 @@ export default function Home() {
 }
 
 /* sample records drawn in the hero: two certificates on a desk */
-const HERO_PROG = { title: "ETAP Power System Analysis & Simulation", org: "", instructor: "Hüseyn Amanatov" };
-const HERO_A = { id: "ETAP26-0X96-QHAY", name: "Leyla Məmmədova", score: 96, tier: "excellence", issued: "2027-03-16" };
-const HERO_B = { id: "ETAP26-RRHN-MT7D", name: "Murad Əliyev", score: 84, tier: "completion", issued: "2027-03-16" };
+const HERO_PROG = { title: "WellOps: Subsurface to Surface", org: ORG, instructor: "Madina Jafarova", role: "Chairperson" };
+const HERO_A = { id: "WELLOPS-0X96-QHA7", name: "Leyla Məmmədova", score: 96, tier: "excellence", issued: "2026-12-14" };
+const HERO_B = { id: "WELLOPS-RRHN-MT7V", name: "Murad Əliyev", score: 84, tier: "completion", issued: "2026-12-14" };
 
 function Hero({ reg }) {
   const { t } = useApp();
@@ -91,7 +101,7 @@ function Hero({ reg }) {
 
 function Ticker({ reg }) {
   const { lang, t } = useApp();
-  const list = reg?.programs?.length ? reg.programs : [{ id: "ETAP26", title: HERO_PROG.title, end: "", issued: 0 }];
+  const list = season(reg);
   const items = [...list, ...list, ...list].map((p, i) => (
     <span key={i} className="mx-8 inline-flex items-center gap-3 whitespace-nowrap">
       <span className="font-mono text-[12px] text-gold-bright">{p.id}</span>
@@ -139,7 +149,7 @@ function How() {
                 {i === 2 && (
                   <div className="mt-5 flex gap-2"><TierBadge tier="excellence" t={t} /><TierBadge tier="completion" t={t} /></div>
                 )}
-                {i === 3 && <div className="mt-5 inline-block rounded border border-dashed border-line px-2 py-1 font-mono text-[12px] text-seal">ETAP26-0X96-QHAY</div>}
+                {i === 3 && <div className="mt-5 inline-block rounded border border-dashed border-line px-2 py-1 font-mono text-[12px] text-seal">WELLOPS-0X96-QHA7</div>}
               </Reveal>
             );
           })}
@@ -192,7 +202,7 @@ function Tiers() {
 
 function Programs({ reg }) {
   const { t, lang } = useApp();
-  const list = reg?.programs || [];
+  const list = reg ? season(reg) : [];
   return (
     <section id="programs" className="scroll-mt-16 border-b border-line">
       <div className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
@@ -206,7 +216,7 @@ function Programs({ reg }) {
                   <span className="rounded-md bg-seal px-2.5 py-1 font-mono text-[12px] text-white">{p.id}</span>
                   <span className="display min-w-[240px] flex-1 text-[clamp(20px,2.2vw,27px)] leading-tight">{p.title}</span>
                   <span className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
-                    <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} />{fmtDate(p.start, lang)} – {fmtDate(p.end, lang)}</span>
+                    {(p.start || p.end) && <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} />{fmtDate(p.start, lang)} – {fmtDate(p.end, lang)}</span>}
                     {!!p.sessions && <span className="inline-flex items-center gap-1.5"><Layers size={14} />{p.sessions} {t.sessions}</span>}
                     {!!p.hours && <span className="inline-flex items-center gap-1.5"><Clock3 size={14} />{p.hours} {t.hours}</span>}
                     <span className="inline-flex items-center gap-1.5 font-medium text-ink"><Award size={14} />{p.issued} {t.issuedN}</span>

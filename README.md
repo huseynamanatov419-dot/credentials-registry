@@ -1,6 +1,6 @@
 # Credentials — certificate verification
 
-Every certificate gets a Credential ID such as `ETAP26-0X96-QHAY`. Anyone can type it on the site (or scan the QR code)
+Every certificate gets a Credential ID such as `WELLOPS-0X96-QHA7`. Anyone can type it on the site (or scan the QR code)
 and see the holder, the quiz result, the certificate type, the program and the original certificate PDF.
 
 - 90% and above on the final quiz → **Certificate of Excellence**; below 90% → **Certificate of Completion**.

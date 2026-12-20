@@ -5,6 +5,7 @@
 import crypto from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { tierOf } from "../src/core/id.js";
+import { CATALOGUE, ORG } from "../src/content/programs.js";
 
 const E = process.env;
 /* the registry's own database (env prefix REGISTRY_), and the older shared one it moved from */
@@ -61,19 +62,13 @@ export function ownBlob(u) {
 }
 
 /* ───── sample data (shown only while no store is connected, and marked "sample" everywhere) ───── */
-export const DEMO_PROGS = {
-  ETAP26: {
-    id: "ETAP26", title: "ETAP Power System Analysis & Simulation", org: "", team: "",
-    start: "2027-02-07", end: "2027-03-14", sessions: 6, hours: 18, instructor: "Hüseyn Amanatov",
-    summary: "Load flow, short-circuit, protection coordination and arc-flash studies on a real distribution network model in ETAP.",
-    skills: ["Load flow", "Short-circuit (IEC 60909)", "Protection coordination", "Arc flash", "Motor starting", "Report writing"],
-    quiz: "Final quiz · 40 questions · 60 minutes",
-  },
-};
+export const DEMO_PROGS = Object.fromEntries(CATALOGUE.map((p) => [p.id, {
+  id: p.id, title: p.title, org: ORG, team: "", start: "", end: "", sessions: 0, hours: 0, instructor: "", summary: p.summary, skills: [], quiz: "",
+}]));
 export const DEMO_CREDS = {
-  "ETAP26-0X96-QHAY": { id: "ETAP26-0X96-QHAY", program: "ETAP26", name: "Leyla Məmmədova", score: 96, issued: "2027-03-16" },
-  "ETAP26-RRHN-MT7D": { id: "ETAP26-RRHN-MT7D", program: "ETAP26", name: "Murad Əliyev", score: 84, issued: "2027-03-16" },
-  "ETAP26-BPP1-NEXA": { id: "ETAP26-BPP1-NEXA", program: "ETAP26", name: "Nigar Həsənli", score: 91, issued: "2027-03-16", revoked: true, reason: "Issued twice by mistake; replaced by a new credential." },
+  "WELLOPS-0X96-QHA7": { id: "WELLOPS-0X96-QHA7", program: "WELLOPS", name: "Leyla Məmmədova", score: 96, issued: "2026-12-14" },
+  "WELLOPS-RRHN-MT7V": { id: "WELLOPS-RRHN-MT7V", program: "WELLOPS", name: "Murad Əliyev", score: 84, issued: "2026-12-14" },
+  "AGENTIC-BPP1-NEXA": { id: "AGENTIC-BPP1-NEXA", program: "AGENTIC", name: "Nigar Həsənli", score: 91, issued: "2026-12-14", revoked: true, reason: "Issued twice by mistake; replaced by a new credential." },
 };
 for (const c of Object.values(DEMO_CREDS)) c.tier = tierOf(c.score);
 

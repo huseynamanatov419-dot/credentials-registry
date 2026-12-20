@@ -6,9 +6,34 @@ import crypto from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { tierOf } from "../src/core/id.js";
 
-const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || process.env.STORAGE_KV_REST_API_URL;
-const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.STORAGE_KV_REST_API_TOKEN;
-export const redis = globalThis.__CV_REDIS || (url && token ? new Redis({ url, token }) : null); // __CV_REDIS: local test store only
+const E = process.env;
+/* the registry's own database (env prefix REGISTRY_), and the older shared one it moved from */
+const own = E.REGISTRY_KV_REST_API_URL && E.REGISTRY_KV_REST_API_TOKEN ? new Redis({ url: E.REGISTRY_KV_REST_API_URL, token: E.REGISTRY_KV_REST_API_TOKEN }) : null;
+const ou = E.KV_REST_API_URL || E.UPSTASH_REDIS_REST_URL || E.STORAGE_KV_REST_API_URL;
+const ot = E.KV_REST_API_TOKEN || E.UPSTASH_REDIS_REST_TOKEN || E.STORAGE_KV_REST_API_TOKEN;
+const shared = ou && ot ? new Redis({ url: ou, token: ot }) : null;
+export const redis = globalThis.__CV_REDIS || own || shared; // __CV_REDIS: local test store only
+
+/* one-time move from the shared database into the registry's own, while both are connected.
+   Copies the registry keys (programs, credentials, views, admin password hash, signing secret) and marks it done. */
+let moved = null;
+export function ready() {
+  if (!own || !shared || globalThis.__CV_REDIS) return Promise.resolve();
+  return (moved ??= (async () => {
+    if (await own.get("cv:migrated")) return;
+    for (const k of ["cv:prog", "cv:cred", "cv:views"]) {
+      const h = await shared.hgetall(k);
+      if (h && Object.keys(h).length) await own.hset(k, h);
+    }
+    for (const k of ["cv:admin", "cv:secret"]) {
+      const v = await shared.get(k);
+      if (v != null && (await own.get(k)) == null) await own.set(k, v);
+    }
+    await own.set("cv:migrated", Date.now());
+  })().catch((e) => { moved = null; console.error("migrate", e); }));
+}
+/* false while a move is pending: the password may not be set again on a half-moved store */
+export const settled = async () => !own || !shared || globalThis.__CV_REDIS || !!(await own.get("cv:migrated"));
 
 export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "cv:admin", secret: "cv:secret" };
 

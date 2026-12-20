@@ -12,7 +12,7 @@
 //   cred.update {id, patch:{name?,email?,score?,file?,issued?}}  -> { cred }
 //   cred.revoke {id, reason} / cred.restore {id} / cred.delete {id}
 //   files.attach {pairs:[{id,file}]}
-import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob } from "./_lib.js";
+import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ready, settled } from "./_lib.js";
 import { del as delBlob } from "@vercel/blob";
 import { makeId, tierOf, normalize } from "../src/core/id.js";
 
@@ -25,6 +25,7 @@ export default async function handler(req, res) {
   const b = body(req);
   const ok = (j) => res.status(200).json(j), no = (code, msg) => res.status(code).json({ error: msg });
   try {
+    await ready();
     if (b.action === "status") return ok({ store: !!redis, files: !!process.env.BLOB_READ_WRITE_TOKEN, claimed: !!(redis && (await redis.get(K.admin))) });
     if (!redis) return no(503, "No store is connected yet. In Vercel open this project → Storage and connect the Upstash store, then redeploy.");
 
@@ -34,6 +35,7 @@ export default async function handler(req, res) {
       const rec = await redis.get(K.admin);
       if (b.action === "setup") {
         if (rec) return no(409, "A password is already set. Sign in instead.");
+        if (!(await settled())) return no(503, "The registry is moving to its new database. Try again in a minute.");
         if (pw.length < 10) return no(400, "Use at least 10 characters.");
         const set = await redis.set(K.admin, { ...hashPw(pw), ver: 1, at: Date.now() }, { nx: true });
         if (!set) return no(409, "A password is already set. Sign in instead.");

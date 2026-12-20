@@ -1,11 +1,12 @@
 // Reading the registry: shared by /api/verify and by the credential page's share card (/api/page, /api/og).
 import crypto from "node:crypto";
-import { redis, K, DEMO_PROGS, DEMO_CREDS, pub } from "./_lib.js";
+import { redis, K, DEMO_PROGS, DEMO_CREDS, pub, ready } from "./_lib.js";
 import { normalize, validate, tierOf } from "../src/core/id.js";
 
 /* the registry is "live" once the admin has added anything; until then the sample records answer */
 export async function isLive() {
   if (!redis) return false;
+  await ready();
   const [p, c] = await Promise.all([redis.hlen(K.prog), redis.hlen(K.cred)]);
   return p > 0 || c > 0;
 }

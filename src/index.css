@@ -1,41 +1,42 @@
 @import "tailwindcss";
 
-/* ───────── Design tokens: "Crisp Alabaster & IMechE Crimson" ─────────
-   alabaster paper · white cards with a hairline · carbon ink · crimson for action · gold only for Excellence,
-   green only for "verified". */
+/* ───────── Design tokens: "Mainframe architectural grey" ─────────
+   cool architectural grey ground · white pills and cards · carbon ink · IMechE red (#E30613) for action and the
+   active state · gold only for Excellence · green only for "verified". Lora for the editorial voice,
+   JetBrains Mono for IDs, dates and counters. */
 :root {
-  --paper: #faf9f6;
+  --paper: #dcdcd9;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme {
-  --color-paper: #faf9f6;
-  --color-surface: #f4f4f5;
+  --color-paper: #dcdcd9;
+  --color-surface: #e6e6e3;
   --color-raised: #ffffff;
-  --color-sunk: #ececee;
-  --color-ink: #111315;
-  --color-muted: #52525b;
-  --color-faint: #6b6b74;
-  --color-line: #e4e4e7;
-  --color-line-soft: #efeff1;
-  --color-seal: #b91c1c;
-  --color-seal-2: #991b1b;
-  --color-ink-2: #991b1b;
-  --color-accent: #b91c1c;
-  --color-accent-ink: #991b1b;
-  --color-accent-tint: #fef2f2;
-  --color-line-strong: #d4d4d8;
-  --color-gold: #a16207;
-  --color-gold-bright: #ca8a04;
-  --color-gold-soft: #fdf3d7;
-  --color-steel: #52525b;
-  --color-steel-soft: #f1f1f3;
+  --color-sunk: #cfcfcc;
+  --color-ink: #141413;
+  --color-muted: #4a4a48;
+  --color-faint: #5c5c59;
+  --color-line: #c6c6c2;
+  --color-line-soft: #d2d2ce;
+  --color-seal: #e30613;
+  --color-seal-2: #b8050f;
+  --color-ink-2: #a8040d;
+  --color-accent: #e30613;
+  --color-accent-ink: #a8040d;
+  --color-accent-tint: #fde7e8;
+  --color-line-strong: #b3b3ae;
+  --color-gold: #8a6410;
+  --color-gold-bright: #b8860b;
+  --color-gold-soft: #f3e6c4;
+  --color-steel: #4a4a48;
+  --color-steel-soft: #ececea;
   --color-ok: #15803d;
   --color-ok-tint: #dcfce7;
-  --color-bad: #b91c1c;
-  --color-bad-tint: #fee2e2;
+  --color-bad: #c0050f;
+  --color-bad-tint: #fde2e3;
 
-  --font-display: "Instrument Serif", "Literata Variable", Georgia, serif;
+  --font-display: "Lora", Georgia, serif;
   --font-sans: "Onest Variable", "Onest", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -53,8 +54,8 @@
   input, select, textarea, button { font: inherit; color: inherit; }
 }
 
-.display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.012em; font-weight: 400; }
-.display-tight { letter-spacing: -0.02em; line-height: 1; }
+.display { font-family: var(--font-display); letter-spacing: -0.018em; font-weight: 500; }
+.display-tight { letter-spacing: -0.028em; line-height: 1.04; }
 .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); font-weight: 500; }
 .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 
@@ -199,3 +200,19 @@
 .band .guilloche-dark { opacity: .5; }
 /* a sheet of paper on the desk: a hairline edge and a soft, low shadow */
 .paper-sheet { box-shadow: 0 1px 1px rgba(17, 19, 21, 0.04), 0 2px 4px rgba(17, 19, 21, 0.04), 0 18px 40px -18px rgba(17, 19, 21, 0.22); }
+
+/* the ground: architectural grey with a soft fall of light from the top */
+body { background: linear-gradient(180deg, #d6d6d4 0%, #dcdcd9 38%, #dfdfdc 100%) fixed; }
+/* IMechE red is for fills; as small text it needs its darker step to read on grey */
+.text-seal, .hover\:text-seal:hover { color: #a8040d; }
+/* One Birdcage Walk, drawn in pencil, behind the whole overview; it drifts down slowly as the page scrolls */
+.hq-sketch { position: fixed; inset: auto 0 0 0; height: 100vh; z-index: -1; pointer-events: none;
+  background: url("/imeche-hq.webp") center bottom / cover no-repeat; opacity: .08; mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.4) brightness(1.05); will-change: transform; }
+.over-sketch { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .hq-sketch { transform: none !important; } }
+/* trainings: the row lifts on hover, the certificate follows the cursor */
+.trow { transition: background-color .35s var(--ease); }
+.trow:hover, .trow[data-open="true"] { background-color: rgba(255, 255, 255, 0.55); }
+.tfloat { position: fixed; left: 0; top: 0; width: 210px; z-index: 30; pointer-events: none; border-radius: 3px; background: #fff; padding: 4px;
+  box-shadow: 0 24px 50px -18px rgba(20, 20, 19, 0.45), 0 2px 6px rgba(20, 20, 19, 0.12); will-change: transform, opacity; transition: opacity .25s var(--ease); }

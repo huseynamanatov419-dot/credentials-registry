@@ -18,16 +18,16 @@ export default function VerifyForm({ initial = "", big = true, autoFocus = false
   };
   return (
     <div>
-      <form onSubmit={submit} key={shake} className={`${shake ? "shake" : ""} flex flex-col gap-2 rounded-xl border border-line bg-raised p-2 shadow-[0_24px_60px_-30px_rgba(16,50,74,.45)] sm:flex-row`}>
+      <form onSubmit={submit} key={shake} className={`${shake ? "shake" : ""} flex flex-col gap-2 rounded-[28px] border border-white bg-white p-1.5 shadow-[0_18px_44px_-24px_rgba(20,20,19,.35)] sm:flex-row`}>
         <label htmlFor={fieldId} className="sr-only">Credential ID</label>
         <div className="relative flex-1">
           <ScanLine size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-faint" />
           <input id={fieldId} value={v} autoFocus={autoFocus} spellCheck={false} autoComplete="off" autoCapitalize="characters"
             onChange={(e) => { setV(e.target.value); setErr(""); }}
             placeholder={t.placeholder}
-            className={`w-full rounded-lg bg-transparent pl-11 pr-3 font-mono uppercase tracking-[0.06em] outline-none placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-faint ${big ? "h-14 text-[17px]" : "h-12 text-[16px]"}`} />
+            className={`w-full rounded-full bg-transparent pl-11 pr-3 font-mono uppercase tracking-[0.06em] outline-none placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-faint ${big ? "h-14 text-[17px]" : "h-12 text-[16px]"}`} />
         </div>
-        <button className={`inline-flex items-center justify-center gap-2 rounded-lg bg-seal px-6 font-medium text-white transition-colors duration-300 hover:bg-seal-2 ${big ? "h-14 text-[15px]" : "h-12"}`}>
+        <button className={`inline-flex items-center justify-center gap-2 rounded-full bg-seal px-7 font-medium text-white transition-colors duration-300 hover:bg-seal-2 ${big ? "h-14 text-[15px]" : "h-12"}`}>
           {t.verify}<ArrowRight size={17} />
         </button>
       </form>
@@ -38,7 +38,7 @@ export default function VerifyForm({ initial = "", big = true, autoFocus = false
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[12.5px]">
           <span className="text-muted">{t.trySample}:</span>
           {samples.map((s) => (
-            <button key={s} type="button" onClick={() => { setV(s); submit(null, s); }} className="rounded-full border border-dashed border-line bg-surface px-2.5 py-0.5 font-mono text-[12px] text-seal transition-colors hover:border-seal-2">{s}</button>
+            <button key={s} type="button" onClick={() => { setV(s); submit(null, s); }} className="rounded-full border border-white bg-white px-3 py-1 font-mono text-[12px] text-ink shadow-[0_1px_2px_rgba(20,20,19,.08)] transition-colors hover:border-seal hover:text-seal">{s}</button>
           ))}
         </div>
       )}

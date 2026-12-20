@@ -1,14 +1,14 @@
-import { useEffect, useState } from "react";
-import { ClipboardCheck, Percent, Award, Send, ShieldCheck, Hash, Ban, FileCheck2, Plus, Users, ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ClipboardCheck, Percent, Award, Send, ShieldCheck, Hash, Ban, FileCheck2, Plus } from "lucide-react";
 import { useApp } from "../store.jsx";
 import { programs as fetchPrograms } from "../core/api.js";
 import { fmtDate } from "../content/i18n.js";
 import { PASS } from "../core/id.js";
 import { TopNav, Footer, Kicker, Reveal, CountUp, TierBadge } from "../ui.jsx";
 import VerifyForm from "../components/VerifyForm.jsx";
+import Trainings from "../components/Trainings.jsx";
 import HeroCarousel from "../components/HeroCarousel.jsx";
 import { CATALOGUE, ORG, SEASON_TOTALS } from "../content/programs.js";
-import { COURSES, EXHIBITS } from "../content/museum.js";
 
 /* the season's nine programs, with what the registry knows about each (dates, counts); any program the
    admin adds beyond the nine follows them */
@@ -22,8 +22,21 @@ function season(reg) {
 export default function Home() {
   const [reg, setReg] = useState(null);
   useEffect(() => { fetchPrograms().then(setReg).catch(() => setReg({ programs: [], sample: true })); }, []);
+  const sketch = useRef(null);
+  /* the pencil drawing of One Birdcage Walk drifts down slowly as the page scrolls */
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const f = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      if (sketch.current) sketch.current.style.transform = `translate3d(0, ${(scrollY / max) * 14}vh, 0)`;
+    }); };
+    f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f);
+    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", f); removeEventListener("resize", f); };
+  }, []);
   return (
     <div className="grain">
+      <div ref={sketch} className="hq-sketch" aria-hidden />
       <TopNav />
       <Hero reg={reg} />
       <Ticker reg={reg} />
@@ -124,7 +137,7 @@ function How() {
               <Reveal as="li" key={h} delay={i * 90} className="group relative bg-surface p-6 transition-colors duration-500 hover:bg-raised lg:p-7">
                 <div className="flex items-center justify-between">
                   <span className="grid h-11 w-11 place-items-center rounded-lg bg-seal text-white transition-transform duration-500 ease-out-expo group-hover:-rotate-6"><I size={20} /></span>
-                  <span className="display text-[44px] leading-none text-[#8a8a93]">{i + 1}</span>
+                  <span className="display text-[44px] leading-none text-[#6e6e6b]">{i + 1}</span>
                 </div>
                 <h3 className="mt-6 text-[17px] font-semibold tracking-tight">{h}</h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{d}</p>
@@ -185,7 +198,6 @@ function Tiers() {
 function Programs({ reg }) {
   const { t } = useApp();
   const list = reg ? season(reg) : [];
-  const [open, setOpen] = useState(null);
   const S = SEASON_TOTALS;
   return (
     <section id="programs" className="scroll-mt-16 border-b border-line">
@@ -205,13 +217,8 @@ function Programs({ reg }) {
           </dl>
         </Reveal>
 
-        <div className="mt-10 flex flex-col gap-3">
-          {!reg && <div className="h-40 animate-pulse rounded-xl bg-sunk" />}
-          {list.map((p, i) => (
-            <Reveal key={p.id} delay={Math.min(i, 5) * 60}>
-              <ProgramRow p={p} t={t} open={open === p.id} toggle={() => setOpen(open === p.id ? null : p.id)} />
-            </Reveal>
-          ))}
+        <div className="mt-12">
+          {!reg ? <div className="h-40 animate-pulse rounded-xl bg-sunk" /> : <Trainings list={list} t={t} />}
         </div>
         <p className="mt-5 text-[12.5px] text-faint">{t.pg.note}</p>
       </div>
@@ -219,56 +226,6 @@ function Programs({ reg }) {
   );
 }
 
-/* one program: a row that opens, smoothly, onto its description, three figures and its sample certificate */
-function ProgramRow({ p, t, open, toggle }) {
-  const g = t.pg;
-  const course = COURSES.find((c) => c.program === p.id);
-  const first = EXHIBITS.find((e) => e.course.program === p.id);
-  const tiers = course ? Object.keys(course.tiers) : [];
-  const gradN = p.grads ? (p.grads.excellence || 0) + (p.grads.completion || 0) : null;
-  const type = p.cert === false ? g.noCert : tiers.length ? tiers.map((x) => (x === "excellence" ? "Excellence" : "Participation")).join(" / ") : g.pending;
-  const id = `prog-${p.id}`;
-  const cards = [
-    [g.apps, p.apps ?? "—", p.accepted ? g.accepted(p.accepted) : g.appsN],
-    [g.grads, p.cert === false ? "—" : gradN ?? "—", p.cert === false ? g.noCert : gradN != null ? g.split(p.grads.excellence, p.grads.completion) : g.noData],
-    [g.type, type, null],
-  ];
-  return (
-    <div className={`rounded-xl border bg-raised transition-[box-shadow,border-color] duration-500 ${open ? "border-line-strong shadow-[0_30px_60px_-40px_rgba(16,50,74,.5)]" : "border-line"}`}>
-      <h3>
-        <button type="button" aria-expanded={open} aria-controls={id} onClick={toggle}
-          className="flex w-full flex-wrap items-center gap-x-6 gap-y-3 p-5 text-left lg:px-7 lg:py-6">
-          <span className="w-[104px] shrink-0 rounded-md bg-seal px-2.5 py-1 text-center font-mono text-[12px] text-white">{p.id}</span>
-          <span className="display min-w-[220px] flex-1 text-[clamp(19px,2vw,25px)] leading-tight">{p.title}</span>
-          <span className="flex items-center gap-5 text-[13px] text-muted">
-            {p.apps != null && <span className="inline-flex items-center gap-1.5"><Users size={14} aria-hidden /><b className="num font-semibold text-ink">{p.apps}</b> {g.appsN}</span>}
-            <Plus size={20} aria-hidden className={`transition-transform duration-500 ease-out-expo ${open ? "rotate-45" : ""}`} />
-          </span>
-        </button>
-      </h3>
-      <div id={id} role="region" aria-label={p.title} className="grid transition-[grid-template-rows] duration-500 ease-out-expo" style={{ gridTemplateRows: open ? "1fr" : "0fr" }} inert={open ? undefined : ""}>
-        <div className="overflow-hidden">
-          <div className="border-t border-line-soft px-5 pb-6 pt-5 lg:px-7">
-            <p className="max-w-[720px] text-[15px] leading-relaxed text-muted">{g.desc[p.id] || p.summary}</p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              {cards.map(([k, v, sub]) => (
-                <div key={k} className="rounded-lg border border-line bg-surface p-4">
-                  <div className="text-[12.5px] text-muted">{k}</div>
-                  <div className={`mt-1.5 leading-tight text-ink ${typeof v === "number" ? "display num text-[30px]" : "text-[16px] font-semibold"}`}>{v}</div>
-                  {sub && <div className="mt-1 text-[12.5px] text-muted">{sub}</div>}
-                </div>
-              ))}
-            </div>
-            {first && (
-              <a href={`/museum#${first.key}`} onClick={(e) => { e.preventDefault(); history.pushState(null, "", `/museum#${first.key}`); dispatchEvent(new PopStateEvent("popstate")); scrollTo(0, 0); }}
-                className="link-u mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-seal">{g.see} <ArrowRight size={15} aria-hidden /></a>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function Trust() {
   const { t } = useApp();

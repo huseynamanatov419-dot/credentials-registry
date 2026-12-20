@@ -3,18 +3,12 @@ import FeedbackDialog from "./components/FeedbackDialog.jsx";
 import { useApp, go } from "./store.jsx";
 import { BRAND } from "./core/brand.js";
 
+/* the IMechE ASOIU Student Chapter mark (transparent PNG); on dark ground it sits on a small white plate */
 export function Logo({ dark = false, className = "" }) {
   return (
-    <a href="/" onClick={(e) => { e.preventDefault(); go("/"); }} className={`group flex items-center gap-3 ${className}`}>
-      <svg viewBox="0 0 48 48" className="h-9 w-9 shrink-0 transition-transform duration-700 ease-out-expo group-hover:rotate-[-8deg]" aria-hidden>
-        <rect x="2" y="2" width="44" height="44" rx="13" fill={dark ? "#fff" : "var(--color-ink)"} />
-        <circle cx="24" cy="21" r="10" fill="none" stroke={dark ? "var(--color-ink)" : "#fff"} strokeWidth="3.4" />
-        <path d="M19.5 21.2l3.2 3.2 6-6.4" fill="none" stroke="var(--color-seal)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M17.5 29.5 15 39l5-2.6 3 4.2 1-9M30.5 29.5 33 39l-5-2.6-3 4.2-1-9" fill={dark ? "var(--color-ink)" : "#fff"} />
-      </svg>
-      <span className="leading-tight" lang="en">
-        <span className={`block text-[15px] font-semibold tracking-tight ${dark ? "text-white" : "text-ink"}`}>{BRAND.short || BRAND.unit}</span>
-        <span className={`block font-mono text-[11px] uppercase tracking-[0.16em] ${dark ? "text-white/60" : "text-muted"}`}>{BRAND.short ? BRAND.unit : "Registry"}</span>
+    <a href="/" onClick={(e) => { e.preventDefault(); go("/"); scrollTo(0, 0); }} aria-label="IMechE ASOIU Student Chapter · Credentials" className={`group inline-flex items-center ${className}`}>
+      <span className={dark ? "rounded-[3px] bg-white px-2 py-1.5" : ""}>
+        <img src="/imeche-logo.png" alt="IMechE ASOIU Student Chapter" width="292" height="120" className="block h-9 w-auto sm:h-10" />
       </span>
     </a>
   );
@@ -96,6 +90,7 @@ export function Footer() {
   const { t } = useApp();
   const f = t.foot;
   const [fb, setFb] = useState(false);
+  useEffect(() => { const f = () => setFb(true); addEventListener("cv:contact", f); return () => removeEventListener("cv:contact", f); }, []);
   const nav = (e, to, hash) => { e.preventDefault(); go(to); setTimeout(() => (hash ? document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }) : scrollTo(0, 0)), 80); };
   const social = [["LinkedIn", BRAND.links.linkedin, LinkedInIcon], ["Instagram", BRAND.links.instagram, InstagramIcon]].filter(([, u]) => u);
   return (
@@ -141,32 +136,40 @@ export function Footer() {
   );
 }
 
-export function TopNav({ sections = true }) {
-  const { t } = useApp();
+/* opens the Feedback & Contact form from anywhere (the footer owns it) */
+export const openContact = () => dispatchEvent(new Event("cv:contact"));
+
+/* the header: the mark on the left, a few plain words in the middle, language and "Get in touch" on the right */
+export function TopNav() {
+  const { t, path } = useApp();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const f = () => setScrolled(scrollY > 8); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
-  const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const to = (e, page, hash) => {
+    e.preventDefault();
+    if (path !== page) go(page);
+    setTimeout(() => (hash ? document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }) : scrollTo({ top: 0, behavior: "smooth" })), path !== page ? 120 : 0);
+  };
+  const links = [["/", "", t.nav.overview], ["/museum", "", t.museum.nav], ["/", "programs", t.nav.programs], ["/", "faq", t.nav.faq]];
+  const on = (pg, h) => !h && (pg === "/" ? path === "/" : path.startsWith(pg));
+  const Links = ({ className }) => (
+    <ul className={className}>
+      {links.map(([pg, h, l]) => (
+        <li key={l}><a href={h ? `${pg}#${h}` : pg} onClick={(e) => to(e, pg, h)} aria-current={on(pg, h) ? "page" : undefined}
+          className={`link-u whitespace-nowrap transition-colors ${on(pg, h) ? "text-ink" : "text-muted hover:text-ink"}`}>{l}</a></li>
+      ))}
+    </ul>
+  );
   return (
     <header className={`no-print sticky top-0 z-40 transition-all duration-500 ease-out-expo ${scrolled ? "border-b border-line bg-paper/85 backdrop-blur-md" : "border-b border-transparent"}`}>
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="mx-auto grid h-16 max-w-[1240px] grid-cols-[auto_1fr_auto] items-center gap-4 px-5 sm:h-[72px] sm:px-8">
         <Logo />
-        <nav aria-label={t.nav.tabs} className="hidden items-center gap-7 text-[14px] text-muted md:flex">
-          <PageTabs />
-          {sections && (
-            <span className="hidden items-center gap-6 xl:flex">
-              {[["how", t.nav.how], ["tiers", t.nav.tiers], ["programs", t.nav.programs], ["faq", t.nav.faq]].map(([id, l]) => (
-                <button key={id} onClick={() => jump(id)} className="link-u hover:text-ink">{l}</button>
-              ))}
-            </span>
-          )}
-        </nav>
-        <div className="flex items-center gap-3">
+        <nav aria-label={t.nav.tabs} className="hidden justify-center md:flex"><Links className="flex items-center gap-7 text-[14.5px]" /></nav>
+        <div className="col-start-3 flex items-center gap-4">
           <LangSwitch />
-          {sections ? <Button size="sm" onClick={() => { jump("verify"); setTimeout(() => document.getElementById("cid")?.focus(), 450); }}>{t.nav.verify}</Button>
-            : <Button size="sm" variant="ghost" onClick={() => go("/")}>{t.nav.verify}</Button>}
+          <button type="button" onClick={openContact} className="whitespace-nowrap text-[14.5px] font-medium text-ink underline decoration-1 underline-offset-[5px] transition-colors hover:text-seal">{t.foot.contact}</button>
         </div>
       </div>
-      <div className="flex justify-center border-t border-line/70 px-5 pb-2 pt-2 md:hidden"><PageTabs /></div>
+      <nav aria-label={t.nav.tabs} className="overflow-x-auto border-t border-line/70 px-5 py-2.5 md:hidden"><Links className="flex w-max items-center gap-5 text-[13.5px]" /></nav>
     </header>
   );
 }

@@ -17,7 +17,7 @@ export default function Museum() {
   const m = t.museum;
   const [idx, setIdx] = useState(keyIndex);
   const [fade, setFade] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => new URLSearchParams(location.search).has("open"));
   const timer = useRef(0);
   const tilt = useTilt(3);
   const ex = EXHIBITS[idx];

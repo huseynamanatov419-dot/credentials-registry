@@ -3,10 +3,10 @@ import { useApp } from "../store.jsx";
 import { COURSES, imgUrl, SEASON } from "../content/museum.js";
 
 /* The hero's certificate: one real IMechE ASOIU certificate at a time, on a hairline frame with a quiet paper
-   shadow. Every 5 s it fades to the next program's design. It holds still under the pointer, on focus, in a
+   shadow. Every 4.5 s it fades to the next program's design. It holds still under the pointer, on focus, in a
    hidden tab and for reduced motion; the small marks below choose one directly. Fixed proportions: nothing
    around it moves. */
-const EVERY = 5000;
+const EVERY = 4500;
 const SLIDES = COURSES.map((c) => {
   const tier = c.tiers.excellence ? "excellence" : c.tiers.completion ? "completion" : null;
   return { code: c.program, title: c.title, tier, img: tier ? c.tiers[tier].img : null };

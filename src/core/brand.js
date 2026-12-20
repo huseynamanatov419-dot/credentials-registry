@@ -11,9 +11,18 @@ export const BRAND = {
   links: { linkedin: "https://www.linkedin.com/company/imeche-asoiu-student-chapter/posts/", instagram: "https://www.instagram.com/imeche_asoiu/" },
 };
 
-/* The one public address of the registry. Every QR code, LinkedIn link and Canva row is built from it,
-   never from the address the admin happens to be on (a preview link would end up printed on certificates).
-   Set VITE_SITE_URL (site) and SITE_URL (API) in Vercel when the site moves to its own domain. */
+/* The one public address of the registry. Every QR code, LinkedIn link, Canva row and OG preview is built from it.
+   Order: 1) SITE_URL (API) / VITE_SITE_URL (site), set in Vercel; 2) in the browser, the address the page is on,
+   but only on a real public domain (never a Vercel preview link or localhost, which would end up printed on
+   certificates); 3) the original vercel.app address, which keeps working after any move. */
 const DEFAULT_SITE = "https://credentials-registry.vercel.app";
-export const SITE = String((typeof process !== "undefined" && process.env?.SITE_URL) || import.meta.env?.VITE_SITE_URL || DEFAULT_SITE).replace(/\/+$/, "");
+const envSite = (typeof process !== "undefined" && process.env?.SITE_URL) || import.meta.env?.VITE_SITE_URL || "";
+function publicOrigin() {
+  if (typeof location === "undefined" || location.protocol !== "https:") return "";
+  const h = location.hostname;
+  if (h === new URL(DEFAULT_SITE).hostname) return location.origin;
+  if (h.endsWith(".vercel.app") || h === "localhost" || /^[\d.]+$/.test(h)) return ""; /* preview links, local runs */
+  return location.origin; /* e.g. https://imeche-asoiu.is-a.dev */
+}
+export const SITE = String(envSite || publicOrigin() || DEFAULT_SITE).replace(/\/+$/, "");
 export const verifyUrl = (id) => `${SITE}/c/${id}`;

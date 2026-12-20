@@ -34,7 +34,7 @@ export const T = {
     coDesc: "Təlimi bitirib final kuizi yazanlar üçün. Nəticə sertifikatın səhifəsində açıq göstərilir.",
     scoreRange: { excellence: "90 – 100%", completion: "0 – 89%" },
     progKicker: "Təlimlər", progTitle: "Mövsümün 9 təlimi",
-    season: { lead: "IMechE ASOIU Student Chapter · 2026/27 mövsümü", programs: "layihə", apps: "müraciət", grads: "məzun", rate: "qəbul göstəricisi" },
+    season: { title: "2026/27 Mövsümü Yekun Təlim Statistikası (Qeydiyyat və Məzuniyyət)", note: "Bu rəqəmlər klubun mövsüm hesabatından götürülüb: təlimlərə qeydiyyat və məzun sayları. Onlar saytdakı canlı sertifikat reyestrindən hesablanmır və reyestrə yeni sertifikat əlavə olunanda dəyişmir. Rəqəmlər anonimdir, ad yoxdur.", lead: "IMechE ASOIU Student Chapter · 2026/27 mövsümü", programs: "layihə", apps: "müraciət", grads: "məzun", rate: "qəbul göstəricisi" },
     pg: {
       apps: "Müraciət sayı", grads: "Məzun / sertifikat", type: "Sertifikat növü", appsN: "müraciət",
       accepted: (n) => `${n}% qəbul`, noCert: "Sertifikat verilmir", noData: "Hələ açıqlanmayıb", pending: "Dizayn gözlənilir",
@@ -166,7 +166,7 @@ export const T = {
     coDesc: "For everyone who finished the training and took the final quiz. The score is shown openly on the certificate's page.",
     scoreRange: { excellence: "90 – 100%", completion: "0 – 89%" },
     progKicker: "Trainings", progTitle: "The season's 9 trainings",
-    season: { lead: "IMechE ASOIU Student Chapter · 2026/27 season", programs: "projects", apps: "registrations", grads: "graduates", rate: "acceptance rate" },
+    season: { title: "2026/27 Season Final Training Statistics (Registrations and Graduations)", note: "These figures come from the chapter's season report: registrations for the trainings and graduate counts. They are not counted from the live certificate registry on this site and do not change when certificates are added to it. Counts only, no names.", lead: "IMechE ASOIU Student Chapter · 2026/27 season", programs: "projects", apps: "registrations", grads: "graduates", rate: "acceptance rate" },
     pg: {
       apps: "Registrations", grads: "Graduates / certificates", type: "Certificate type", appsN: "registrations",
       accepted: (n) => `${n}% accepted`, noCert: "No certificate", noData: "Not published yet", pending: "Design to come",

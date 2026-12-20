@@ -30,25 +30,30 @@ export default function Trainings({ list, t }) {
 
   useEffect(() => { fine.current = matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches; }, []);
 
-  /* the floating certificate eases toward the cursor; its tilt follows the sideways speed */
+  /* the floating certificate eases toward the cursor; its tilt follows the sideways speed.
+     The frame loop runs only while the pointer moves over the list: it stops once the sheet has caught up
+     with the cursor, and at once when the pointer leaves (raf.current = 0 means stopped). */
+  const stop = () => { cancelAnimationFrame(raf.current); raf.current = 0; };
   const loop = useCallback(() => {
     const p = pos.current, el = float.current;
-    if (!el) return;
+    if (!el || !p.on) { raf.current = 0; return; }
     p.x += (p.tx - p.x) * 0.18; p.y += (p.ty - p.y) * 0.18;
     const target = Math.max(-3, Math.min(3, p.vx * 0.12));
     p.r += (target - p.r) * 0.12; p.vx *= 0.85;
     el.style.transform = `translate3d(${p.x + 24}px, ${p.y - W * 0.36}px, 0) rotate(${p.r.toFixed(2)}deg)`;
-    raf.current = requestAnimationFrame(loop);
+    const settled = Math.abs(p.tx - p.x) < 0.3 && Math.abs(p.ty - p.y) < 0.3 && Math.abs(p.r) < 0.02 && Math.abs(p.vx) < 0.05;
+    raf.current = settled ? 0 : requestAnimationFrame(loop);
   }, []);
-  useEffect(() => { raf.current = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf.current); }, [loop]);
+  useEffect(() => stop, []);
 
   const move = (e) => {
     if (!fine.current || e.pointerType !== "mouse") return;
     const p = pos.current;
     if (!p.on) { p.x = e.clientX; p.y = e.clientY; p.on = true; }
     p.vx = e.clientX - p.tx; p.tx = e.clientX; p.ty = e.clientY;
+    if (!raf.current) raf.current = requestAnimationFrame(loop);
   };
-  const leave = () => { pos.current.on = false; setHover(null); };
+  const leave = () => { pos.current.on = false; stop(); setHover(null); };
 
   const toggle = (id) => {
     if (open === id) { setOpen(null); return; }

@@ -16,8 +16,9 @@ import { CATALOGUE, ORG, SEASON_TOTALS } from "../content/programs.js";
    admin adds beyond the nine follows them */
 function season(reg) {
   const live = reg?.programs || [];
+  const hidden = new Set(reg?.hidden || []); /* season programs the admin deleted stay deleted */
   const byId = Object.fromEntries(live.map((p) => [p.id, p]));
-  const nine = CATALOGUE.map((c) => ({ org: ORG, issued: 0, skills: [], ...c, ...(byId[c.id] || {}) }));
+  const nine = CATALOGUE.filter((c) => !hidden.has(c.id)).map((c) => ({ org: ORG, issued: 0, skills: [], ...c, ...(byId[c.id] || {}) }));
   return [...nine, ...live.filter((p) => !CATALOGUE.some((c) => c.id === p.id))];
 }
 
@@ -216,7 +217,10 @@ function Stats() {
   return (
     <section id="stats" className="scroll-mt-24 border-b border-line">
       <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 lg:py-20">
-        <Reveal><p className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-faint">{t.season.lead}</p></Reveal>
+        <Reveal>
+          <p className="font-mono text-[11.5px] uppercase tracking-[0.18em] text-faint">{t.season.lead}</p>
+          <h2 className="display mt-3 max-w-[760px] text-[clamp(24px,2.6vw,32px)] leading-tight text-ink">{t.season.title}</h2>
+        </Reveal>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {cards.map(([v, f, l, share, color], i) => (
             <Reveal key={l} delay={i * 80}>
@@ -230,7 +234,7 @@ function Stats() {
             </Reveal>
           ))}
         </div>
-        <p className="mt-5 text-[12.5px] text-faint">{t.pg.note}</p>
+        <p className="mt-5 max-w-[760px] text-[12.5px] leading-relaxed text-faint">{t.season.note}</p>
       </div>
     </section>
   );

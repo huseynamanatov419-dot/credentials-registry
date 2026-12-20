@@ -44,6 +44,7 @@ export async function programList() {
   for (const c of list) if (!c.revoked) { counts[c.program] = (counts[c.program] || 0) + 1; totals.issued++; if (tierOf(c.score) === "excellence") totals.excellence++; }
   return {
     sample: !live, samples: Object.keys(DEMO_CREDS), totals,
+    hidden: redis ? ((await redis.smembers(K.hidden)) || []) : [],
     programs: progs.map((p) => ({ ...p, issued: counts[p.id] || 0 })).sort((a, b) => String(b.end).localeCompare(String(a.end))),
   };
 }

@@ -6,7 +6,7 @@
 //   password {password, next}    -> { token }   (change it; every other session ends)
 //   programs                     -> { programs }
 //   program.save {program}       -> { program }
-//   program.delete {id}          (only when it has no credentials)
+//   program.delete {id}          (only when it has no credentials; the id is added to cv:hidden_programs)
 //   creds {program?}             -> { creds }   (with e-mail and view counts)
 //   creds.import {program, rows:[{name,email,score,showGrade?}], issued?, showGrade?}  -> { created }
 //   cred.update {id, patch:{name?,email?,score?,file?,issued?,showGrade?}}  -> { cred }
@@ -14,6 +14,7 @@
 //   feedback / feedback.read {id, read} / feedback.delete {id | ids}
 //   creds.delete {ids:[...]}    -> { deleted }   (many at once; their files go too)
 //   files.attach {pairs:[{id,file}]}
+//   files.discard {urls:[...]}  -> { deleted }   (uploaded files that ended up attached to no one: a failed batch rolls back)
 import crypto from "node:crypto";
 import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ready, settled } from "./_lib.js";
 import { del as delBlob } from "@vercel/blob";
@@ -81,12 +82,14 @@ export default async function handler(req, res) {
           skills: (Array.isArray(p.skills) ? p.skills : String(p.skills || "").split(",")).map((s) => clean(s, 60)).filter(Boolean).slice(0, 12),
         };
         await redis.hset(K.prog, { [id]: prog });
+        await redis.srem(K.hidden, id); /* added again: the home page may list it again */
         return ok({ program: prog });
       }
       case "program.delete": {
         const all = Object.values((await redis.hgetall(K.cred)) || {});
         if (all.some((c) => c.program === b.id)) return no(409, "This program still has credentials. Delete those first.");
         await redis.hdel(K.prog, String(b.id));
+        await redis.sadd(K.hidden, String(b.id)); /* a season program deleted here must not come back on the home page */
         return ok({});
       }
       case "creds": {
@@ -132,10 +135,21 @@ export default async function handler(req, res) {
         const pairs = (Array.isArray(b.pairs) ? b.pairs : []).slice(0, 2000), upd = {};
         for (const { id, file } of pairs) {
           const c = await redis.hget(K.cred, normalize(id));
-          if (c && ownBlob(file)) upd[c.id] = { ...c, file };
+          if (c && ownBlob(file)) {
+            if (c.file && c.file !== file && ownBlob(c.file)) { try { await delBlob(c.file); } catch (e) { console.error("blob delete", e); } } /* the replaced file */
+            upd[c.id] = { ...c, file };
+          }
         }
         if (Object.keys(upd).length) await redis.hset(K.cred, upd);
         return ok({ attached: Object.keys(upd).length });
+      }
+      case "files.discard": {
+        /* only this store's certificate files, and never one a credential points to */
+        const urls = [...new Set((Array.isArray(b.urls) ? b.urls : []).slice(0, 2000).map(String))].filter(ownBlob);
+        const inUse = new Set(Object.values((await redis.hgetall(K.cred)) || {}).map((c) => c.file).filter(Boolean));
+        const gone = urls.filter((u) => !inUse.has(u));
+        for (let i = 0; i < gone.length; i += 100) { try { await delBlob(gone.slice(i, i + 100)); } catch (e) { console.error("blob discard", e); } }
+        return ok({ deleted: gone.length });
       }
       case "cred.revoke": case "cred.restore": {
         const id = normalize(b.id), c = await redis.hget(K.cred, id);

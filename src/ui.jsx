@@ -122,20 +122,38 @@ export function TopNav({ sections = true }) {
     <header className={`no-print sticky top-0 z-40 transition-all duration-500 ease-out-expo ${scrolled ? "border-b border-line bg-paper/85 backdrop-blur-md" : "border-b border-transparent"}`}>
       <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8">
         <Logo />
-        {sections && (
-          <nav className="hidden items-center gap-7 text-[14px] text-muted lg:flex">
-            {[["how", t.nav.how], ["tiers", t.nav.tiers], ["programs", t.nav.programs], ["faq", t.nav.faq]].map(([id, l]) => (
-              <button key={id} onClick={() => jump(id)} className="link-u hover:text-ink">{l}</button>
-            ))}
-            <a href="/museum" onClick={(e) => { e.preventDefault(); go("/museum"); }} className="link-u hover:text-ink">{t.museum.nav}</a>
-          </nav>
-        )}
+        <nav aria-label={t.nav.tabs} className="hidden items-center gap-7 text-[14px] text-muted md:flex">
+          <PageTabs />
+          {sections && (
+            <span className="hidden items-center gap-6 xl:flex">
+              {[["how", t.nav.how], ["tiers", t.nav.tiers], ["programs", t.nav.programs], ["faq", t.nav.faq]].map(([id, l]) => (
+                <button key={id} onClick={() => jump(id)} className="link-u hover:text-ink">{l}</button>
+              ))}
+            </span>
+          )}
+        </nav>
         <div className="flex items-center gap-3">
           <LangSwitch />
           {sections ? <Button size="sm" onClick={() => { jump("verify"); setTimeout(() => document.getElementById("cid")?.focus(), 450); }}>{t.nav.verify}</Button>
             : <Button size="sm" variant="ghost" onClick={() => go("/")}>{t.nav.verify}</Button>}
         </div>
       </div>
+      <div className="flex justify-center border-t border-line/70 px-5 pb-2 pt-2 md:hidden"><PageTabs /></div>
     </header>
+  );
+}
+
+/* the two pages of the site, as tabs: the registry overview and the season's certificate museum */
+export function PageTabs({ className = "" }) {
+  const { t, path } = useApp();
+  const tabs = [["/", t.nav.overview], ["/museum", t.museum.nav]];
+  const on = (h) => (h === "/" ? path === "/" : path.startsWith(h));
+  return (
+    <span className={`inline-flex rounded-full border border-line bg-white/60 p-0.5 ${className}`}>
+      {tabs.map(([h, l]) => (
+        <a key={h} href={h} aria-current={on(h) ? "page" : undefined} onClick={(e) => { e.preventDefault(); go(h); scrollTo(0, 0); }}
+          className={`inline-flex min-h-9 items-center rounded-full px-4 text-[13.5px] font-medium transition-colors duration-300 ${on(h) ? "bg-seal text-white" : "text-muted hover:text-ink"}`}>{l}</a>
+      ))}
+    </span>
   );
 }

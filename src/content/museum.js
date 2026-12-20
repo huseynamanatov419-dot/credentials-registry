@@ -64,3 +64,20 @@ export const COURSES = [
 /* one exhibit per certificate design */
 export const EXHIBITS = COURSES.flatMap((c) => Object.entries(c.tiers).map(([tier, v]) => ({ key: `${c.id}-${tier}`, course: c, tier, ...v })));
 export const imgUrl = (name, small) => `/museum/${name}${small ? "-sm" : ""}.webp`;
+
+/* where the four gallery pins sit on each design, as fractions of the sheet (x, y):
+   program = the course line, grad = the name line, seal = the issuer's mark, id = the signature row,
+   which is where each issued copy gets its Credential ID and QR. Read off the images in public/museum. */
+const RED = { seal: [0.2, 0.06], grad: [0.27, 0.42], program: [0.055, 0.56], id: [0.21, 0.69] };
+export const PINS = {
+  "agentic-ai-excellence": { seal: [0.255, 0.14], grad: [0.5, 0.52], program: [0.205, 0.585], id: [0.17, 0.74] },
+  "ansys-participation": { ...RED, id: [0.21, 0.71] },
+  "robotics-participation": RED,
+  "wellops-excellence": { ...RED, id: [0.21, 0.67] },
+  "wellops-participation": { ...RED, id: [0.21, 0.67] },
+  "geostrike-excellence": { seal: [0.24, 0.06], grad: [0.5, 0.45], program: [0.13, 0.55], id: [0.2, 0.73] },
+  "geostrike-participation": { seal: [0.24, 0.06], grad: [0.5, 0.45], program: [0.17, 0.55], id: [0.2, 0.73] },
+  "polymer-excellence": { seal: [0.19, 0.07], grad: [0.5, 0.53], program: [0.25, 0.6], id: [0.2, 0.74] },
+  "polymer-participation": { seal: [0.19, 0.07], grad: [0.5, 0.47], program: [0.22, 0.575], id: [0.2, 0.74] },
+  "well-to-refinery-participation": { seal: [0.25, 0.16], grad: [0.5, 0.505], program: [0.2, 0.6], id: [0.18, 0.75] },
+};

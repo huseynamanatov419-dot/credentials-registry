@@ -121,3 +121,49 @@
 .tilt[data-tilt="on"] .glare { opacity: 1; }
 .grid-dots { background-image: radial-gradient(rgba(16, 50, 74, 0.1) 1px, transparent 1px); background-size: 20px 20px; }
 @media (prefers-reduced-motion: reduce) { .tilt { transform: none !important; } }
+
+/* ---------- museum: the dark gallery ---------- */
+.gallery { --gold: #b8964e; --gold-d: #8c6d32; background: #090c0b; color: #efe7d6; isolation: isolate; }
+/* velvet drapery: vertical folds, each with a lit ridge and a shadowed trough, fading out two thirds down */
+.gallery .drape { position: absolute; inset: 0 0 auto 0; height: 72%; z-index: -2; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(9,12,11,.15), rgba(9,12,11,.55) 70%, #090c0b),
+    repeating-linear-gradient(90deg, #040907 0, #0e2219 18px, #1f4532 34px, #2a5a41 40px, #163627 52px, #06100b 74px, #0c1d15 92px, #1b3f2d 112px, #24503a 118px, #0f271c 130px, #040907 148px);
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent);
+  mask-image: linear-gradient(180deg, #000 45%, transparent); }
+.gallery .drape::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 0%, transparent 30%, rgba(5,8,7,.85) 80%); }
+/* the pool of warm light the lamp throws onto the wall and the frame */
+.gallery .beam { position: absolute; left: 50%; top: 0; width: min(1300px, 190vw); height: 100%; transform: translateX(-50%); z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(42% 30% at 50% 42%, rgba(255, 210, 140, .22), transparent 72%),
+    conic-gradient(from 157deg at 50% var(--lamp-y, 150px), transparent 0deg, rgba(255, 212, 145, .1) 8deg, rgba(255, 222, 168, .2) 23deg, rgba(255, 212, 145, .1) 38deg, transparent 46deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 92%); mask-image: linear-gradient(180deg, #000 55%, transparent 92%);
+  mix-blend-mode: screen; transition: opacity .45s var(--ease); }
+.gallery[data-fade="on"] .beam { opacity: .35; }
+.lamp-glow { filter: blur(10px); animation: lampOn 1.4s var(--ease) both; }
+@keyframes lampOn { from { opacity: 0; } 40% { opacity: .5; } 55% { opacity: .25; } to { opacity: 1; } }
+/* gilded frame: a bevelled gold moulding around a deep mat */
+.gframe { padding: clamp(9px, 1.4vw, 16px); border-radius: 3px;
+  background: linear-gradient(135deg, #e3c77f 0%, #8c6d32 18%, #b8964e 34%, #f0d996 46%, #8c6d32 62%, #b8964e 78%, #5e4720 100%);
+  box-shadow: 0 2px 0 rgba(255,236,190,.25) inset, 0 -2px 0 rgba(0,0,0,.4) inset, 0 40px 80px -20px rgba(0,0,0,.85), 0 18px 34px -12px rgba(0,0,0,.7), 0 0 0 1px #3d2e12; }
+.gframe .mat { padding: clamp(12px, 3vw, 38px); background: linear-gradient(180deg, #f1ebdd, #e5dcc8);
+  box-shadow: inset 0 0 0 1px rgba(60,45,18,.55), inset 0 3px 7px rgba(0,0,0,.45), inset 0 0 22px rgba(70,50,20,.18); }
+.gframe .sheet { box-shadow: 0 0 0 1px rgba(0,0,0,.12), -1px 2px 0 rgba(255,255,255,.7), 0 1px 4px rgba(0,0,0,.25); transition: opacity .3s var(--ease), transform .45s var(--ease), filter .45s var(--ease); }
+.gallery[data-fade="on"] .sheet { opacity: 0; transform: scale(.985); filter: brightness(.6); }
+/* numbered pins and their notes */
+.pin { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; transform-origin: center; border-radius: 999px; display: grid; place-items: center;
+  font: 600 12.5px/1 var(--font-mono, ui-monospace); color: #1c1407; background: radial-gradient(circle at 35% 30%, #f6e2a8, #b8964e 70%);
+  box-shadow: 0 0 0 2px rgba(9,12,11,.55), 0 4px 10px rgba(0,0,0,.45); transition: transform .25s var(--ease), box-shadow .25s; }
+.pin::before { content: ""; position: absolute; inset: -6px; border-radius: inherit; border: 1.5px solid rgba(232,200,120,.7); animation: pinPulse 2.6s var(--ease) infinite; }
+.pin:hover, .pin[aria-expanded="true"] { transform: scale(1.14); box-shadow: 0 0 0 2px #090c0b, 0 0 0 4px #e3c77f, 0 6px 16px rgba(0,0,0,.5); }
+.pin:focus-visible { outline: 2px solid #f0d996; outline-offset: 4px; }
+@keyframes pinPulse { 0% { transform: scale(.8); opacity: .9; } 70%, 100% { transform: scale(1.45); opacity: 0; } }
+.note { position: absolute; z-index: 5; width: min(270px, 78vw); padding: 14px 16px; border-radius: 6px; text-align: left;
+  background: linear-gradient(180deg, rgba(22,20,15,.97), rgba(12,13,11,.97)); color: #efe7d6; border: 1px solid rgba(184,150,78,.55);
+  box-shadow: 0 18px 40px -10px rgba(0,0,0,.8); animation: noteIn .22s var(--ease) both; }
+@keyframes noteIn { from { opacity: 0; transform: translateY(4px); } }
+.gthumb { transition: opacity .3s, transform .3s var(--ease), box-shadow .3s; }
+.gthumb[aria-current="true"] { box-shadow: 0 0 0 2px #090c0b, 0 0 0 3.5px #b8964e; }
+@media (prefers-reduced-motion: reduce) { .pin::before, .lamp-glow { animation: none; } .gallery .sheet, .gallery .beam { transition: none; } }
+@media (max-width: 639px) { .pin { width: 22px; height: 22px; margin: -11px 0 0 -11px; font-size: 11px; } }

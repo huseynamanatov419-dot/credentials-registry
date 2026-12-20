@@ -1,7 +1,7 @@
 /* Every word on the site, in Azerbaijani and English. */
 export const T = {
   az: {
-    nav: { verify: "Yoxla", how: "Necə işləyir", tiers: "Sertifikat növləri", programs: "Proqramlar", faq: "Suallar", admin: "İdarə" },
+    nav: { overview: "Ümumi baxış", tabs: "Səhifələr", verify: "Yoxla", how: "Necə işləyir", tiers: "Sertifikat növləri", programs: "Proqramlar", faq: "Suallar", admin: "İdarə" },
     heroKicker: "Rəsmi sertifikat reyestri",
     h1a: "Hər sertifikatın", h1b: "arxasında", h1c: "yoxlanıla bilən nəticə var.",
     lead: "Bizim verdiyimiz hər sertifikatın öz Credential ID-si var. Kodu yazın: kimə verildiyi, kuiz nəticəsi, proqram, tarixlər və sertifikatın özü bir saniyədə açılır.",
@@ -67,6 +67,16 @@ export const T = {
     loading: "Reyestrdə axtarılır…",
     retry: "Yenidən yoxla",
     museum: {
+      hall: "Mövsüm qalereyası", exhibit: "Eksponat", pins: "Sertifikatın dörd nöqtəsi — nömrənin üstünə gəlin və ya basın",
+      choose: "Eksponatı seçin", season: "Mövsüm",
+      hot: {
+        program: "Təlim proqramı", programBody: (c) => `${c.title}. ${c.org} tərəfindən ${c.season} mövsümündə keçirilib${c.period ? `, ${c.period}` : ""}.`,
+        grad: "Məzun və nəticə", gradTop: "Ad sahəsinə məzunun adı yazılır. Bu dizayn kursda 1-ci yeri tutana verilib.",
+        gradExc: "Ad sahəsinə məzunun adı yazılır. Bu dizayn yekun kvizdə 90% və yuxarı nəticə göstərənlərə verilir: Excellence.",
+        gradDone: "Ad sahəsinə məzunun adı yazılır. Bu dizayn kursu 90%-dən aşağı nəticə ilə bitirənlərə verilir: Participation.",
+        seal: "Rəsmi nişan", sealBody: (p) => `Yuxarıdakı IMechE nişanı sertifikatı kimin verdiyini göstərir.${p.length ? ` Tərəfdaşlar: ${p.join(", ")}.` : ""}`,
+        id: "İmzalar və Credential ID", idBody: (s) => `İmzalayanlar: ${s.join(", ")}. Verilən hər nüsxəyə öz Credential ID-si və QR kodu əlavə olunur; kodu ana səhifədə yazıb yoxlamaq olar.`,
+      },
       nav: "Muzey", kicker: "Sertifikat muzeyi", title: "2026/27 mövsümünün bütün sertifikatları bir zalda",
       lead: "IMechE ASOIU Student Chapter-in keçirdiyi təlimlərin real sertifikat dizaynları. Birinin üstünə basın: kurs, imzalayanlar, tərəfdaşlar və sertifikatın öz mətni açılır.",
       all: "Hamısı", excellence: "Excellence", completion: "Participation", courses: "kurs", designs: "sertifikat dizaynı",
@@ -83,7 +93,7 @@ export const T = {
     home: "Ana səhifə",
   },
   en: {
-    nav: { verify: "Verify", how: "How it works", tiers: "Certificate types", programs: "Programs", faq: "FAQ", admin: "Admin" },
+    nav: { overview: "Overview", tabs: "Pages", verify: "Verify", how: "How it works", tiers: "Certificate types", programs: "Programs", faq: "FAQ", admin: "Admin" },
     heroKicker: "Official certificate registry",
     h1a: "Behind every", h1b: "certificate", h1c: "is a result you can check.",
     lead: "Every certificate we issue carries its own Credential ID. Type it in: who earned it, the quiz result, the program, the dates and the certificate itself open in a second.",
@@ -148,6 +158,16 @@ export const T = {
     loading: "Searching the registry…",
     retry: "Try again",
     museum: {
+      hall: "Season gallery", exhibit: "Exhibit", pins: "Four points on the certificate. Hover or tap a number",
+      choose: "Choose an exhibit", season: "Season",
+      hot: {
+        program: "Training program", programBody: (c) => `${c.title}. Run by the ${c.org} in the ${c.season} season${c.period ? `, ${c.period}` : ""}.`,
+        grad: "Graduate and result", gradTop: "The graduate's name goes on the line. This design was given for 1st place in the course.",
+        gradExc: "The graduate's name goes on the line. This design goes to those who scored 90% or more in the final quiz: Excellence.",
+        gradDone: "The graduate's name goes on the line. This design goes to those who completed the course below 90%: Participation.",
+        seal: "Official mark", sealBody: (p) => `The IMechE mark at the top shows who issues the certificate.${p.length ? ` Partners: ${p.join(", ")}.` : ""}`,
+        id: "Signatures and Credential ID", idBody: (s) => `Signed by ${s.join(", ")}. Every issued copy carries its own Credential ID and QR code, which anyone can check on the home page.`,
+      },
       nav: "Museum", kicker: "Certificate museum", title: "Every certificate of the 2026/27 season in one hall",
       lead: "The real certificate designs of the trainings run by the IMechE ASOIU Student Chapter. Open one to see the course, who signed it, its partners and the certificate's own words.",
       all: "All", excellence: "Excellence", completion: "Participation", courses: "courses", designs: "certificate designs",

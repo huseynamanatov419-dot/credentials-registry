@@ -5,6 +5,7 @@ import { EXHIBITS, ORGANIZER, SEASON, imgUrl } from "../../content/museum.js";
 import { useTilt } from "../../hooks/useTilt.js";
 import { TopNav, Footer } from "../../ui.jsx";
 import Carousel from "./Carousel.jsx";
+import ExhibitDialog from "./ExhibitDialog.jsx";
 
 /* The season gallery: a dark hall, a picture light over one gilded frame, and the real certificate
    designs of the season hung in it one at a time. The hung exhibit lives in the address
@@ -16,6 +17,7 @@ export default function Museum() {
   const m = t.museum;
   const [idx, setIdx] = useState(keyIndex);
   const [fade, setFade] = useState(false);
+  const [open, setOpen] = useState(false);
   const timer = useRef(0);
   const tilt = useTilt(3);
   const ex = EXHIBITS[idx];
@@ -74,7 +76,7 @@ export default function Museum() {
             <Arrow dir={-1} label={m.prev} onClick={() => show(idx - 1)} className="hidden sm:inline-flex" />
 
             <figure className="mx-auto w-full max-w-[760px]">
-              <div {...tilt} className="tilt gframe relative">
+              <div {...tilt} className="tilt gframe relative cursor-zoom-in" onClick={() => setOpen(true)}>
                 <div className="mat">
                   <div className="relative" style={{ aspectRatio: "640 / 452" }}>
                     {ex.img ? (
@@ -94,6 +96,9 @@ export default function Museum() {
                 </div>
                 <span className="glare" aria-hidden />
               </div>
+              <figcaption className="mt-5 text-center">
+                <button type="button" onClick={() => setOpen(true)} className="link-u font-mono text-[11.5px] uppercase tracking-[0.2em] text-[#c9ad6e] hover:text-[#f0d996]">{m.details} →</button>
+              </figcaption>
             </figure>
 
             <Arrow dir={1} label={m.next} onClick={() => show(idx + 1)} className="hidden sm:inline-flex" />
@@ -114,7 +119,7 @@ export default function Museum() {
             <h2 id="hall-h" className="display mt-2 text-[clamp(24px,2.6vw,34px)] text-[#f3ead6]">{m.hallTitle}</h2>
           </div>
 
-          <Carousel items={EXHIBITS} active={idx} onPick={show} m={m} />
+          <Carousel items={EXHIBITS} active={idx} onPick={show} onOpen={() => setOpen(true)} m={m} />
 
           {/* the wall label of the exhibit in the middle */}
           <div key={ex.key} className="label-in mx-auto mt-10 max-w-[620px] px-5 text-center" aria-live="polite">
@@ -139,6 +144,7 @@ export default function Museum() {
         </section>
       </main>
       <Footer />
+      <ExhibitDialog m={m} open={open} idx={idx} onClose={() => setOpen(false)} onStep={(d) => show(idx + d)} onPick={show} />
     </>
   );
 }

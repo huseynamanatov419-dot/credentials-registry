@@ -28,11 +28,13 @@ const DESIGNS = {
     tiers: { completion: { img: "well-to-refinery-participation", line: "For successful completion of the “From Well To Refinery” course organized by IMechE ASOIU Student Chapter." } } },
   ROBOTICS: { signatories: [CHAIR, YM], partners: [], period: "",
     tiers: { completion: { img: "robotics-participation", line: "For successful completion of the “Robotics & Mechatronics” course organized by IMechE ASOIU Student Chapter." } } },
+  MECAREERS: { signatories: [CHAIR, YM], partners: [], period: "",
+    tiers: { completion: { img: "mecareers-participation", line: "For successful completion of the “MECHANICAL ENGINEERING: Careers Bootcamp” course organized by IMechE ASOIU Student Chapter." } } },
   ANSYS: { signatories: [CHAIR, { name: "Ali Askarov", role: "Mentor" }], partners: [], period: "",
     tiers: { completion: { img: "ansys-participation", line: "For successful completion of the “ANSYS Software Training” course organized by IMechE ASOIU Student Chapter." } } },
 };
 
-export const COURSES = CATALOGUE.map((p) => ({
+export const COURSES = CATALOGUE.filter((p) => p.cert !== false).map((p) => ({
   id: p.id.toLowerCase(), title: p.title, field: p.field, program: p.id,
   signatories: [], partners: [], period: "", tiers: {}, ...DESIGNS[p.id],
 }));

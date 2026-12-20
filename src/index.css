@@ -180,3 +180,11 @@
 
 @keyframes hcBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .hc-sheet { box-shadow: 0 1px 2px rgba(16,50,74,.08), 0 22px 44px -22px rgba(16,50,74,.45); will-change: transform, opacity; }
+
+/* the exhibit dialog */
+.exdialog { background: #0d110f; border: 1px solid rgba(184,150,78,.45); box-shadow: 0 40px 120px -20px rgba(0,0,0,.9); }
+.exdialog::backdrop { background: rgba(4,6,5,.78); backdrop-filter: blur(6px); }
+.exdialog[open] { animation: exIn .45s cubic-bezier(0.22,1,0.36,1) both; }
+@keyframes exIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.ex-in { animation: labelIn .5s cubic-bezier(0.22,1,0.36,1) both; }
+@media (prefers-reduced-motion: reduce) { .exdialog[open], .ex-in { animation: none; } }

@@ -68,6 +68,7 @@ export const T = {
     loading: "Reyestrdə axtarılır…",
     retry: "Yenidən yoxla",
     museum: {
+      details: "Ətraflı", code: "Reyestr kodu", earn: "Necə qazanılır", earnExc: "Yekun kvizdə 90% və yuxarı nəticə.", earnDone: "Kursu bitirib yekun kvizdə 90%-dən aşağı nəticə.", earnTop: "Kursda 1-ci yer.", earnNone: "Dizayn hələ muzeyə əlavə olunmayıb.", openHint: "Ətraflı baxmaq üçün sertifikata basın",
       hallKicker: "Mövsüm kolleksiyası · 2026/27", hallTitle: "Bütün eksponatlar", swipe: "Barmaqla sürüşdürün",
       hall: "Mövsüm qalereyası", exhibit: "Eksponat", pins: "Sertifikatın dörd nöqtəsi — nömrənin üstünə gəlin və ya basın",
       choose: "Eksponatı seçin", season: "Mövsüm",
@@ -161,6 +162,7 @@ export const T = {
     loading: "Searching the registry…",
     retry: "Try again",
     museum: {
+      details: "Details", code: "Registry code", earn: "How it is earned", earnExc: "90% or more in the final quiz.", earnDone: "Completed the course with less than 90% in the final quiz.", earnTop: "1st place in the course.", earnNone: "The design hasn't been added to the museum yet.", openHint: "Click the certificate for details",
       hallKicker: "Exhibition gallery · 2026/27", hallTitle: "The whole collection", swipe: "Swipe to browse",
       hall: "Season gallery", exhibit: "Exhibit", pins: "Four points on the certificate. Hover or tap a number",
       choose: "Choose an exhibit", season: "Season",

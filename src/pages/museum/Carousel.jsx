@@ -7,7 +7,7 @@ import { imgUrl } from "../../content/museum.js";
    with transforms only. */
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-export default function Carousel({ items, active, onPick, m }) {
+export default function Carousel({ items, active, onPick, onOpen, m }) {
   const n = items.length;
   const [target, setTarget] = useState(active);
   const [w, setW] = useState(220);
@@ -77,7 +77,7 @@ export default function Carousel({ items, active, onPick, m }) {
             }}>
               <button type="button" aria-label={label} aria-current={mid} tabIndex={shown ? 0 : -1}
                 onPointerEnter={(ev) => ev.pointerType === "mouse" && dwell(k)}
-                onClick={() => pick(k)} onFocus={(ev) => ev.target.matches(":focus-visible") && pick(k)}
+                onClick={() => (k === target ? onOpen?.() : pick(k))} onFocus={(ev) => ev.target.matches(":focus-visible") && pick(k)}
                 className={`ccard block w-full rounded-[3px] p-[5px] ${mid ? "is-mid" : ""}`}>
 {e.img ? (
                   <img src={imgUrl(e.img, true)} alt="" width="640" height="452" loading="lazy" draggable="false"

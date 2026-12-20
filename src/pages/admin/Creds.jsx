@@ -13,7 +13,6 @@ import AttachPdf from "./AttachPdf.jsx";
 
 /* the main screen: the import box on top, then one row of plain actions, then the list */
 export default function Creds({ a, progs, prog, setProg, ensure, files, say, guard, ask }) {
-  const P = progs.find((p) => p.id === prog);
   const { creds, error, load, act } = useCredentials(prog, guard);
   const [q, setQ] = useState("");
   const [panel, setPanel] = useState("");
@@ -48,11 +47,11 @@ export default function Creds({ a, progs, prog, setProg, ensure, files, say, gua
         <Button variant="ghost" disabled={!live.length} onClick={() => save(`${name}-pr-canva.csv`, prCsv(live, progs))}><FileDown size={16} aria-hidden />{a.pr}</Button>
         <Button variant="ghost" disabled={!live.length || !!busy} onClick={async () => { setBusy("qr"); try { save(`${name}-qr-codes.zip`, await qrZip(live)); } finally { setBusy(""); } }}>
           {busy === "qr" ? <Loader2 size={16} className="spin" aria-hidden /> : <QrCode size={16} aria-hidden />}{a.qrZip}</Button>
-        {P && <Button variant="ghost" aria-expanded={panel === "pdf"} disabled={!live.length || !files} onClick={() => setPanel(panel === "pdf" ? "" : "pdf")}><FileStack size={16} aria-hidden />{a.attachPdf}</Button>}
+        <Button variant="ghost" aria-expanded={panel === "pdf"} disabled={!live.length || !files} title={!files ? a.noBlob : undefined} onClick={() => setPanel(panel === "pdf" ? "" : "pdf")}><FileStack size={16} aria-hidden />{a.attachPdf}</Button>
       </div>
 
       {panel === "one" && <AddOne a={a} progs={progs} ensure={ensure} guard={guard} initialProg={prog} onClose={() => setPanel("")} onDone={(c) => after(a.oneDone(c.id))} />}
-      {panel === "pdf" && P && <AttachPdf a={a} prog={P} creds={live} onDone={(n) => after(a.attached(n))} guard={guard} />}
+      {panel === "pdf" && <AttachPdf a={a} creds={live} onClose={() => setPanel("")} onDone={(n) => { say(a.attached(n)); load(); }} guard={guard} />}
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-5">
         {a.stats.map((k, i) => (

@@ -120,7 +120,8 @@ export async function qrZip(creds, onStep) {
 const ID_RE = /\b([A-Z0-9]{2,12})\s*-\s*([0-9A-Z]{4})\s*-\s*([0-9A-Z]{4})\b/g;
 
 /* one PDF with many pages -> [{page, id|null, bytes}] : the ID printed on each page decides whose it is */
-export async function splitByIds(file, knownIds, onStep) {
+/* a multi-page PDF -> one single-page PDF per page, each with the text printed on it (for checks) */
+export async function splitPages(file, onStep) {
   const pdfjs = await import("pdfjs-dist");
   const worker = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
   pdfjs.GlobalWorkerOptions.workerSrc = worker;
@@ -128,21 +129,40 @@ export async function splitByIds(file, knownIds, onStep) {
   const buf = new Uint8Array(await file.arrayBuffer());
   const doc = await pdfjs.getDocument({ data: buf.slice(), isEvalSupported: false }).promise;
   const src = await PDFDocument.load(buf);
-  const known = new Set(knownIds);
   const out = [];
   for (let n = 1; n <= doc.numPages; n++) {
-    const page = await doc.getPage(n);
-    const text = (await page.getTextContent()).items.map((x) => x.str).join(" ").toUpperCase();
-    let id = null;
-    for (const m of text.matchAll(ID_RE)) {
-      const cand = normalize(`${m[1]}-${m[2]}-${m[3]}`);
-      if (known.has(cand) || (!id && validate(cand) === "ok")) { id = cand; if (known.has(cand)) break; }
-    }
+    const text = (await (await doc.getPage(n)).getTextContent()).items.map((x) => x.str).join(" ");
     const one = await PDFDocument.create();
     const [pg] = await one.copyPages(src, [n - 1]);
     one.addPage(pg);
-    out.push({ page: n, id, bytes: await one.save() });
+    out.push({ page: n, text, bytes: await one.save() });
     onStep?.(n, doc.numPages);
   }
   return out;
+}
+
+/* the ID printed on a page, if any (a known one wins over any well-formed one) */
+export function idOnPage(text, known) {
+  let id = null;
+  for (const m of String(text).toUpperCase().matchAll(ID_RE)) {
+    const cand = normalize(`${m[1]}-${m[2]}-${m[3]}`);
+    if (known.has(cand)) return cand;
+    if (!id && validate(cand) === "ok") id = cand;
+  }
+  return id;
+}
+
+/* does the page carry this person's name? letters only, any case, any order of spaces */
+const letters = (s) => String(s || "").toLocaleLowerCase("az").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}]/gu, "");
+export const nameOnPage = (text, name) => { const n = letters(name); return n.length > 2 && letters(text).includes(n); };
+
+/* the Credential IDs of a PR / Canva CSV, in file order */
+export function idsFromCsv(text) {
+  const rows = parseTable(text);
+  if (!rows.length) return [];
+  const h = rows[0].map((c) => c.toLowerCase().replace(/[^a-z]/g, ""));
+  let i = h.findIndex((c) => c === "credentialid" || c === "id");
+  const body = i >= 0 ? rows.slice(1) : rows;
+  if (i < 0) i = (body[0] || []).findIndex((c) => new RegExp(ID_RE.source).test(String(c).toUpperCase()));
+  return i < 0 ? [] : body.map((r) => normalize(r[i] || "")).filter(Boolean);
 }

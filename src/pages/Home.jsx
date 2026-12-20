@@ -6,7 +6,7 @@ import { fmtDate } from "../content/i18n.js";
 import { PASS } from "../core/id.js";
 import { TopNav, Footer, Kicker, Reveal, CountUp, TierBadge } from "../ui.jsx";
 import VerifyForm from "../components/VerifyForm.jsx";
-import HeroCarousel from "../components/HeroCarousel.jsx";
+import EnvelopeHero from "../components/EnvelopeHero.jsx";
 import { CATALOGUE, ORG, SEASON_TOTALS } from "../content/programs.js";
 import { COURSES, EXHIBITS } from "../content/museum.js";
 
@@ -21,6 +21,8 @@ function season(reg) {
 
 export default function Home() {
   const [reg, setReg] = useState(null);
+  /* the overview draws in the dark palette; leaving the page gives the rest of the site back its own */
+  useEffect(() => { document.documentElement.classList.add("theme-dark"); return () => document.documentElement.classList.remove("theme-dark"); }, []);
   useEffect(() => { fetchPrograms().then(setReg).catch(() => setReg({ programs: [], sample: true })); }, []);
   return (
     <div className="grain">
@@ -60,7 +62,7 @@ function Hero({ reg }) {
         </div>
 
         <div className="col-span-12 lg:col-span-6">
-          <div className="rise lg:mt-6" style={{ animationDelay: "300ms" }}><HeroCarousel /></div>
+          <div className="rise lg:mt-2" style={{ animationDelay: "300ms" }}><EnvelopeHero /></div>
         </div>
 
         <div className="col-span-12">
@@ -97,7 +99,7 @@ function Ticker({ reg }) {
     </span>
   ));
   return (
-    <div className="overflow-hidden bg-seal py-3.5" aria-hidden>
+    <div className="ticker overflow-hidden bg-seal py-3.5" aria-hidden>
       <div className="marquee flex w-max">{items}{items}</div>
     </div>
   );
@@ -154,7 +156,7 @@ function Tiers() {
         <Reveal className="mt-14">
           <div className="relative h-14 overflow-hidden rounded-lg border border-line">
             <div className="absolute inset-y-0 left-0 flex w-[90%] items-center bg-steel-soft pl-4 font-mono text-[12px] text-steel">{t.completion} · {t.scoreRange.completion}</div>
-            <div className="absolute inset-y-0 right-0 flex w-[10%] items-center justify-center bg-gold-soft font-mono text-[12px] text-[#7a5612]">90+</div>
+            <div className="absolute inset-y-0 right-0 flex w-[10%] items-center justify-center bg-gold-soft font-mono text-[12px] text-gold">90+</div>
             <div className="absolute inset-y-0 left-[90%] w-[3px] -translate-x-1/2 bg-gold" />
           </div>
           <div className="relative mt-2 h-5 font-mono text-[11px] text-muted">
@@ -165,17 +167,17 @@ function Tiers() {
         </Reveal>
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           {[["excellence", t.exDesc], ["completion", t.coDesc]].map(([tier, d], i) => (
-            <Reveal key={tier} delay={i * 120} className={`relative overflow-hidden rounded-xl border p-7 lg:p-9 ${tier === "excellence" ? "border-gold/40 bg-[linear-gradient(160deg,#fff9ea,#fbf3dd)]" : "border-line bg-raised"}`}>
+            <Reveal key={tier} delay={i * 120} className={`relative overflow-hidden rounded-xl border p-7 lg:p-9 ${tier === "excellence" ? "border-gold/40 bg-[linear-gradient(160deg,var(--color-gold-soft),var(--color-raised))]" : "border-line bg-raised"}`}>
               <div className="flex items-start justify-between gap-4">
                 <TierBadge tier={tier} t={t} size="lg" />
-                <span className="display num text-[clamp(30px,3.4vw,44px)] leading-none" style={{ color: tier === "excellence" ? "#a97a22" : "#52606c" }}>{t.scoreRange[tier]}</span>
+                <span className="display num text-[clamp(30px,3.4vw,44px)] leading-none" style={{ color: tier === "excellence" ? "var(--color-gold)" : "var(--color-steel)" }}>{t.scoreRange[tier]}</span>
               </div>
               <div className="display mt-8 text-[clamp(24px,2.6vw,32px)] leading-tight">{t.certOf[tier]}</div>
               <p className="mt-3 max-w-[460px] text-[15px] leading-relaxed text-muted">{d}</p>
               <svg viewBox="0 0 100 100" className="pointer-events-none absolute -bottom-10 -right-10 h-44 w-44 opacity-[.13]" aria-hidden>
-                <circle cx="50" cy="50" r="46" fill="none" stroke={tier === "excellence" ? "#a97a22" : "#52606c"} strokeWidth="3" />
-                <circle cx="50" cy="50" r="34" fill="none" stroke={tier === "excellence" ? "#a97a22" : "#52606c"} strokeWidth="1.5" />
-                <path d="M50 26l6.5 13.2 14.5 2.1-10.5 10.2 2.5 14.5L50 59.2 37 66l2.5-14.5L29 41.3l14.5-2.1z" fill={tier === "excellence" ? "#a97a22" : "#52606c"} />
+                <circle cx="50" cy="50" r="46" fill="none" stroke={tier === "excellence" ? "var(--color-gold)" : "var(--color-steel)"} strokeWidth="3" />
+                <circle cx="50" cy="50" r="34" fill="none" stroke={tier === "excellence" ? "var(--color-gold)" : "var(--color-steel)"} strokeWidth="1.5" />
+                <path d="M50 26l6.5 13.2 14.5 2.1-10.5 10.2 2.5 14.5L50 59.2 37 66l2.5-14.5L29 41.3l14.5-2.1z" fill={tier === "excellence" ? "var(--color-gold)" : "var(--color-steel)"} />
               </svg>
             </Reveal>
           ))}
@@ -277,7 +279,7 @@ function Trust() {
   const { t } = useApp();
   const icons = [FileCheck2, Hash, Ban, ShieldCheck];
   return (
-    <section id="trust" className="relative scroll-mt-16 overflow-hidden bg-seal text-white">
+    <section id="trust" className="band relative scroll-mt-16 overflow-hidden bg-seal text-white">
       <div className="guilloche-dark pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
         <Reveal className="max-w-[640px]">

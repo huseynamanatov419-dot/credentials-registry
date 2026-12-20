@@ -15,9 +15,9 @@ export default async function handler(req, res) {
     const c = r.credential, p = r.program;
     const id = r.id || String(req.query.id || "").slice(0, 40);
     const tierName = c?.tier === "excellence" ? "Certificate of Excellence" : "Certificate of Completion";
-    const title = c ? `${c.name} · ${tierName}${c.revoked ? " (revoked)" : ""}` : "Certificate not found";
+    const title = c ? `${c.name} · ${p?.title || c.program}${c.revoked ? " (revoked)" : ""}` : "Certificate not found";
     const desc = c
-      ? `${c.revoked ? "Revoked" : "Verified"} credential ${c.id}: ${p?.title || c.program}, final quiz ${c.score}%.`
+      ? `${tierName} · ${c.revoked ? "revoked" : "verified"} credential ${c.id}, final quiz ${c.score}%. IMechE ASOIU Student Chapter, 2026/27.`
       : "No certificate has this credential ID.";
     const url = `${SITE}/c/${encodeURIComponent(id)}`;
     const img = `${SITE}/api/og?id=${encodeURIComponent(id)}`;

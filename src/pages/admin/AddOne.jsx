@@ -3,6 +3,7 @@ import { Loader2, X } from "lucide-react";
 import { useApp } from "../../store.jsx";
 import { admin } from "../../core/api.js";
 import { tierOf } from "../../core/id.js";
+import { isValidCalendarDate } from "../../core/dates.js";
 import { CATALOGUE } from "../../content/programs.js";
 import { latinName, hasAzLetters } from "../../core/names.js";
 import { Button, TierBadge } from "../../ui.jsx";
@@ -49,7 +50,7 @@ export default function AddOne({ a, progs, ensure, onDone, onClose, guard, initi
           <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--color-seal)]" checked={f.showGrade} onChange={(e) => setF({ ...f, showGrade: e.target.checked })} />
           <span className="text-[14px]">{a.showGrade}</span></label>
       </div>
-      <Button className="mt-5" disabled={busy || !f.name.trim() || !okGrade || !f.program}>{busy && <Loader2 size={15} className="spin" aria-hidden />}{a.createOne}</Button>
+      <Button className="mt-5" disabled={busy || !f.name.trim() || !okGrade || !f.program || !isValidCalendarDate(f.issued)}>{busy && <Loader2 size={15} className="spin" aria-hidden />}{a.createOne}</Button>
     </form>
   );
 }

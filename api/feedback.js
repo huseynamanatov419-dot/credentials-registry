@@ -19,6 +19,7 @@ export default async function handler(req, res) {
     if (await limited("feedback", ipOf(req), 5, 600)) { res.setHeader("Retry-After", "600"); return res.status(429).json({ error: "busy" }); }
     const m = {
       name: clean(b.name, 120), contact: clean(b.contact, 200), source: b.source === "footer" ? "footer" : "form", category: CATS.includes(b.category) ? b.category : "other",
+// eslint-disable-next-line no-control-regex -- stripping control characters is the point
       message: String(b.message ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, 4000),
     };
     /* the footer's one-line form sends no contact; the full form always does */

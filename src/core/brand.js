@@ -16,7 +16,7 @@ export const BRAND = {
    but only on a real public domain (never a Vercel preview link or localhost, which would end up printed on
    certificates); 3) the original vercel.app address, which keeps working after any move. */
 const DEFAULT_SITE = "https://credentials-registry.vercel.app";
-const envSite = (typeof process !== "undefined" && process.env?.SITE_URL) || import.meta.env?.VITE_SITE_URL || "";
+const envSite = globalThis.process?.env?.SITE_URL || import.meta.env?.VITE_SITE_URL || "";
 function publicOrigin() {
   if (typeof location === "undefined" || location.protocol !== "https:") return "";
   const h = location.hostname;

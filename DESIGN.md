@@ -1,57 +1,69 @@
 # DESIGN.md — Credentials Registry
 
-The visual system of the certificate verification site of the **IMechE ASOIU Student Chapter**.
-Theme: *a registrar's ledger in IMechE colours* — warm certificate paper, an editorial serif, the chapter's
-deep navy, IMechE red as the brand signal and gold kept for Excellence, as on the chapter's own certificates.
+The visual system of the IMechE ASOIU Student Chapter's certificate verification site
+(credentials-registry.vercel.app). **Theme: Mainframe architectural grey.** The pages look like a drawing office
+wall: a grey ground, white sheets on it, carbon text, and IMechE red as the one brand signal. The site
+(`src/index.css`, the `@theme` block) and the share card (`api/og.js`) use the same tokens. Change a value in
+both places, or the LinkedIn card and the site drift apart.
 
 ## 1. Colour
 
 | Token | Hex | Use |
 |---|---|---|
-| `paper` | `#F3F0E8` | page ground (certificate paper) |
-| `surface` / `raised` | `#FBFAF6` / `#FFFFFF` | bands, cards |
-| `sunk` | `#E8E3D7` | quiet fills, tracks |
-| `ink` | `#141D26` | text |
-| `muted` / `faint` | `#55626D` / `#59626B` | secondary text (≥ 4.5 : 1 on paper) |
-| `line` / `line-strong` | `#DCD5C6` / `#CFC6B4` | 1px rules |
-| `seal` | `#1B2540` | IMechE navy: primary buttons, dark bands, footer |
-| `accent` | `#E30613` | IMechE red: the logo tile, highlights, focus ring |
-| `accent-ink` / `accent-tint` | `#B8050F` / `#FBE3E4` | red text (section labels), red highlight behind words |
-| `gold` / `gold-bright` / `gold-soft` | `#8A6418` / `#D9A441` / `#F0DFB4` | Excellence only |
-| `steel` | `#52606C` | Completion |
-| `ok` / `bad` | `#1E7A4F` / `#B0392A` | Verified / Revoked, always with an icon and a word |
+| `paper` | `#DCDCD9` | page ground (architectural grey), the share card's background |
+| `surface` | `#E6E6E3` | quiet bands |
+| `raised` | `#FFFFFF` | sheets and cards: certificate, record, admin panels, the share card's sheet |
+| `sunk` / `steel-soft` | `#CFCFCC` / `#ECECEA` | tracks, quiet fills, the grade capsule on the share card |
+| `ink` | `#141413` | text, the carbon "Get in touch" button, active nav pill |
+| `muted` / `faint` | `#4A4A48` / `#5C5C59` | secondary text (≥ 4.5 : 1 on `paper` and on white) |
+| `line` / `line-soft` / `line-strong` | `#C6C6C2` / `#D2D2CE` / `#B3B3AE` | 1px rules and borders |
+| `seal` / `accent` | `#E30613` | IMechE red: primary buttons, the wax seal, focus, the bar of a figure |
+| `seal-2` | `#B8050F` | red hover, focus outline |
+| `accent-ink` | `#A8040D` | red text on white (passes 4.5 : 1) |
+| `accent-tint` | `#FDE7E8` | red highlight behind a word or row |
+| `gold` / `gold-bright` / `gold-soft` | `#8A6410` / `#B8860B` / `#F3E6C4` | Excellence only, never decoration |
+| `ok` / `ok-tint` | `#15803D` / `#DCFCE7` | Verified, always with an icon and the word |
+| `bad` / `bad-tint` | `#C0050F` / `#FDE2E3` | Revoked, errors, always with an icon and the word |
+
+Red is a signal, not a fill: one red element per view carries the action. Excellence is gold, Completion is carbon.
 
 ## 2. Type
 
-Literata (serif, optical sizes) for display and names; Onest for interface and body; JetBrains Mono for
-credential IDs and codes. Display 36–78px, line-height 1.0–1.05, tracking −0.03em. Body 15–17px.
-Section labels 13.5px/600 in `accent-ink`, sentence case, no numbering.
+| Role | Face | Where |
+|---|---|---|
+| Display / editorial | **Lora** 500 (and italic) | names, headings, figures, the footer wordmark; `letter-spacing: -0.018em` |
+| Interface and body | **Onest** 400/600 | text, buttons, forms; 15–17px, line-height 1.55 |
+| Technical | **JetBrains Mono** 500 | Credential IDs, metrics labels, table heads, kickers (11–12px, 0.14em tracking) |
+
+All three cover Azerbaijani (ə, ş, ğ, ç, ö, ü, ı): every face ships its latin and latin-ext file. Display sizes
+clamp between 28 and 78px; body never below 15px (admin tables 13px).
 
 ## 3. Surfaces and depth
 
-- Cards: white or `surface`, 1px `line`, 10px radius.
-- Certificate sheets are objects: layered shadow (`.lift`), a slight rotation in the hero over a blank sheet,
-  and **tilt** toward the pointer with a soft glare (`useTilt`, 5–9°; off on touch and reduced motion).
-- Textures, used lightly: paper grain over the page, a guilloche pattern behind the hero and on the
-  certificate, a dot grid on the museum floor.
-- The green "Verified" stamp lands on the certificate once, with a short press animation.
+- Sheets: white, 1px `line`, radius 14–22px. Capsules (statistics, FAQ): translucent white, 16px radius,
+  lift 4px on hover with a deeper shadow.
+- The header starts tall and transparent and becomes a compact frosted bar (`#DCDCD9` at 70%, 14px blur) on scroll;
+  the active section sits under a sliding carbon pill.
+- The contact dialog is frosted glass that tilts toward the pointer (±3°).
+- Certificate images are objects: layered shadow, a red wax seal and a brass stamp settle on them when they change.
+- Motion uses `cubic-bezier(0.16, 1, 0.3, 1)` (out-expo) or `(0.22, 1, 0.36, 1)`; all of it stops under
+  `prefers-reduced-motion`.
 
-## 4. The certificate
+## 4. The share card (`api/og.js`, 1200 × 630)
 
-A4 landscape (1.414 : 1) drawn in container units, so screen, PDF and print are one drawing: double frame,
-corner ornaments, the chapter mark, tier title, holder name in Literata italic, program, score,
-instructor, a seal with the score, credential ID and QR. Gold frame and seal for Excellence, steel for Completion.
-Print: only the sheet, A4 landscape, no margins.
+What LinkedIn, WhatsApp and Telegram show next to a `/c/:id` link. Grey ground with a 40px margin, one white sheet
+(radius 22, 1px `line`), a 5px IMechE red rule along its top edge, the chapter logo top left, the state as a pill
+top right (Verified green, Revoked red, Not found grey; mono uppercase), "Certificate holder" in mono, the name in
+Lora 500 (76px, 62px for long names), the certificate type in Lora italic (gold for Excellence, `accent-ink` for
+Completion), the training in Onest, and the Credential ID in JetBrains Mono at the bottom. The grade, when the
+admin left it public, sits in a capsule on the right with a bar to the score (gold for Excellence, red otherwise).
 
-## 5. Museum (`/museum`)
+## 5. Sample certificates
 
-The season's real certificate designs (IMechE ASOIU Student Chapter, 2026/27) on a dotted floor under a
-navy header. Each exhibit tilts and lifts on hover; a click opens it large with the facts printed on it
-(course, organizer, partners, dates when printed, signatories, the award line), ← → to walk the hall,
-Esc to leave, and a shareable address (`/museum#geostrike-excellence`). Nothing is added that the
-certificate does not say.
+The museum and home-page templates carry a baked-in watermark (SPECIMEN · NÜMUNƏ · NOT VALID WITHOUT ID),
+the ID `SPECIMEN-SAMPLE` and a QR code to `/c/SPECIMEN`. They cannot be dragged, saved by right click or printed.
 
 ## 6. Accessibility
 
-Text ≥ 4.5 : 1; nothing a person must read under 11px; 44px targets; visible 2px red focus ring;
-status never by colour alone; skip link; reduced motion stops every animation and the tilt.
+Text contrast ≥ 4.5 : 1 everywhere (checked on `paper` and white); focus is a 2px red outline; every status uses an
+icon and a word, never colour alone; touch targets ≥ 44px; the page works at 375px without horizontal scroll.

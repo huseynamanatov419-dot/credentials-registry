@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { FileDown, FileStack, Loader2, Plus, QrCode, Search, Trash2 } from "lucide-react";
+import { DatabaseBackup, FileDown, FileStack, Loader2, Plus, QrCode, Search, Trash2 } from "lucide-react";
 import { useCredentials } from "../../hooks/useCredentials.js";
 import { admin } from "../../core/api.js";
 import { save, prCsv, qrZip } from "../../core/files.js";
@@ -48,6 +48,11 @@ export default function Creds({ a, progs, prog, setProg, ensure, files, say, gua
         <Button variant="ghost" disabled={!live.length || !!busy} onClick={async () => { setBusy("qr"); try { save(`${name}-qr-codes.zip`, await qrZip(live)); } finally { setBusy(""); } }}>
           {busy === "qr" ? <Loader2 size={16} className="spin" aria-hidden /> : <QrCode size={16} aria-hidden />}{a.qrZip}</Button>
         <Button variant="ghost" aria-expanded={panel === "pdf"} disabled={!live.length || !files} title={!files ? a.noBlob : undefined} onClick={() => setPanel(panel === "pdf" ? "" : "pdf")}><FileStack size={16} aria-hidden />{a.attachPdf}</Button>
+        <Button variant="ghost" disabled={!!busy} onClick={async () => {
+          setBusy("backup");
+          try { const { ok: _ok, status: _s, ...j } = await admin("backup"); save(`credentials-backup-${new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Baku" })}.json`, JSON.stringify(j, null, 2), "application/json"); say(a.backupDone); }
+          catch (e) { guard(e); } finally { setBusy(""); }
+        }}>{busy === "backup" ? <Loader2 size={16} className="spin" aria-hidden /> : <DatabaseBackup size={16} aria-hidden />}{a.backup}</Button>
       </div>
 
       {panel === "one" && <AddOne a={a} progs={progs} ensure={ensure} guard={guard} initialProg={prog} onClose={() => setPanel("")} onDone={(c) => after(a.oneDone(c.id))} />}

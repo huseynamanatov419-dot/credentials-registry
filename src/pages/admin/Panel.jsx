@@ -7,6 +7,7 @@ import Programs from "./Programs.jsx";
 import Creds from "./Creds.jsx";
 import Account from "./Account.jsx";
 import Messages from "./Messages.jsx";
+import AuditLog from "./AuditLog.jsx";
 import { CATALOGUE, ORG } from "../../content/programs.js";
 
 /* signed-in shell: tabs, program list, toast, the shared confirm dialog */
@@ -52,6 +53,7 @@ export default function Panel({ a, files, onOut }) {
           : !progs ? <Spinner />
           : tab === "programs" ? <Programs a={a} progs={progs} reload={loadProgs} say={say} guard={guard} ask={ask} />
           : tab === "messages" ? <Messages a={a} say={say} guard={guard} ask={ask} onCount={setUnread} />
+          : tab === "audit" ? <AuditLog a={a} guard={guard} />
           : tab === "account" ? <Account a={a} say={say} guard={guard} />
           : <Creds a={a} progs={progs} prog={prog} setProg={setProg} ensure={ensure} files={files} say={say} guard={guard} ask={ask} />}
       </div>

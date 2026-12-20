@@ -36,7 +36,7 @@ export function ready() {
 /* false while a move is pending: the password may not be set again on a half-moved store */
 export const settled = async () => !own || !shared || globalThis.__CV_REDIS || !!(await own.get("cv:migrated"));
 
-export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "cv:admin", secret: "cv:secret", feedback: "cv:feedback", hidden: "cv:hidden_programs" };
+export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "cv:admin", secret: "cv:secret", feedback: "cv:feedback", hidden: "cv:hidden_programs", audit: "cv:audit" };
 
 /* the caller's address as Vercel's edge saw it (x-real-ip is set by Vercel, not by the client) */
 export const ipOf = (req) => String(req.headers["x-real-ip"] || String(req.headers["x-forwarded-for"] || "").split(",")[0] || "local").trim().slice(0, 64);
@@ -73,6 +73,7 @@ export const DEMO_CREDS = {
 for (const c of Object.values(DEMO_CREDS)) c.tier = tierOf(c.score);
 
 export const body = (req) => (typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {});
+// eslint-disable-next-line no-control-regex -- stripping control characters is the point
 export const clean = (s, n = 200) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
 /* ───── admin password: scrypt hash in the store; sessions are HMAC-signed tokens (7 days) ───── */

@@ -14,18 +14,31 @@
 //   feedback / feedback.read {id, read} / feedback.delete {id | ids}
 //   creds.delete {ids:[...]}    -> { deleted }   (many at once; their files go too)
 //   files.attach {pairs:[{id,file}]}
+//   audit                        -> { entries }  (the last 200 changes, newest first)
+//   backup                       -> { programs, creds, views, hidden, feedback, audit, exportedAt }
 //   files.discard {urls:[...]}  -> { deleted }   (uploaded files that ended up attached to no one: a failed batch rolls back)
 import crypto from "node:crypto";
 import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ready, settled } from "./_lib.js";
 import { del as delBlob } from "@vercel/blob";
 import { makeId, tierOf, normalize } from "../src/core/id.js";
 import { latinName } from "../src/core/names.js";
+import { isValidCalendarDate } from "../src/core/dates.js";
 
 const today = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Baku date
 /* equal-time comparison of two strings of any length */
 const same = (a, b) => crypto.timingSafeEqual(crypto.createHash("sha256").update(String(a)).digest(), crypto.createHash("sha256").update(String(b)).digest());
 
-const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? s : "");
+const date = (s) => (isValidCalendarDate(s) ? s : ""); /* a real day, not only the YYYY-MM-DD shape */
+
+/* every change an admin makes is written to cv:audit (newest first, the last 200 kept) */
+const AUDIT_MAX = 200;
+async function audit(action, target, detail = "") {
+  try {
+    await redis.lpush(K.audit, { at: new Date().toISOString(), action, target: String(target).slice(0, 200), detail: String(detail).slice(0, 300) });
+    await redis.ltrim(K.audit, 0, AUDIT_MAX - 1);
+  } catch (e) { console.error("audit", e); } /* the log must never stop the change itself */
+}
+const parse = (x) => (typeof x === "string" ? JSON.parse(x) : x);
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -66,6 +79,7 @@ export default async function handler(req, res) {
         if (String(b.next || "").length < 10) return no(400, "Use at least 10 characters.");
         const ver = (rec.ver || 1) + 1;
         await redis.set(K.admin, { ...hashPw(b.next), ver, at: Date.now() });
+        await audit("password.change", "admin", "every other session signed out");
         return ok({ token: await sign(ver) });
       }
       case "programs":
@@ -75,6 +89,7 @@ export default async function handler(req, res) {
         const id = String(p.id || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
         if (id.length < 2) return no(400, "The short code needs 2–12 letters or digits, e.g. WELLOPS.");
         if (!clean(p.title)) return no(400, "Give the program a title.");
+        for (const k of ["start", "end"]) if (p[k] && !date(p[k])) return no(400, `"${clean(p[k], 20)}" is not a real date. Use YYYY-MM-DD.`);
         const prog = {
           id, title: clean(p.title, 140), org: clean(p.org, 120), team: clean(p.team, 120), instructor: clean(p.instructor, 160),
           start: date(p.start), end: date(p.end), sessions: Math.max(0, Math.min(500, +p.sessions || 0)), hours: Math.max(0, Math.min(5000, +p.hours || 0)),
@@ -83,6 +98,7 @@ export default async function handler(req, res) {
         };
         await redis.hset(K.prog, { [id]: prog });
         await redis.srem(K.hidden, id); /* added again: the home page may list it again */
+        await audit("program.save", id, prog.title);
         return ok({ program: prog });
       }
       case "program.delete": {
@@ -90,6 +106,7 @@ export default async function handler(req, res) {
         if (all.some((c) => c.program === b.id)) return no(409, "This program still has credentials. Delete those first.");
         await redis.hdel(K.prog, String(b.id));
         await redis.sadd(K.hidden, String(b.id)); /* a season program deleted here must not come back on the home page */
+        await audit("program.delete", String(b.id));
         return ok({});
       }
       case "creds": {
@@ -102,6 +119,7 @@ export default async function handler(req, res) {
         if (!prog) return no(400, "Pick a program first.");
         const rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 2000);
         const have = new Set(Object.keys((await redis.hgetall(K.cred)) || {}));
+        if (b.issued && !date(b.issued)) return no(400, `"${clean(b.issued, 20)}" is not a real date. Use YYYY-MM-DD.`);
         const issued = date(b.issued) || today(), out = {}, created = [];
         for (const r of rows) {
           const name = latinName(clean(r.name, 120)), score = Math.round(Math.max(0, Math.min(100, Number(String(r.score).replace(",", ".")))) * 10) / 10;
@@ -111,7 +129,11 @@ export default async function handler(req, res) {
           const c = { id, program: prog.id, name, email: clean(r.email, 160), score, tier: tierOf(score), showGrade, issued, file: "", at: Date.now() };
           out[id] = c; created.push(c);
         }
-        if (created.length) await redis.hset(K.cred, out);
+        if (created.length) {
+          await redis.hset(K.cred, out);
+          if (created.length === 1) await audit("cred.create", created[0].id, created[0].name);
+          else await audit("bulk.import", prog.id, `${created.length} credentials (${created[0].id} … ${created.at(-1).id})`);
+        }
         return ok({ created });
       }
       case "cred.update": {
@@ -121,7 +143,7 @@ export default async function handler(req, res) {
         if ("name" in p) c.name = latinName(clean(p.name, 120)) || c.name;
         if ("email" in p) c.email = clean(p.email, 160);
         if ("score" in p && Number.isFinite(+p.score)) { c.score = Math.max(0, Math.min(100, +p.score)); c.tier = tierOf(c.score); }
-        if ("issued" in p && date(p.issued)) c.issued = p.issued;
+        if ("issued" in p) { if (!date(p.issued)) return no(400, `"${clean(p.issued, 20)}" is not a real date. Use YYYY-MM-DD.`); c.issued = p.issued; }
         if ("showGrade" in p) c.showGrade = p.showGrade !== false;
         if ("file" in p) {
           if (p.file !== "" && !ownBlob(p.file)) return no(400, "That file is not in this site's store.");
@@ -129,6 +151,7 @@ export default async function handler(req, res) {
           c.file = p.file;
         }
         await redis.hset(K.cred, { [id]: c });
+        await audit("cred.update", id, `${c.name} · ${Object.keys(p).join(", ")}`);
         return ok({ cred: c });
       }
       case "files.attach": {
@@ -140,8 +163,22 @@ export default async function handler(req, res) {
             upd[c.id] = { ...c, file };
           }
         }
-        if (Object.keys(upd).length) await redis.hset(K.cred, upd);
+        if (Object.keys(upd).length) { await redis.hset(K.cred, upd); await audit("files.attach", `${Object.keys(upd).length} credentials`, Object.keys(upd).slice(0, 8).join(", ")); }
         return ok({ attached: Object.keys(upd).length });
+      }
+      case "audit":
+        return ok({ entries: ((await redis.lrange(K.audit, 0, AUDIT_MAX - 1)) || []).map(parse) });
+      case "backup": {
+        /* everything needed to rebuild the registry (not the PDF files themselves: those stay in Blob, linked by URL) */
+        const [programs, creds, views, hidden, feedback, log] = await Promise.all([
+          redis.hgetall(K.prog), redis.hgetall(K.cred), redis.hgetall(K.views), redis.smembers(K.hidden), redis.hgetall(K.feedback), redis.lrange(K.audit, 0, AUDIT_MAX - 1),
+        ]);
+        await audit("backup.export", "registry", `${Object.keys(creds || {}).length} credentials`);
+        return ok({
+          format: "credentials-registry-backup", version: 1, exportedAt: new Date().toISOString(),
+          programs: Object.values(programs || {}), creds: Object.values(creds || {}), views: views || {}, hidden: hidden || [],
+          feedback: Object.values(feedback || {}).map(parse), audit: (log || []).map(parse),
+        });
       }
       case "files.discard": {
         /* only this store's certificate files, and never one a credential points to */
@@ -156,12 +193,14 @@ export default async function handler(req, res) {
         if (!c) return no(404, "No such credential.");
         c.revoked = b.action === "cred.revoke"; c.reason = c.revoked ? clean(b.reason, 300) : ""; c.reasonPublic = c.revoked && b.reasonPublic === true;
         await redis.hset(K.cred, { [id]: c });
+        await audit(b.action, id, c.revoked ? `${c.name} · ${c.reason}${c.reasonPublic ? " (public)" : ""}` : c.name);
         return ok({ cred: c });
       }
       case "cred.delete": {
         const id = normalize(b.id), c = await redis.hget(K.cred, id);
         if (c?.file && ownBlob(c.file)) { try { await delBlob(c.file); } catch (e) { console.error("blob delete", e); } }  /* no orphan PDFs */
         await redis.hdel(K.cred, id); await redis.hdel(K.views, id);
+        if (c) await audit("cred.delete", id, c.name);
         return ok({});
       }
       case "feedback": {
@@ -186,7 +225,7 @@ export default async function handler(req, res) {
         const all = (await redis.hgetall(K.cred)) || {};
         const hit = ids.filter((id) => all[id]);
         for (const id of hit) { const f = all[id].file; if (f && ownBlob(f)) { try { await delBlob(f); } catch (e) { console.error("blob delete", e); } } }
-        if (hit.length) { await redis.hdel(K.cred, ...hit); await redis.hdel(K.views, ...hit); }
+        if (hit.length) { await redis.hdel(K.cred, ...hit); await redis.hdel(K.views, ...hit); await audit("creds.delete", `${hit.length} credentials`, hit.slice(0, 8).join(", ")); }
         return ok({ deleted: hit.length });
       }
       default:

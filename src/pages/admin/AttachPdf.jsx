@@ -82,7 +82,7 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
   const previews = useMemo(() => {
     const pick = peek ? rows.filter((r) => r.page === peek) : [];
     return [...pick, ...blindRows.filter((r) => r.page !== peek)].slice(0, 3);
-  }, [rows, blindRows, peek]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rows, blindRows, peek]);
   useEffect(() => { setEyed(false); setPeek(null); }, [pdf, csv, mode]);
 
   const countOff = mode === "order" && pdf && pdf.pages.length !== order.length;
@@ -93,7 +93,7 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
   const readPdf = async (f) => {
     if (!f) return;
     setBusy("read"); setPdf(null); setDone(null);
-    try { setPdf({ name: f.name, pages: await splitPages(f, (n, all) => setStep(a.reading(n, all))) }); }
+    try { setPdf({ name: f.name, pages: await splitPages(f, (n, all) => setStep(a.readingPage(n, all))) }); }
     catch (e) { guard({ message: a.pdfBad + (e.message || "") }); } finally { setBusy(""); setStep(""); if (pdfIn.current) pdfIn.current.value = ""; }
   };
   const readCsv = async (f) => {

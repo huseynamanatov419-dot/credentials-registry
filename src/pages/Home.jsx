@@ -106,7 +106,7 @@ function Ticker({ reg }) {
   );
 }
 
-function SectionHead({ k, title, lead }) {
+function SectionHead({ title, lead }) {
   return (
     <Reveal className="max-w-[640px]">
       <h2 className="display text-[clamp(30px,3.8vw,50px)] leading-[1.04]">{title}</h2>

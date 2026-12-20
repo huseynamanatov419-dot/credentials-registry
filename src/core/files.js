@@ -5,6 +5,7 @@ import { verifyUrl } from "./brand.js";
 import { normalize, validate, tierOf } from "./id.js";
 import { CATALOGUE } from "../content/programs.js";
 import { latinName } from "./names.js";
+import { isValidCalendarDate } from "./dates.js";
 
 export function parseTable(text) {
   const src = String(text || "").replace(/^\uFEFF/, "").trim();
@@ -53,7 +54,12 @@ export function matchProgram(raw, extra = []) {
   return hit ? hit.id : null;
 }
 /* 2026-12-14 · 14.12.2026 · 14/12/2026 · an Excel serial number -> YYYY-MM-DD, else "" */
+/* any date a sheet may hold -> YYYY-MM-DD, or "" when it is not a real day (2026-02-30 is refused) */
 export function toIsoDate(v) {
+  const out = isoish(v);
+  return isValidCalendarDate(out) ? out : "";
+}
+function isoish(v) {
   const s = String(v || "").trim();
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
   m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/); if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;

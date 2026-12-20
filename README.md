@@ -50,6 +50,40 @@ Limits and caching: `/api/verify`, `/api/og` and the `/c/:id` link-preview page 
 Privacy: per certificate the admin chooses whether the grade is public ("Show the grade on the public page", on by default),
 and a revocation reason is public only when ticked while revoking.
 
-Tests: `npm test` (Node 20+, no extra packages).
+Checks: `npm run lint` (ESLint), `npm test` (Node 20+; check characters and calendar dates) and `npm run build`.
+GitHub Actions runs all three on every push and pull request (`.github/workflows/ci.yml`).
+
+## Audit log
+Every change made in `/admin` (certificate created, bulk import, edit, revoke, restore, delete, training saved or
+deleted, files attached, password changed, backup downloaded) is written to `cv:audit` in Redis with the time,
+the action and its target; the last 200 are kept. The **Audit log** tab shows them, newest first. Nothing in the
+panel can edit or clear it.
+
+## Backup & restore plan
+- **What a backup holds:** *Credentials → Full JSON backup* downloads one `.json` with every training, every
+  credential (with e-mails and grades), view counts, hidden trainings, feedback messages and the audit log.
+  It does not hold the admin password or the certificate PDFs: those stay in Vercel Blob and the backup keeps
+  their links.
+- **When:** after every bulk import or batch of changes, and at least once a month. Keep the last three copies
+  somewhere private (a personal Google Drive folder, not a shared channel): the file contains e-mail addresses.
+- **Restore:** `vercel env pull .env.local`, then
+  `node --env-file=.env.local scripts/restore.mjs credentials-backup-YYYY-MM-DD.json` for a dry run that only
+  reports what would change, and the same with `--write` to add what is missing. `--write --overwrite` makes the
+  backup win for every record it holds. Existing records are never deleted by a restore.
+- **Blob:** if the Blob store itself is lost, the PDFs must be uploaded again with *Upload Canva bulk PDF*; the
+  registry, IDs and QR codes stay valid without them.
+
+## Privacy & data retention
+- **What is public:** for each Credential ID, the holder's name (in Latin letters), the training, the certificate
+  type, the issue date, the original certificate file if one is attached, and, unless the admin turned it off for
+  that person, the final quiz grade. A revocation is public; its reason only if the admin ticked "show the reason".
+- **What is never public:** e-mail addresses, view counts per person, feedback messages, the audit log.
+- **Consent:** graduates are told at registration that a certificate comes with a public verification page.
+  Anyone may ask for the grade to be hidden (edit the credential, untick "Show the grade on the public page") or for
+  the credential to be removed (*delete*; the PDF is deleted with it).
+- **Search engines:** `/c/:id` pages are `noindex`; a credential is found only by someone who has the ID or QR code.
+- **Retention:** credentials stay as long as the certificate is meant to be verifiable. Feedback messages are
+  kept up to the last 1,000; the audit log keeps the last 200 changes; rate-limit counters expire after a minute.
+  Backups are personal data: delete copies older than the last three.
 
 The organisation name is still empty: set it, the e-mail and social links in `src/core/brand.js`.

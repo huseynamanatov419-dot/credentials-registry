@@ -102,7 +102,7 @@
 
 @layer components {
   .field { width: 100%; padding: 11px 14px; border: 1px solid var(--color-line); background: #fff; border-radius: 6px; outline: none; font-size: 16px; transition: border-color .3s var(--ease), box-shadow .3s var(--ease); }
-  .field:focus { border-color: var(--color-seal-2); box-shadow: 0 0 0 3px rgba(29, 90, 128, 0.14); }
+  .field:focus { border-color: var(--color-seal-2); box-shadow: 0 0 0 3px rgba(227, 6, 19, 0.14); }
   .tbl { width: 100%; border-collapse: collapse; }
   .tbl th { text-align: left; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-muted); font-weight: 500; padding: 10px 12px; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
   .tbl td { padding: 10px 12px; border-bottom: 1px solid var(--color-line-soft); vertical-align: middle; }

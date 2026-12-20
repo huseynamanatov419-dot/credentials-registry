@@ -2,7 +2,8 @@
    and splitting Canva's bulk PDF into one file per credential by reading the ID printed on each page. */
 import QRCode from "qrcode";
 import { verifyUrl } from "./brand.js";
-import { normalize, validate } from "./id.js";
+import { normalize, validate, tierOf } from "./id.js";
+import { CATALOGUE } from "../content/programs.js";
 
 export function parseTable(text) {
   const src = String(text || "").replace(/^\uFEFF/, "").trim();
@@ -40,6 +41,42 @@ export function toPeople(rows) {
     .filter((p) => p.name && Number.isFinite(p.score));
 }
 
+/* ───── bulk import: Full Name · Program · Grade · Issue Date (any order; az or en headers) ───── */
+const squash = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
+/* a program cell -> a registry code: by code, by title, or by a title that contains it / it contains */
+export function matchProgram(raw, extra = []) {
+  const k = squash(raw); if (!k) return null;
+  const all = [...CATALOGUE.filter((p) => p.cert !== false), ...extra.filter((p) => !CATALOGUE.some((c) => c.id === p.id))];
+  const hit = all.find((p) => squash(p.id) === k || squash(p.title) === k)
+    || all.find((p) => { const t = squash(p.title.split(":")[0]); return t.length > 3 && (k.includes(t) || t.includes(k)); });
+  return hit ? hit.id : null;
+}
+/* 2026-12-14 · 14.12.2026 · 14/12/2026 · an Excel serial number -> YYYY-MM-DD, else "" */
+export function toIsoDate(v) {
+  const s = String(v || "").trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/); if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  if (/^\d{5}(\.\d+)?$/.test(s)) return new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5).toISOString().slice(0, 10);
+  return "";
+}
+export function toBulk(rows, extra = [], fallbackDate = "") {
+  if (!rows.length) return [];
+  const h = rows[0].map((c) => String(c).toLowerCase());
+  const find = (re) => h.findIndex((c) => re.test(c));
+  const ni = find(/^(full\s*name|name|ad|ad\s*(və\s*)?soyad|soyad|iştirakçı|participant|student|tələbə)\b/), pi = find(/program|proqram|kurs|course|təlim|training/),
+    gi = find(/grade|score|^bal|nəticə|result|faiz|%/), di = find(/date|tarix/), ei = find(/mail|e-?poçt/);
+  if (ni < 0 || gi < 0) return [];
+  return rows.slice(1).map((r) => {
+    const name = String(r[ni] || "").trim(), progRaw = pi >= 0 ? String(r[pi] || "").trim() : "";
+    const grade = parseFloat(String(r[gi] ?? "").replace("%", "").replace(",", "."));
+    const date = (di >= 0 && toIsoDate(r[di])) || fallbackDate;
+    const program = matchProgram(progRaw, extra);
+    const ok = !!name && Number.isFinite(grade) && grade >= 0 && grade <= 100 && !!program && !!date;
+    return { name, email: ei >= 0 ? String(r[ei] || "").trim() : "", progRaw, program, grade, date, tier: Number.isFinite(grade) ? tierOf(grade) : null, ok,
+      why: !name ? "name" : !Number.isFinite(grade) || grade < 0 || grade > 100 ? "grade" : !program ? "program" : !date ? "date" : "" };
+  }).filter((x) => x.name || x.progRaw);
+}
+
 /* a cell that starts with = + - @ is run as a formula by Excel and Sheets: prefix it with ' so it stays text */
 const esc = (v) => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?%?$/.test(s)) s = "'" + s; return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 export const toCsv = (rows) => "\uFEFF" + rows.map((r) => r.map(esc).join(",")).join("\r\n");
@@ -56,6 +93,15 @@ export function canvaCsv(creds, prog) {
   return toCsv([
     ["Name", "CredentialID", "CertificateType", "CertificateTitle", "Program", "Score", "IssueDate", "VerifyURL", "QRFile"],
     ...creds.map((c) => [c.name, c.id, c.tier === "excellence" ? "Excellence" : "Completion", c.tier === "excellence" ? "Certificate of Excellence" : "Certificate of Completion", prog?.title || c.program, `${c.score}%`, c.issued, verifyUrl(c.id), `${c.id}.png`]),
+  ]);
+}
+
+/* the sheet the PR team takes into Canva: one row per certificate, with its link */
+export function prCsv(creds, progs) {
+  const title = (id) => progs.find((p) => p.id === id)?.title || CATALOGUE.find((p) => p.id === id)?.title || id;
+  return toCsv([
+    ["Full Name", "Program", "Certificate Type", "Grade", "Issue Date", "Credential ID", "Verification URL"],
+    ...creds.map((c) => [c.name, title(c.program), c.tier === "excellence" ? "Certificate of Excellence" : "Certificate of Completion", `${c.score}%`, c.issued, c.id, verifyUrl(c.id)]),
   ]);
 }
 

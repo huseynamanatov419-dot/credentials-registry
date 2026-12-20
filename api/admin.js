@@ -11,6 +11,7 @@
 //   creds.import {program, rows:[{name,email,score}], issued?}  -> { created }
 //   cred.update {id, patch:{name?,email?,score?,file?,issued?}}  -> { cred }
 //   cred.revoke {id, reason} / cred.restore {id} / cred.delete {id}
+//   creds.delete {ids:[...]}    -> { deleted }   (many at once; their files go too)
 //   files.attach {pairs:[{id,file}]}
 import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ready, settled } from "./_lib.js";
 import { del as delBlob } from "@vercel/blob";
@@ -136,6 +137,15 @@ export default async function handler(req, res) {
         if (c?.file && ownBlob(c.file)) { try { await delBlob(c.file); } catch (e) { console.error("blob delete", e); } }  /* no orphan PDFs */
         await redis.hdel(K.cred, id); await redis.hdel(K.views, id);
         return ok({});
+      }
+      case "creds.delete": {
+        const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).slice(0, 2000).map((x) => normalize(x)))];
+        if (!ids.length) return ok({ deleted: 0 });
+        const all = (await redis.hgetall(K.cred)) || {};
+        const hit = ids.filter((id) => all[id]);
+        for (const id of hit) { const f = all[id].file; if (f && ownBlob(f)) { try { await delBlob(f); } catch (e) { console.error("blob delete", e); } } }
+        if (hit.length) { await redis.hdel(K.cred, ...hit); await redis.hdel(K.views, ...hit); }
+        return ok({ deleted: hit.length });
       }
       default:
         return no(400, "Unknown action.");

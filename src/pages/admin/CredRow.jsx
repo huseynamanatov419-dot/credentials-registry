@@ -11,7 +11,7 @@ const Icon = ({ label, tone = "", ...p }) => (
     className={`inline-grid h-10 w-10 place-items-center rounded text-muted transition-colors ${tone || "hover:bg-sunk hover:text-ink"}`} />
 );
 
-export default function CredRow({ a, c, files, run, guard, reload, ask }) {
+export default function CredRow({ a, c, prog, picked, onPick, files, run, guard, reload, ask }) {
   const { t } = useApp();
   const [ed, setEd] = useState(null);
   const [up, setUp] = useState(false);
@@ -35,6 +35,7 @@ export default function CredRow({ a, c, files, run, guard, reload, ask }) {
 
   if (ed) return (
     <tr className="bg-gold-soft/30">
+      <td />
       <td className="font-mono text-[12.5px]">{c.id}</td>
       <td><input aria-label={a.th[1]} className="field !py-1.5" value={ed.name} onChange={(e) => setEd({ ...ed, name: e.target.value })} /></td>
       <td><input aria-label={a.th[2]} className="field !w-24 !py-1.5 text-right" type="number" min="0" max="100" step="0.1" value={ed.score} onChange={(e) => setEd({ ...ed, score: e.target.value })} /></td>
@@ -48,9 +49,10 @@ export default function CredRow({ a, c, files, run, guard, reload, ask }) {
     </tr>
   );
   return (
-    <tr className={c.revoked ? "opacity-70" : ""}>
+    <tr className={`${c.revoked ? "opacity-70" : ""} ${picked ? "bg-seal/5" : ""}`}>
+      <td><input type="checkbox" aria-label={`${a.selOne}: ${c.name}`} className="h-4 w-4 accent-[var(--color-seal)]" checked={!!picked} onChange={onPick} /></td>
       <td className="whitespace-nowrap font-mono text-[12.5px]">{c.id}{c.revoked && <span className="ml-2 rounded bg-bad-tint px-1.5 py-0.5 font-sans text-[12px] text-bad">{a.revokedTag}</span>}</td>
-      <td><div className="font-medium">{c.name}</div>{c.email && <div className="text-[12.5px] text-muted">{c.email}</div>}</td>
+      <td><div className="font-medium">{c.name}</div>{prog && <div className="text-[12.5px] text-seal">{prog}</div>}{c.email && <div className="text-[12.5px] text-muted">{c.email}</div>}</td>
       <td className="num text-right font-medium">{c.score}%</td>
       <td><TierBadge tier={c.tier} t={t} /></td>
       <td className="whitespace-nowrap text-[13px] text-muted">{c.issued}</td>

@@ -43,6 +43,7 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  html { overflow-x: clip; }
   body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
   #root { isolation: isolate; min-height: 100vh; }
   ::selection { background: var(--color-gold-soft); color: var(--color-ink); }

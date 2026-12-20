@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, Plus } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { admin } from "../../core/api.js";
-import { Button } from "../../ui.jsx";
 import { Spinner, ErrorBlock } from "../../components/StateBlock.jsx";
 import { useAsk } from "../../components/Modal.jsx";
 import Programs from "./Programs.jsx";
 import Creds from "./Creds.jsx";
 import Account from "./Account.jsx";
+import { CATALOGUE, ORG } from "../../content/programs.js";
 
 /* signed-in shell: tabs, program list, toast, the shared confirm dialog */
 export default function Panel({ a, files, onOut }) {
@@ -21,9 +21,16 @@ export default function Panel({ a, files, onOut }) {
   const guard = useCallback((e) => { if (e.status === 401) onOut(); else say(e.message); }, [onOut, say]);
   const loadProgs = useCallback(() => {
     setProgErr("");
-    return admin("programs").then((j) => { setProgs(j.programs); if (!j.programs.length) setTab("programs"); setProg((p) => (j.programs.some((x) => x.id === p) ? p : j.programs[0]?.id || "")); })
+    return admin("programs").then((j) => { setProgs(j.programs); setProg((p) => (!p || j.programs.some((x) => x.id === p) ? p : "")); })
       .catch((e) => { setProgErr(e.message); guard(e); });
   }, [guard]);
+  /* programs from the season list that the registry doesn't have yet are added before anyone is issued one */
+  const ensure = useCallback(async (codes) => {
+    const have = new Set((progs || []).map((p) => p.id));
+    const missing = codes.filter((c) => c && !have.has(c)).map((c) => CATALOGUE.find((x) => x.id === c)).filter(Boolean);
+    for (const c of missing) await admin("program.save", { program: { id: c.id, title: c.title, org: ORG, summary: c.summary } });
+    if (missing.length) await loadProgs();
+  }, [progs, loadProgs]);
   useEffect(() => { loadProgs(); }, [loadProgs]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -42,13 +49,7 @@ export default function Panel({ a, files, onOut }) {
           : !progs ? <Spinner />
           : tab === "programs" ? <Programs a={a} progs={progs} reload={loadProgs} say={say} guard={guard} ask={ask} />
           : tab === "account" ? <Account a={a} say={say} guard={guard} />
-          : progs.length === 0 ? (
-            <div className="mx-auto mt-14 max-w-[520px] text-center">
-              <h2 className="display text-[30px]">{a.firstProgTitle}</h2>
-              <p className="mt-2 text-[15px] text-muted">{a.firstProg}</p>
-              <Button className="mt-6" onClick={() => setTab("programs")}><Plus size={16} aria-hidden />{a.newProg}</Button>
-            </div>
-          ) : <Creds a={a} progs={progs} prog={prog} setProg={setProg} files={files} say={say} guard={guard} ask={ask} />}
+          : <Creds a={a} progs={progs} prog={prog} setProg={setProg} ensure={ensure} files={files} say={say} guard={guard} ask={ask} />}
       </div>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
         {toast && <div className="fadein pointer-events-auto rounded-lg bg-ink px-4 py-2.5 text-[14px] text-white shadow-xl">{toast}</div>}

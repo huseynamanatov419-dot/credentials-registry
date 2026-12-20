@@ -4,6 +4,7 @@ import { useApp, go } from "../../store.jsx";
 import { EXHIBITS, ORGANIZER, SEASON, imgUrl } from "../../content/museum.js";
 import { useTilt } from "../../hooks/useTilt.js";
 import { TopNav, Footer } from "../../ui.jsx";
+import Carousel from "./Carousel.jsx";
 
 /* The season gallery: a dark hall, a picture light over one gilded frame, and the real certificate
    designs of the season hung in it one at a time. The hung exhibit lives in the address
@@ -20,13 +21,16 @@ export default function Museum() {
   const ex = EXHIBITS[idx];
   const n = EXHIBITS.length;
 
+  const pending = useRef(null);
   const show = useCallback((next) => {
     const k = (next + n) % n;
-    if (k === idx || fade) return;
+    pending.current = k; // a pick made mid-fade still lands when the fade ends
+    if (fade || k === idx) return;
     setFade(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      setIdx(k); history.replaceState(null, "", `#${EXHIBITS[k].key}`);
+      const t = pending.current;
+      setIdx(t); history.replaceState(null, "", `#${EXHIBITS[t].key}`);
       requestAnimationFrame(() => setFade(false));
     }, 300);
   }, [idx, n, fade]);
@@ -61,7 +65,7 @@ export default function Museum() {
           <h1 className="display mx-auto mt-3 max-w-[720px] text-[clamp(26px,3.4vw,44px)] leading-[1.08] text-[#f3ead6]">{m.title}</h1>
         </header>
 
-        <section aria-label={m.exhibit} className="relative mx-auto max-w-[1080px] px-4 pb-16 pt-8 sm:px-8">
+        <section aria-label={m.exhibit} className="relative mx-auto max-w-[1080px] px-4 pb-14 pt-8 sm:px-8">
           {/* the picture light, and the cone it throws */}
           <div className="beam" style={{ top: 64 }} aria-hidden />
           <Lamp />
@@ -85,39 +89,37 @@ export default function Museum() {
             <Arrow dir={1} label={m.next} onClick={() => show(idx + 1)} className="hidden sm:inline-flex" />
           </div>
 
-          {/* the wall label */}
-          <div className={`mx-auto mt-9 max-w-[560px] text-center transition-opacity duration-300 ${fade ? "opacity-0" : "opacity-100"}`} aria-live="polite">
-            <div className="flex items-center justify-center gap-4 sm:hidden">
-              <Arrow dir={-1} label={m.prev} onClick={() => show(idx - 1)} />
-              <span className="font-mono text-[12px] tracking-[0.18em] text-[#c9ad6e]">{String(idx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
-              <Arrow dir={1} label={m.next} onClick={() => show(idx + 1)} />
-            </div>
-            <p className="mt-4 hidden font-mono text-[11.5px] uppercase tracking-[0.2em] text-[#c9ad6e] sm:mt-0 sm:block">
+          {/* on phones the arrows sit under the frame */}
+          <div className="mt-7 flex items-center justify-center gap-4 sm:hidden">
+            <Arrow dir={-1} label={m.prev} onClick={() => show(idx - 1)} />
+            <span className="font-mono text-[12px] tracking-[0.18em] text-[#c9ad6e]">{String(idx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
+            <Arrow dir={1} label={m.next} onClick={() => show(idx + 1)} />
+          </div>
+        </section>
+
+        {/* the season collection: every design on a turning stand; the one in the middle hangs above */}
+        <section aria-labelledby="hall-h" className="hall relative border-t border-[#b8964e]/15 pb-20 pt-14 sm:pt-16">
+          <div className="mx-auto max-w-[1200px] px-4 text-center sm:px-8">
+            <p className="font-mono text-[11.5px] uppercase tracking-[0.22em] text-[#8c7a52]">{m.hallKicker}</p>
+            <h2 id="hall-h" className="display mt-2 text-[clamp(24px,2.6vw,34px)] text-[#f3ead6]">{m.hallTitle}</h2>
+          </div>
+
+          <Carousel items={EXHIBITS} active={idx} onPick={show} m={m} />
+
+          {/* the wall label of the exhibit in the middle */}
+          <div key={ex.key} className="label-in mx-auto mt-10 max-w-[620px] px-5 text-center" aria-live="polite">
+            <p className="font-mono text-[11.5px] uppercase tracking-[0.2em] text-[#c9ad6e]">
               {m.exhibit} {String(idx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
             </p>
-            <h2 className="display mt-3 text-[clamp(22px,2.4vw,30px)] leading-tight text-[#f3ead6]">{c.title}</h2>
+            <h3 className="display mt-3 text-[clamp(22px,2.4vw,30px)] leading-tight text-[#f3ead6]">{c.title}</h3>
             <p className="mt-2 text-[14.5px] text-[#b9b2a2]">
               <span className={ex.tier === "excellence" ? "text-[#e3c77f]" : "text-[#d9d2c2]"}>{tierName}</span>
-              {c.period ? ` · ${c.period}` : ""} · {m.season} {SEASON}
+              {" · "}{m.fields[c.field]}{c.period ? ` · ${c.period}` : ""} · {m.season} {SEASON}
             </p>
             <p className="mt-3 text-[13.5px] leading-relaxed text-[#8f897b]">{m.signed}: {c.signatories.map((s) => `${s.name} (${s.role})`).join(" · ")}</p>
           </div>
 
-          {/* every exhibit of the season, as a rail of small frames */}
-          <nav aria-label={m.choose} className="mx-auto mt-9 max-w-[960px] overflow-x-auto pb-2">
-            <ul className="mx-auto flex w-max gap-3 px-1">
-              {EXHIBITS.map((e, k) => (
-                <li key={e.key}>
-                  <button type="button" onClick={() => show(k)} aria-current={k === idx} aria-label={`${e.course.title} · ${e.tier === "excellence" ? m.excellence : m.completion}`}
-                    className={`gthumb block w-[84px] overflow-hidden rounded-[2px] border border-[#3d2e12] bg-[#efe9dc] p-[3px] sm:w-[96px] ${k === idx ? "opacity-100" : "opacity-45 hover:-translate-y-0.5 hover:opacity-90"}`}>
-                    <img src={imgUrl(e.img, true)} alt="" loading="lazy" width="640" height="452" className="block aspect-[640/452] w-full object-cover" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <p className="mt-8 text-center">
+          <p className="mt-10 text-center">
             <a href="/" onClick={(e) => { e.preventDefault(); go("/"); setTimeout(() => document.getElementById("cid")?.focus(), 300); }}
               className="link-u inline-flex items-center gap-2 text-[14px] text-[#d9c189] hover:text-[#f0d996]">
               <ShieldCheck className="h-4 w-4" aria-hidden /> {m.verifyCta}

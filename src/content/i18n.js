@@ -67,6 +67,7 @@ export const T = {
     loading: "Reyestrdə axtarılır…",
     retry: "Yenidən yoxla",
     museum: {
+      hallKicker: "Mövsüm kolleksiyası · 2026/27", hallTitle: "Bütün eksponatlar", swipe: "Barmaqla sürüşdürün",
       hall: "Mövsüm qalereyası", exhibit: "Eksponat", pins: "Sertifikatın dörd nöqtəsi — nömrənin üstünə gəlin və ya basın",
       choose: "Eksponatı seçin", season: "Mövsüm",
       hot: {
@@ -158,6 +159,7 @@ export const T = {
     loading: "Searching the registry…",
     retry: "Try again",
     museum: {
+      hallKicker: "Exhibition gallery · 2026/27", hallTitle: "The whole collection", swipe: "Swipe to browse",
       hall: "Season gallery", exhibit: "Exhibit", pins: "Four points on the certificate. Hover or tap a number",
       choose: "Choose an exhibit", season: "Season",
       hot: {

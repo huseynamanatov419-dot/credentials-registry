@@ -17,7 +17,7 @@ export default function MuseumTeaser() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHead k={m.kicker} title={m.teaserTitle} lead={m.teaserLead} />
           <a href="/museum" onClick={(e) => { e.preventDefault(); go("/museum"); }}
-            className="inline-flex h-11 items-center gap-2 rounded-md bg-ink px-4 text-[15px] font-semibold text-white transition-colors hover:bg-ink-2">{m.teaserCta}<ArrowRight size={16} aria-hidden /></a>
+            className="inline-flex h-11 items-center gap-2 rounded-md bg-seal px-5 text-[15px] font-medium text-white transition-colors hover:bg-seal-2">{m.teaserCta}<ArrowRight size={16} aria-hidden /></a>
         </div>
         <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {picks.map((ex, n) => (

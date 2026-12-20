@@ -7,7 +7,7 @@ export default function Lost() {
   const { t } = useApp();
   useEffect(() => { document.title = t.lost; }, [t.lost]);
   return (
-    <div>
+    <div className="grain">
       <TopNav sections={false} />
       <main id="main" className="mx-auto max-w-[640px] px-5 py-24 text-center sm:px-8">
         <div className="display text-[96px] leading-none text-faint" aria-hidden>404</div>

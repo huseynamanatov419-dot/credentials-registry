@@ -17,7 +17,7 @@ export default function Exhibit({ ex, m, onOpen, eager = false }) {
       </button>
       <figcaption className="mt-3 flex items-start justify-between gap-3 px-0.5">
         <span className="min-w-0">
-          <span className="block text-[15.5px] font-semibold leading-snug tracking-[-0.01em]">{ex.course.title}</span>
+          <span className="display block text-[18px] leading-snug">{ex.course.title}</span>
           <span className="mt-0.5 block text-[13.5px] text-muted">{m.fields[ex.course.field]}{ex.course.period ? ` · ${ex.course.period}` : ""}</span>
         </span>
         <span className={`mt-0.5 shrink-0 rounded-full border px-2.5 py-0.5 text-[12.5px] font-semibold ${excellence ? "border-accent/35 bg-accent-tint text-accent-ink" : "border-line-strong bg-sunk text-ink"}`}>

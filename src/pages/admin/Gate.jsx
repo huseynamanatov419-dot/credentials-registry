@@ -11,8 +11,8 @@ export default function Gate({ a, first, signIn }) {
     try { await signIn(pw, first); } catch (er) { setErr(er.message); } finally { setBusy(false); }
   };
   return (
-    <form onSubmit={submit} noValidate className="mx-auto mt-6 max-w-[440px] rounded-[10px] border border-line bg-raised p-8">
-      <KeyRound className="text-ink" aria-hidden />
+    <form onSubmit={submit} noValidate className="mx-auto mt-6 max-w-[440px] rounded-xl border border-line bg-raised p-8 shadow-[0_30px_60px_-40px_rgba(27,37,64,.5)]">
+      <KeyRound className="text-seal" aria-hidden />
       <h1 className="display mt-4 text-[30px] leading-tight">{first ? a.setTitle : a.signIn}</h1>
       <p className="mt-2 text-[14px] text-muted">{first ? a.setLead : a.signInLead}</p>
       <label className="mt-6 block text-[13px] font-medium" htmlFor="pw">{a.password}</label>

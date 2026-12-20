@@ -1,6 +1,7 @@
 import { usePrograms } from "../../hooks/usePrograms.js";
 import { TopNav, Footer } from "../../ui.jsx";
 import Hero from "./Hero.jsx";
+import Ticker from "./Ticker.jsx";
 import How from "./How.jsx";
 import Tiers from "./Tiers.jsx";
 import Programs from "./Programs.jsx";
@@ -12,10 +13,11 @@ import MuseumTeaser from "./MuseumTeaser.jsx";
 export default function Home() {
   const { phase, reg, retry } = usePrograms();
   return (
-    <>
+    <div className="grain">
       <TopNav />
       <main id="main">
         <Hero reg={reg} />
+        <Ticker programs={reg?.programs} />
         <How />
         <Tiers />
         <MuseumTeaser />
@@ -25,6 +27,6 @@ export default function Home() {
         <Again reg={reg} />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

@@ -34,7 +34,7 @@ export default function CredRow({ a, c, files, run, guard, reload, ask }) {
   };
 
   if (ed) return (
-    <tr className="bg-accent-tint/30">
+    <tr className="bg-gold-soft/30">
       <td className="font-mono text-[12.5px]">{c.id}</td>
       <td><input aria-label={a.th[1]} className="field !py-1.5" value={ed.name} onChange={(e) => setEd({ ...ed, name: e.target.value })} /></td>
       <td><input aria-label={a.th[2]} className="field !w-24 !py-1.5 text-right" type="number" min="0" max="100" step="0.1" value={ed.score} onChange={(e) => setEd({ ...ed, score: e.target.value })} /></td>
@@ -58,7 +58,7 @@ export default function CredRow({ a, c, files, run, guard, reload, ask }) {
         {c.file ? <a href={c.file} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 text-[13px] text-ok hover:underline"><Paperclip size={13} aria-hidden />{a.file}</a>
           : files ? <>
               <input ref={inp} type="file" accept="application/pdf,image/png,image/jpeg" className="hidden" onChange={(e) => attach(e.target.files[0])} />
-              <button type="button" onClick={() => inp.current.click()} className="inline-flex min-h-10 items-center gap-1 text-[13px] text-muted hover:text-ink">{up ? <Loader2 size={13} className="spin" aria-hidden /> : <Upload size={13} aria-hidden />}{a.attach}</button>
+              <button type="button" onClick={() => inp.current.click()} className="inline-flex min-h-10 items-center gap-1 text-[13px] text-muted hover:text-seal">{up ? <Loader2 size={13} className="spin" aria-hidden /> : <Upload size={13} aria-hidden />}{a.attach}</button>
             </>
           : <span className="text-[13px] text-muted">—</span>}
       </td>

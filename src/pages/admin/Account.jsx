@@ -10,7 +10,7 @@ export default function Account({ a, say, guard }) {
     catch (er) { guard(er); } finally { setBusy(false); }
   };
   return (
-    <form onSubmit={submit} className="mt-8 max-w-[420px] rounded-[10px] border border-line bg-raised p-6">
+    <form onSubmit={submit} className="mt-8 max-w-[420px] rounded-xl border border-line bg-raised p-6">
       <h2 className="display text-[24px]">{a.changePw}</h2>
       <label className="mt-5 block text-[13px] font-medium" htmlFor="pa">{a.current}</label>
       <input id="pa" type="password" className="field mt-1.5" value={cur} onChange={(e) => setCur(e.target.value)} autoComplete="current-password" />

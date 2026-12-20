@@ -33,9 +33,9 @@ export default function Panel({ a, files, onOut }) {
       <div role="tablist" aria-label={a.badge} className="flex flex-wrap items-center gap-2 border-b border-line pb-4">
         {tabs.map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} id={`tab-${k}`} aria-controls="tabpanel" onClick={() => setTab(k)}
-            className={`min-h-11 rounded-md px-4 text-[14px] font-medium transition-colors ${tab === k ? "bg-ink text-white" : "text-muted hover:bg-sunk hover:text-ink"}`}>{l}</button>
+            className={`min-h-11 rounded-md px-4 text-[14px] font-medium transition-colors ${tab === k ? "bg-seal text-white" : "text-muted hover:bg-sunk hover:text-ink"}`}>{l}</button>
         ))}
-        {!files && <span className="ml-auto inline-flex items-center gap-1.5 text-[13px] text-accent-ink"><AlertTriangle size={14} aria-hidden />{a.noBlob}</span>}
+        {!files && <span className="ml-auto inline-flex items-center gap-1.5 text-[13px] text-gold"><AlertTriangle size={14} aria-hidden />{a.noBlob}</span>}
       </div>
       <div id="tabpanel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {progErr && !progs ? <div className="mt-8"><ErrorBlock text={progErr} retry={loadProgs} retryLabel={a.retry} /></div>

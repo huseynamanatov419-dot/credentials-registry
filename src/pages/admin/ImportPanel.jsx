@@ -21,7 +21,7 @@ export default function ImportPanel({ a, prog, onDone, guard }) {
     catch (e) { guard(e); } finally { setBusy(false); }
   };
   return (
-    <section aria-labelledby="imp-t" className="fadein mt-6 rounded-[10px] border border-line bg-raised p-6 lg:p-8">
+    <section aria-labelledby="imp-t" className="fadein mt-6 rounded-xl border border-line bg-raised p-6 lg:p-8">
       <h3 id="imp-t" className="display text-[24px]">{a.importTitle(prog.id)}</h3>
       <p className="mt-1.5 max-w-[720px] text-[14px] text-muted">{a.importLead(PASS)}</p>
       <div className="mt-5 grid gap-6 lg:grid-cols-2">
@@ -29,7 +29,7 @@ export default function ImportPanel({ a, prog, onDone, guard }) {
           <textarea aria-label={a.importTitle(prog.id)} rows={10} className="field font-mono !text-[13px]" value={text} onChange={(e) => setText(e.target.value)}
             placeholder={"Name\tE-mail\tScore\nLeyla Məmmədova\tleyla@mail.az\t96"} />
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-line px-3 text-[13px] focus-within:ring-2 focus-within:ring-ink-2 hover:border-ink-2">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-line px-3 text-[13px] focus-within:ring-2 focus-within:ring-seal-2 hover:border-seal-2">
               <Upload size={14} aria-hidden />{a.csvFile}
               <input type="file" accept=".csv,.tsv,.txt" className="sr-only" onChange={async (e) => { const f = e.target.files[0]; if (f) setText(await f.text()); }} />
             </label>

@@ -18,7 +18,7 @@ function Ask({ q, done }) {
   const submit = (e) => { e.preventDefault(); if (q.input && !v.trim()) return; done(q.input ? v.trim() : true); };
   return (
     <dialog ref={ref} aria-labelledby={`${id}-t`} aria-describedby={`${id}-d`} onCancel={(e) => { e.preventDefault(); done(null); }}
-      className="m-auto w-[min(92vw,460px)] rounded-[10px] border border-line bg-raised p-0 text-ink float backdrop:bg-ink/40">
+      className="m-auto w-[min(92vw,460px)] rounded-xl border border-line bg-raised p-0 text-ink shadow-2xl backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]">
       <form onSubmit={submit} className="p-6">
         <h2 id={`${id}-t`} className="display text-[24px] leading-tight">{q.title}</h2>
         {q.lead && <p id={`${id}-d`} className="mt-2 text-[14.5px] text-muted">{q.lead}</p>}

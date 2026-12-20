@@ -44,7 +44,7 @@ export default function Creds({ a, progs, prog, setProg, files, say, guard, ask 
         </div>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-5">
+      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-5">
         {a.stats.map((k, i) => (
           <div key={k} className="bg-raised px-5 py-4"><dd className="display num text-[30px] leading-none">{creds ? stats[i] : "—"}</dd><dt className="mt-1.5 text-[13px] text-muted">{k}</dt></div>
         ))}
@@ -61,7 +61,7 @@ export default function Creds({ a, progs, prog, setProg, files, say, guard, ask 
         <span className="text-[13px] text-muted" aria-live="polite">{creds ? a.shown(shown.length) : ""}</span>
       </div>
 
-      <div className="thin-scroll mt-4 overflow-x-auto rounded-[10px] border border-line bg-raised">
+      <div className="thin-scroll mt-4 overflow-x-auto rounded-xl border border-line bg-raised">
         {error && !creds ? <div className="p-5"><ErrorBlock text={`${a.loadErr} ${error}`} retry={load} retryLabel={a.retry} /></div>
           : !creds ? <Spinner />
           : creds.length === 0 ? <div className="p-10 text-center text-[15px] text-muted">{a.empty}</div>

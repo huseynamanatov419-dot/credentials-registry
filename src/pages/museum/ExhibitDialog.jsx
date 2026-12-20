@@ -32,7 +32,7 @@ export default function ExhibitDialog({ m, list, k, setK }) {
   ].filter(Boolean);
   return (
     <dialog ref={ref} onCancel={(e) => { e.preventDefault(); setK(null); }} onClick={(e) => { if (e.target === ref.current) setK(null); }}
-      aria-labelledby="ex-title" className="m-auto max-h-[94vh] w-[min(1180px,96vw)] overflow-auto rounded-[12px] border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
+      aria-labelledby="ex-title" className="m-auto max-h-[94vh] w-[min(1180px,96vw)] overflow-auto rounded-[12px] border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
       <div className="grid gap-0 lg:grid-cols-[1.55fr_1fr]">
         <div className="grid-dots flex items-center justify-center bg-sunk p-5 sm:p-8">
           <div {...tilt} className="tilt lift relative w-full overflow-hidden rounded-[6px] border border-line bg-white">
@@ -47,7 +47,7 @@ export default function ExhibitDialog({ m, list, k, setK }) {
             </span>
             <button type="button" onClick={() => setK(null)} aria-label={m.close} className="grid h-10 w-10 place-items-center rounded-md text-muted hover:bg-sunk hover:text-ink"><X size={18} aria-hidden /></button>
           </div>
-          <h2 id="ex-title" className="mt-3 text-[clamp(22px,2.2vw,28px)] font-bold leading-tight tracking-[-0.025em]">{c.title}</h2>
+          <h2 id="ex-title" className="display mt-3 text-[clamp(24px,2.4vw,32px)] leading-tight">{c.title}</h2>
           <p className="mt-1 text-[14px] text-muted">{m.fields[c.field]}</p>
 
           {other && (
@@ -56,7 +56,7 @@ export default function ExhibitDialog({ m, list, k, setK }) {
               <div role="group" className="mt-2 inline-flex rounded-md border border-line-strong p-0.5">
                 {["excellence", "completion"].filter((t) => c.tiers[t]).map((t) => (
                   <button key={t} type="button" aria-pressed={ex.tier === t} onClick={() => setK(`${c.id}-${t}`)}
-                    className={`min-h-9 rounded px-3 text-[14px] font-semibold transition-colors ${ex.tier === t ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>
+                    className={`min-h-9 rounded px-3 text-[14px] font-semibold transition-colors ${ex.tier === t ? "bg-seal text-white" : "text-muted hover:text-ink"}`}>
                     {t === "excellence" ? m.excellence : m.completion}
                   </button>
                 ))}

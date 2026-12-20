@@ -147,7 +147,7 @@
 .gframe { padding: clamp(9px, 1.4vw, 16px); border-radius: 3px;
   background: linear-gradient(135deg, #e3c77f 0%, #8c6d32 18%, #b8964e 34%, #f0d996 46%, #8c6d32 62%, #b8964e 78%, #5e4720 100%);
   box-shadow: 0 2px 0 rgba(255,236,190,.25) inset, 0 -2px 0 rgba(0,0,0,.4) inset, 0 40px 80px -20px rgba(0,0,0,.85), 0 18px 34px -12px rgba(0,0,0,.7), 0 0 0 1px #3d2e12; }
-.gframe .mat { padding: clamp(12px, 3vw, 38px); background: linear-gradient(180deg, #f1ebdd, #e5dcc8);
+.gframe .mat { padding: clamp(10px, 2vw, 26px); background: linear-gradient(180deg, #f1ebdd, #e5dcc8);
   box-shadow: inset 0 0 0 1px rgba(60,45,18,.55), inset 0 3px 7px rgba(0,0,0,.45), inset 0 0 22px rgba(70,50,20,.18); }
 .gframe .sheet { box-shadow: 0 0 0 1px rgba(0,0,0,.12), -1px 2px 0 rgba(255,255,255,.7), 0 1px 4px rgba(0,0,0,.25); transition: opacity .3s var(--ease), transform .45s var(--ease), filter .45s var(--ease); }
 .gallery[data-fade="on"] .sheet { opacity: 0; transform: scale(.985); filter: brightness(.6); }
@@ -167,3 +167,7 @@
 .gthumb[aria-current="true"] { box-shadow: 0 0 0 2px #090c0b, 0 0 0 3.5px #b8964e; }
 @media (prefers-reduced-motion: reduce) { .pin::before, .lamp-glow { animation: none; } .gallery .sheet, .gallery .beam { transition: none; } }
 @media (max-width: 639px) { .pin { width: 22px; height: 22px; margin: -11px 0 0 -11px; font-size: 11px; } }
+/* the frame takes what height is left after title, lamp, label and rail, so the hall fits one screen */
+.gfit { max-width: min(760px, calc((100svh - 64px - 362px) * 1.416 + 70px)); }
+@media (max-height: 760px) and (min-width: 640px) { .gallery .hall-kicker { display: none; } .gfit { max-width: min(760px, calc((100svh - 64px - 342px) * 1.416 + 70px)); } }
+@media (max-width: 639px) { .gfit { max-width: 100%; } }

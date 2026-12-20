@@ -1,10 +1,10 @@
 import { lazy, Suspense } from "react";
 import { AppProvider, useApp } from "./store.jsx";
-import Home from "./pages/home/Home.jsx";
+import Home from "./pages/Home.jsx";
 import { Spinner } from "./components/StateBlock.jsx";
 
 /* the credential page and the admin are loaded only when visited */
-const Credential = lazy(() => import("./pages/credential/Credential.jsx"));
+const Credential = lazy(() => import("./pages/Credential.jsx"));
 const Admin = lazy(() => import("./pages/admin/Admin.jsx"));
 const Lost = lazy(() => import("./pages/Lost.jsx"));
 const Museum = lazy(() => import("./pages/museum/Museum.jsx"));

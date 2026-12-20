@@ -7,14 +7,14 @@ export function Logo({ dark = false, className = "" }) {
   return (
     <a href="/" onClick={(e) => { e.preventDefault(); go("/"); }} className={`group flex items-center gap-3 ${className}`}>
       <svg viewBox="0 0 48 48" className="h-9 w-9 shrink-0 transition-transform duration-700 ease-out-expo group-hover:rotate-[-8deg]" aria-hidden>
-        <rect x="2" y="2" width="44" height="44" rx="13" fill={dark ? "#fff" : "var(--color-seal)"} />
-        <circle cx="24" cy="21" r="10" fill="none" stroke={dark ? "var(--color-seal)" : "#fff"} strokeWidth="3.4" />
-        <path d="M19.5 21.2l3.2 3.2 6-6.4" fill="none" stroke="var(--color-gold-bright)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M17.5 29.5 15 39l5-2.6 3 4.2 1-9M30.5 29.5 33 39l-5-2.6-3 4.2-1-9" fill={dark ? "var(--color-seal)" : "#fff"} />
+        <rect x="2" y="2" width="44" height="44" rx="13" fill={dark ? "#fff" : "#10324A"} />
+        <circle cx="24" cy="21" r="10" fill="none" stroke={dark ? "#10324A" : "#fff"} strokeWidth="3.4" />
+        <path d="M19.5 21.2l3.2 3.2 6-6.4" fill="none" stroke="#D9A441" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M17.5 29.5 15 39l5-2.6 3 4.2 1-9M30.5 29.5 33 39l-5-2.6-3 4.2-1-9" fill={dark ? "#10324A" : "#fff"} />
       </svg>
       <span className="leading-tight" lang="en">
         <span className={`block text-[15px] font-semibold tracking-tight ${dark ? "text-white" : "text-ink"}`}>{BRAND.short || BRAND.unit}</span>
-        <span className={`block font-mono text-[11px] uppercase tracking-[0.16em] ${dark ? "text-white/60" : "text-muted"}`}>{BRAND.short ? BRAND.unit : "Registry"}</span>
+        <span className={`block font-mono text-[10.5px] uppercase tracking-[0.16em] ${dark ? "text-white/60" : "text-muted"}`}>{BRAND.short ? BRAND.unit : "Registry"}</span>
       </span>
     </a>
   );
@@ -99,7 +99,7 @@ export function Footer() {
   const nav = (e, to, hash) => { e.preventDefault(); go(to); setTimeout(() => (hash ? document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }) : scrollTo(0, 0)), 80); };
   const social = [["LinkedIn", BRAND.links.linkedin, LinkedInIcon], ["Instagram", BRAND.links.instagram, InstagramIcon]].filter(([, u]) => u);
   return (
-    <footer className="band relative overflow-hidden bg-seal text-white">
+    <footer className="relative overflow-hidden bg-seal text-white">
       <div className="guilloche-dark pointer-events-none absolute inset-0" />
       <div className="relative mx-auto grid max-w-[1240px] gap-12 px-5 pb-12 pt-16 sm:px-8 lg:grid-cols-[1.6fr_1fr]">
         <div>
@@ -178,7 +178,7 @@ export function PageTabs({ className = "" }) {
   const tabs = [["/", t.nav.overview], ["/museum", t.museum.nav]];
   const on = (h) => (h === "/" ? path === "/" : path.startsWith(h));
   return (
-    <span className={`inline-flex rounded-full border border-line bg-raised/60 p-0.5 ${className}`}>
+    <span className={`inline-flex rounded-full border border-line bg-white/60 p-0.5 ${className}`}>
       {tabs.map(([h, l]) => (
         <a key={h} href={h} aria-current={on(h) ? "page" : undefined} onClick={(e) => { e.preventDefault(); go(h); scrollTo(0, 0); }}
           className={`inline-flex min-h-9 items-center rounded-full px-4 text-[13.5px] font-medium transition-colors duration-300 ${on(h) ? "bg-seal text-white" : "text-muted hover:text-ink"}`}>{l}</a>

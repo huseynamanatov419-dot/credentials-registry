@@ -28,8 +28,11 @@ export async function lookup(raw, { count = false, ip = "" } = {}) {
   } else {
     c = DEMO_CREDS[id]; p = c && DEMO_PROGS[c.program]; views = c ? 1 : 0;
   }
-  if (!c) return { status: 404, error: "notfound", id, sample: !live };
-  return { status: 200, id, sample: !live, credential: pub(c), program: p || null, views };
+  /* the three sample IDs on the home page always answer, marked as samples, so a visitor can try the check */
+  let sample = !live;
+  if (!c && DEMO_CREDS[id]) { c = DEMO_CREDS[id]; p = DEMO_PROGS[c.program]; views = 1; sample = true; }
+  if (!c) return { status: 404, error: "notfound", id, sample };
+  return { status: 200, id, sample, credential: pub(c), program: p || null, views };
 }
 
 export async function programList() {
@@ -39,7 +42,7 @@ export async function programList() {
   const counts = {}, totals = { issued: 0, excellence: 0 };
   for (const c of list) if (!c.revoked) { counts[c.program] = (counts[c.program] || 0) + 1; totals.issued++; if (tierOf(c.score) === "excellence") totals.excellence++; }
   return {
-    sample: !live, samples: live ? [] : Object.keys(DEMO_CREDS), totals,
+    sample: !live, samples: Object.keys(DEMO_CREDS), totals,
     programs: progs.map((p) => ({ ...p, issued: counts[p.id] || 0 })).sort((a, b) => String(b.end).localeCompare(String(a.end))),
   };
 }

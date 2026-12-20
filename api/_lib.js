@@ -66,9 +66,9 @@ export const DEMO_PROGS = Object.fromEntries(CATALOGUE.map((p) => [p.id, {
   id: p.id, title: p.title, org: ORG, team: "", start: "", end: "", sessions: 0, hours: 0, instructor: "", summary: p.summary, skills: [], quiz: "",
 }]));
 export const DEMO_CREDS = {
-  "WELLOPS-0X96-QHA7": { id: "WELLOPS-0X96-QHA7", program: "WELLOPS", name: "Leyla Məmmədova", score: 96, issued: "2026-12-14" },
-  "WELLOPS-RRHN-MT7V": { id: "WELLOPS-RRHN-MT7V", program: "WELLOPS", name: "Murad Əliyev", score: 84, issued: "2026-12-14" },
-  "AGENTIC-BPP1-NEXA": { id: "AGENTIC-BPP1-NEXA", program: "AGENTIC", name: "Nigar Həsənli", score: 91, issued: "2026-12-14", revoked: true, reason: "Issued twice by mistake; replaced by a new credential." },
+  "WELLOPS-0X96-QHA7": { id: "WELLOPS-0X96-QHA7", program: "WELLOPS", name: "Leyla Mammadova", score: 96, issued: "2026-12-14" },
+  "ROBOTICS-0E91-VDGK": { id: "ROBOTICS-0E91-VDGK", program: "ROBOTICS", name: "Murad Aliyev", score: 84, issued: "2026-12-14" },
+  "AGENTIC-BPP1-NEXA": { id: "AGENTIC-BPP1-NEXA", program: "AGENTIC", name: "Nigar Hasanli", score: 91, issued: "2026-12-14", revoked: true, reason: "Issued twice by mistake; replaced by a new credential." },
 };
 for (const c of Object.values(DEMO_CREDS)) c.tier = tierOf(c.score);
 

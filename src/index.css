@@ -1,40 +1,41 @@
 @import "tailwindcss";
 
-/* ───────── Design tokens: "registrar's ledger" ─────────
-   paper · deep seal blue · gold for Excellence, steel for Completion, green only for "verified". */
+/* ───────── Design tokens: "Crisp Alabaster & IMechE Crimson" ─────────
+   alabaster paper · white cards with a hairline · carbon ink · crimson for action · gold only for Excellence,
+   green only for "verified". */
 :root {
-  --paper: #f3f0e8;
+  --paper: #faf9f6;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme {
-  --color-paper: #f3f0e8;
-  --color-surface: #fbfaf6;
+  --color-paper: #faf9f6;
+  --color-surface: #f4f4f5;
   --color-raised: #ffffff;
-  --color-sunk: #e8e3d7;
-  --color-ink: #141d26;
-  --color-muted: #55626d;
-  --color-faint: #7c868f;
-  --color-line: #dcd5c6;
-  --color-line-soft: #e9e4d9;
-  --color-seal: #10324a;
-  --color-seal-2: #1d5a80;
-  --color-ink-2: #1d5a80;
-  --color-accent: #e30613;
-  --color-accent-ink: #b8050f;
-  --color-accent-tint: #fbe3e4;
-  --color-line-strong: #cfc6b4;
-  --color-gold: #a97a22;
-  --color-gold-bright: #d9a441;
-  --color-gold-soft: #f0dfb4;
-  --color-steel: #52606c;
-  --color-steel-soft: #dde3e8;
-  --color-ok: #1e7a4f;
-  --color-ok-tint: #d6ecdf;
-  --color-bad: #b0392a;
-  --color-bad-tint: #f5d9d3;
+  --color-sunk: #ececee;
+  --color-ink: #111315;
+  --color-muted: #52525b;
+  --color-faint: #6b6b74;
+  --color-line: #e4e4e7;
+  --color-line-soft: #efeff1;
+  --color-seal: #b91c1c;
+  --color-seal-2: #991b1b;
+  --color-ink-2: #991b1b;
+  --color-accent: #b91c1c;
+  --color-accent-ink: #991b1b;
+  --color-accent-tint: #fef2f2;
+  --color-line-strong: #d4d4d8;
+  --color-gold: #a16207;
+  --color-gold-bright: #ca8a04;
+  --color-gold-soft: #fdf3d7;
+  --color-steel: #52525b;
+  --color-steel-soft: #f1f1f3;
+  --color-ok: #15803d;
+  --color-ok-tint: #dcfce7;
+  --color-bad: #b91c1c;
+  --color-bad-tint: #fee2e2;
 
-  --font-display: "Literata Variable", "Literata", Georgia, serif;
+  --font-display: "Instrument Serif", "Literata Variable", Georgia, serif;
   --font-sans: "Onest Variable", "Onest", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -52,8 +53,8 @@
   input, select, textarea, button { font: inherit; color: inherit; }
 }
 
-.display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.025em; font-weight: 420; }
-.display-tight { letter-spacing: -0.035em; line-height: 0.98; }
+.display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.012em; font-weight: 400; }
+.display-tight { letter-spacing: -0.02em; line-height: 1; }
 .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); font-weight: 500; }
 .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 
@@ -64,7 +65,7 @@
 .guilloche-dark { background-image: repeating-radial-gradient(circle at 20% 120%, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 16px); }
 .fade-mask-b { mask-image: linear-gradient(to bottom, #000 55%, transparent); }
 .glow-gold { background: radial-gradient(55% 55% at 74% 32%, rgba(217, 164, 65, 0.2), transparent 70%); }
-.mark { background: linear-gradient(transparent 62%, var(--color-gold-soft) 62%, var(--color-gold-soft) 92%, transparent 92%); padding: 0 0.08em; }
+.mark { text-decoration: underline; text-decoration-color: var(--color-seal); text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
 .dash-line { background-image: linear-gradient(to right, var(--color-line) 50%, transparent 50%); background-size: 8px 1px; height: 1px; }
 
 /* certificate paper */
@@ -192,3 +193,9 @@
 
 .fbdialog::backdrop { background: rgba(16,24,32,.55); backdrop-filter: blur(4px); }
 .fbdialog[open] { animation: exIn .4s cubic-bezier(0.22,1,0.36,1) both; box-shadow: 0 40px 100px -30px rgba(16,50,74,.6); }
+
+/* the dark bands (ticker, trust, footer): carbon, not colour; crimson stays for action */
+.band { background-color: #111315 !important; }
+.band .guilloche-dark { opacity: .5; }
+/* a sheet of paper on the desk: a hairline edge and a soft, low shadow */
+.paper-sheet { box-shadow: 0 1px 1px rgba(17, 19, 21, 0.04), 0 2px 4px rgba(17, 19, 21, 0.04), 0 18px 40px -18px rgba(17, 19, 21, 0.22); }

@@ -84,7 +84,7 @@ function Found({ res }) {
         <div className="flex flex-wrap items-center gap-5 p-6 lg:p-8">
           <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-full ${ok ? "pulse-ring bg-ok text-white" : "bg-bad text-white"}`}>{ok ? <ShieldCheck size={28} /> : <ShieldX size={28} />}</div>
           <div className="min-w-[220px] flex-1">
-            <div className={`kicker ${ok ? "!text-ok" : "!text-bad"}`}>{ok ? t.verified : t.revoked}{sample ? " · sample" : ""}</div>
+            <div className={`kicker ${ok ? "!text-ok" : "!text-bad"}`}>{ok ? t.verified : t.revoked}{sample ? ` · ${t.sampleTag}` : ""}</div>
             <div className="display mt-1 text-[clamp(22px,2.6vw,30px)] leading-tight">{ok ? t.verifiedLine : t.revokedLine}</div>
             {!ok && c.reason && <div className="mt-2 text-[14px] text-bad"><b>{t.reason}:</b> {c.reason}</div>}
           </div>

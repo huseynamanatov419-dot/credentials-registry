@@ -43,11 +43,9 @@ function Hero({ reg }) {
   const tot = reg?.totals;
   return (
     <section id="verify" className="relative scroll-mt-16 overflow-hidden">
-      <div className="guilloche fade-mask-b pointer-events-none absolute inset-0" />
-      <div className="glow-gold pointer-events-none absolute inset-0" />
       <div className="relative mx-auto grid max-w-[1240px] grid-cols-12 gap-x-6 gap-y-12 px-5 pb-14 pt-10 sm:px-8 lg:pb-20 lg:pt-16">
         <div className="col-span-12 lg:col-span-6 xl:col-span-6">
-          <Kicker className="rise flex items-center gap-2"><span className="pulse-ring inline-block h-2 w-2 rounded-full bg-ok" />{t.heroKicker}</Kicker>
+          <Kicker className="rise">{t.heroKicker}</Kicker>
           <h1 className="display display-tight mt-6 text-[clamp(40px,5.8vw,78px)]">
             <span className="rise block" style={{ animationDelay: "80ms" }}>{t.h1a}</span>
             <span className="rise block" style={{ animationDelay: "160ms" }}>{t.h1b}</span>
@@ -97,7 +95,7 @@ function Ticker({ reg }) {
     </span>
   ));
   return (
-    <div className="overflow-hidden bg-seal py-3.5" aria-hidden>
+    <div className="band overflow-hidden border-y border-white/10 bg-seal py-3.5" aria-hidden>
       <div className="marquee flex w-max">{items}{items}</div>
     </div>
   );
@@ -106,8 +104,7 @@ function Ticker({ reg }) {
 function SectionHead({ k, title, lead }) {
   return (
     <Reveal className="max-w-[640px]">
-      <Kicker>{k}</Kicker>
-      <h2 className="display mt-4 text-[clamp(30px,3.8vw,50px)] leading-[1.04]">{title}</h2>
+      <h2 className="display text-[clamp(30px,3.8vw,50px)] leading-[1.04]">{title}</h2>
       {lead && <p className="mt-4 text-[16.5px] leading-relaxed text-muted">{lead}</p>}
     </Reveal>
   );
@@ -127,7 +124,7 @@ function How() {
               <Reveal as="li" key={h} delay={i * 90} className="group relative bg-surface p-6 transition-colors duration-500 hover:bg-raised lg:p-7">
                 <div className="flex items-center justify-between">
                   <span className="grid h-11 w-11 place-items-center rounded-lg bg-seal text-white transition-transform duration-500 ease-out-expo group-hover:-rotate-6"><I size={20} /></span>
-                  <span className="display text-[44px] leading-none text-line">{i + 1}</span>
+                  <span className="display text-[44px] leading-none text-[#8a8a93]">{i + 1}</span>
                 </div>
                 <h3 className="mt-6 text-[17px] font-semibold tracking-tight">{h}</h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{d}</p>
@@ -277,11 +274,9 @@ function Trust() {
   const { t } = useApp();
   const icons = [FileCheck2, Hash, Ban, ShieldCheck];
   return (
-    <section id="trust" className="relative scroll-mt-16 overflow-hidden bg-seal text-white">
-      <div className="guilloche-dark pointer-events-none absolute inset-0" />
+    <section id="trust" className="band relative scroll-mt-16 overflow-hidden bg-seal text-white">
       <div className="relative mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
         <Reveal className="max-w-[640px]">
-          <div className="kicker !text-white/55">{t.trustKicker}</div>
           <h2 className="display mt-4 text-[clamp(30px,3.8vw,50px)] leading-[1.04]">{t.trustTitle}</h2>
         </Reveal>
         <div className="mt-14 grid gap-x-10 gap-y-10 md:grid-cols-2">
@@ -328,7 +323,6 @@ function Again({ reg }) {
   const { t } = useApp();
   return (
     <section className="relative overflow-hidden">
-      <div className="glow-gold pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-[820px] px-5 py-20 text-center sm:px-8 lg:py-24">
         <h2 className="display text-[clamp(30px,4vw,52px)] leading-[1.05]">{t.againTitle}</h2>
         <div className="mx-auto mt-8 max-w-[620px] text-left"><VerifyForm big={false} fieldId="cid2" samples={reg?.samples || []} /></div>

@@ -3,7 +3,7 @@ import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { AlertTriangle, CheckCircle2, FileSpreadsheet, FileStack, Loader2, X } from "lucide-react";
 import { admin } from "../../core/api.js";
 import { uploadCert } from "../../core/upload.js";
-import { splitPages, idOnPage, nameOnPage, idsFromCsv } from "../../core/files.js";
+import { splitPages, idOnPage, nameOnPage, idsFromCsv, LimitError } from "../../core/files.js";
 import { Button } from "../../ui.jsx";
 
 /* Canva's bulk PDF -> one PDF per person, uploaded and attached to the right Credential ID.
@@ -103,7 +103,10 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
     if (!f) return;
     setBusy("read"); setPdf(null); setDone(null);
     try { setPdf({ name: f.name, pages: await splitPages(f, (n, all) => setStep(a.readingPage(n, all))) }); }
-    catch (e) { guard({ message: a.pdfBad + (e.message || "") }); } finally { setBusy(""); setStep(""); if (pdfIn.current) pdfIn.current.value = ""; }
+    catch (e) {
+      if (e instanceof LimitError) { const [k, n] = e.message.split(":"); guard({ message: k === "size" ? a.bp.tooBig(n) : a.bp.tooManyPages(n) }); }
+      else guard({ message: a.pdfBad + (e.message || "") });
+    } finally { setBusy(""); setStep(""); if (pdfIn.current) pdfIn.current.value = ""; }
   };
   const readCsv = async (f) => {
     if (!f) return;
@@ -113,7 +116,9 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
   };
   const send = async () => {
     setBusy("send"); setDone(null);
-    const list = ready, pairs = [], snap = [], replaced = [];
+    const list = ready, pairs = [];
+    /* one id for the whole upload: the server keeps the "before" snapshot under it for 15 minutes */
+    const batchId = (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9-]/g, "");
     let n = 0; setProg({ n: 0, all: list.length });
     try {
       for (let i = 0; i < list.length; i += POOL) {
@@ -128,22 +133,15 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
       /* batches of 500; each answer carries the files the credentials had before (the snapshot).
          keepOld: replaced files are deleted only after every batch went through */
       let attached = 0;
-      for (let i = 0; i < pairs.length; i += 500) {
-        const batch = pairs.slice(i, i + 500);
-        const j = await admin("files.attach", { pairs: batch, keepOld: true });
-        attached += j.attached;
-        for (const p of batch) if (p.id in (j.previous || {})) snap.push({ id: p.id, prev: j.previous[p.id], cur: p.file });
-        replaced.push(...(j.replaced || []));
-      }
-      if (replaced.length) await admin("files.discard", { urls: replaced }).catch(() => {}); /* the old PDFs, now unused */
+      for (let i = 0; i < pairs.length; i += 500) attached += (await admin("files.attach", { pairs: pairs.slice(i, i + 500), batchId })).attached;
+      await admin("files.finishBatch", { batchId }).catch(() => {}); /* now the replaced PDFs may go */
       setDone({ n: attached }); setPdf(null); onDone(attached);
     } catch (e) {
-      /* roll back: credentials changed by earlier batches get their old file back, then every new upload
-         that no credential points to any more is deleted */
-      let removed = 0, reverted = 0;
-      if (snap.length) { try { reverted = (await admin("files.revert", { items: snap })).reverted; } catch {} }
-      if (pairs.length) { try { removed = (await admin("files.discard", { urls: pairs.map((p) => p.file) })).deleted; } catch {} }
-      guard(removed || reverted ? { ...e, message: `${e.message || ""} ${a.bp.rolledBack(removed, reverted)}`.trim() } : e);
+      /* roll back on the server from its own snapshot: credentials get their old file back and the new
+         uploads nobody uses any more are deleted. Retried once, since the failure may be the network itself. */
+      let r = null;
+      for (let k = 0; k < 2 && !r; k++) { try { r = await admin("files.rollbackBatch", { batchId, urls: pairs.map((p) => p.file) }); } catch { await new Promise((ok) => setTimeout(ok, 1500)); } }
+      guard(r && (r.deleted || r.reverted) ? { ...e, message: `${e.message || ""} ${a.bp.rolledBack(r.deleted, r.reverted)}`.trim() } : e);
     } finally { setBusy(""); }
   };
 
@@ -154,6 +152,7 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
           <h2 id="pdf-t" className="text-[18px] font-semibold">{a.bp.title}</h2>
           <p className="mt-1 max-w-[760px] text-[13.5px] text-muted">{a.bp.lead}</p>
           <p className="mt-2 max-w-[760px] text-[13px] text-gold">{a.bp.pdfNote}</p>
+          <p className="mt-1 text-[12.5px] text-muted">{a.bp.limits}</p>
         </div>
         <button type="button" onClick={onClose} aria-label={a.cancel} className="grid h-10 w-10 shrink-0 place-items-center rounded text-muted hover:bg-sunk hover:text-ink"><X size={18} aria-hidden /></button>
       </div>

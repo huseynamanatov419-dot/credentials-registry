@@ -74,7 +74,13 @@ panel can edit or clear it.
   The restore covers trainings, credentials, view counts, feedback, hidden trainings and the audit log.
   Credentials the backup doesn't hold are never deleted by a restore. `npm test` checks the restore logic.
 - **Replaced PDFs** are deleted only after the registry points to the new file. If that delete fails, the old URL
-  is kept in `cv:orphan_blobs` (also in the backup as `orphanBlobs`) for a later clean-up.
+  is kept in `cv:orphan_blobs` (in the backup as `orphanBlobs`, restored by the script); *Clean up orphan blobs*
+  in the admin panel tries them again.
+- **Bulk PDF uploads** carry a batch id: before changing anything the server saves each credential's previous file
+  under `cv:batch:<id>` for 15 minutes, so a failed or interrupted upload is rolled back from the server's own
+  snapshot (`files.rollbackBatch`). Limits per upload: 100 MB and 300 pages.
+- **Share cards** carry a version (`v`, updated on create, edit, revoke and restore) in their URL, so a change
+  shows a fresh card instead of the cached one.
 - **Blob:** if the Blob store itself is lost, the PDFs must be uploaded again with *Upload Canva bulk PDF*; the
   registry, IDs and QR codes stay valid without them.
 
@@ -83,12 +89,16 @@ panel can edit or clear it.
   type and the issue date. The original certificate file is public while "Show the original PDF" is on (default on;
   a PDF with the grade printed on it shows that grade). The final quiz grade is **private by default** for every
   credential created since December 2026: it appears only where the admin ticked "Show the grade on the public page"
-  (older records, made before that default, keep showing it until edited). A revocation is public; its reason only if the admin ticked "show the reason".
+  (older records, made before that default, keep showing it until edited). While the grade is hidden the tier is
+  hidden too (Excellence would reveal a score of 90+): the page and the share card say "Verified Credential".
+  Hiding the file removes the link from the public page; someone who already copied the direct Blob link can still
+  open it until the file itself is removed from the credential. A revocation is public; its reason only if the admin ticked "show the reason".
 - **What is never public:** e-mail addresses, view counts per person, feedback messages, the audit log.
 - **Consent:** graduates are told at registration that a certificate comes with a public verification page.
   Anyone may ask for the grade to be hidden (edit the credential, untick "Show the grade on the public page") or for
   the credential to be removed (*delete*; the PDF is deleted with it).
 - **Search engines:** `/c/:id` pages are `noindex`; a credential is found only by someone who has the ID or QR code.
+- **Audit log:** deleting a feedback message leaves only its id and "Feedback deleted" in the log; no name, contact or text.
 - **Retention:** credentials stay as long as the certificate is meant to be verifiable. Feedback messages are
   kept up to the last 1,000; the audit log keeps the last 200 changes; rate-limit counters expire after a minute.
   Backups are personal data: delete copies older than the last three.

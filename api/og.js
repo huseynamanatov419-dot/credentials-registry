@@ -38,7 +38,7 @@ function card({ credential: c, program: p }) {
       h("div", { style: { display: "flex", flexDirection: "column", marginTop: 34, maxWidth: score != null ? 780 : 1000 } },
         c && h("div", { style: { fontFamily: MONO, fontSize: 18, letterSpacing: 3, color: C.faint, textTransform: "uppercase" } }, "Certificate holder"),
         h("div", { style: { fontFamily: SERIF, fontWeight: 500, fontSize: c && c.name.length > 22 ? 62 : 76, lineHeight: 1.04, letterSpacing: -1.2, marginTop: 10 } }, c ? c.name : "No certificate has this code"),
-        c && h("div", { style: { fontFamily: SERIF, fontStyle: "italic", fontSize: 34, marginTop: 16, color: ex ? C.gold : C.redInk } }, ex ? "Certificate of Excellence" : "Certificate of Completion"),
+        c && h("div", { style: { fontFamily: SERIF, fontStyle: "italic", fontSize: 34, marginTop: 16, color: ex ? C.gold : C.redInk } }, ex ? "Certificate of Excellence" : c.tier === "verified" ? "Verified Credential" : "Certificate of Completion"),
         p && h("div", { style: { fontSize: 26, color: C.muted, marginTop: 10, lineHeight: 1.3 } }, p.title)),
       /* bottom: the ID people type to check it */
       h("div", { style: { marginTop: "auto", display: "flex", alignItems: "flex-end", justifyContent: "space-between" } },

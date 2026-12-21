@@ -134,8 +134,9 @@ export async function authed(tok) {
    off unless ticked; records made before that switch had no flag and keep showing it); the original file
    unless showFile is off; a revocation reason only if the admin chose to publish it (reasonPublic, default off) */
 export const pub = (c) => c && ({
-  id: c.id, program: c.program, name: c.name, tier: c.tier || tierOf(c.score), issued: c.issued,
+  id: c.id, program: c.program, name: c.name, issued: c.issued, v: c.v || 1,
   file: c.showFile === false ? "" : c.file || "", /* the original PDF only while the admin leaves it public */
-  ...(c.showGrade === false ? { gradeHidden: true } : { score: c.score }),
+  /* a hidden grade hides the tier too: "excellence" alone would tell the world the score was 90 or more */
+  ...(c.showGrade === false ? { gradeHidden: true, tier: "verified" } : { score: c.score, tier: c.tier || tierOf(c.score) }),
   revoked: !!c.revoked, reason: c.revoked && c.reasonPublic ? c.reason || "" : "",
 });

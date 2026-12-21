@@ -21,6 +21,7 @@ const backup = () => ({
   creds: [{ id: "WELLOPS-AAAA-AAAA", name: "Backup Name" }, { id: "ANSYS-BBBB-BBBB", name: "Only In Backup" }],
   views: { "WELLOPS-AAAA-AAAA": 7, bad: "x" },
   hidden: ["POLYMER", "SYF"],
+  orphanBlobs: ["https://x.public.blob.vercel-storage.com/certs/WELLOPS/A.pdf"],
   feedback: [{ id: "f1", message: "hello" }],
   audit: [{ at: "2026-12-20T10:00:00Z", action: "cred.create", target: "WELLOPS-AAAA-AAAA" }, { at: "2026-12-19T10:00:00Z", action: "program.save", target: "WELLOPS" }],
 });
@@ -28,6 +29,7 @@ const current = () => store({
   [KEYS.prog]: { WELLOPS: { id: "WELLOPS", title: "WellOps (live)" } },
   [KEYS.cred]: { "WELLOPS-AAAA-AAAA": { id: "WELLOPS-AAAA-AAAA", name: "Live Name" }, "LIVE-CCCC-CCCC": { id: "LIVE-CCCC-CCCC", name: "Only Live" } },
   [KEYS.hidden]: new Set(["DRILLNOVA"]),
+  [KEYS.orphans]: new Set(["https://x.public.blob.vercel-storage.com/certs/OLD/B.pdf"]),
   [KEYS.audit]: [{ at: "2026-12-21T09:00:00Z", action: "cred.update", target: "WELLOPS-AAAA-AAAA" }, { at: "2026-12-20T10:00:00Z", action: "cred.create", target: "WELLOPS-AAAA-AAAA" }],
 });
 
@@ -48,6 +50,7 @@ test("merge adds what is missing and keeps live records", async () => {
   assert.equal(r.m.get(KEYS.prog).WELLOPS.title, "WellOps (live)");
   assert.deepEqual([...r.m.get(KEYS.hidden)].sort(), ["DRILLNOVA", "POLYMER", "SYF"]);
   assert.equal(r.m.get(KEYS.feedback).f1.message, "hello");
+  assert.equal(r.m.get(KEYS.orphans).size, 2, "orphan URLs from the backup are added to the live ones");
   assert.deepEqual(r.m.get(KEYS.views), { "WELLOPS-AAAA-AAAA": 7 });
   const log = r.m.get(KEYS.audit);
   assert.equal(log.length, 3, "both histories, the shared entry once");
@@ -62,6 +65,7 @@ test("overwrite: the backup wins, the hidden set is replaced, nothing else is de
   assert.equal(creds["LIVE-CCCC-CCCC"].name, "Only Live", "records the backup doesn't hold stay");
   assert.equal(r.m.get(KEYS.prog).WELLOPS.title, "WellOps (backup)");
   assert.deepEqual([...r.m.get(KEYS.hidden)].sort(), ["POLYMER", "SYF"], "DRILLNOVA is gone: the set was cleared first");
+  assert.equal(r.m.get(KEYS.orphans).size, 1, "orphan set replaced too");
   assert.deepEqual(r.m.get(KEYS.audit).map((e) => e.action), ["cred.create", "program.save"]);
 });
 

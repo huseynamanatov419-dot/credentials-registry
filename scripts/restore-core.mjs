@@ -2,7 +2,7 @@
    Merge (default): add what the store lacks, keep what it has. Overwrite: the backup wins for every record it
    holds; the hidden-program set is cleared first and refilled from the backup; the audit log is replaced.
    Records the backup does not mention are never deleted. */
-export const KEYS = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", feedback: "cv:feedback", hidden: "cv:hidden_programs", audit: "cv:audit" };
+export const KEYS = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", feedback: "cv:feedback", hidden: "cv:hidden_programs", audit: "cv:audit", orphans: "cv:orphan_blobs" };
 const AUDIT_MAX = 200;
 const parse = (x) => (typeof x === "string" ? JSON.parse(x) : x);
 
@@ -44,6 +44,15 @@ export async function restore(redis, b, { write = false, overwrite = false, log 
   if (write) {
     if (overwrite) await redis.del(KEYS.hidden);
     if (hidden.length) await redis.sadd(KEYS.hidden, ...hidden);
+  }
+
+  /* Blob URLs a failed delete left behind, so blobs.cleanup can still find them */
+  const orphans = [...new Set((b.orphanBlobs || []).map(String))];
+  report.orphanBlobs = { backup: orphans.length, mode: overwrite ? "replace" : "add" };
+  log(`orphan blobs: ${orphans.length} (${report.orphanBlobs.mode})`);
+  if (write) {
+    if (overwrite) await redis.del(KEYS.orphans);
+    if (orphans.length) await redis.sadd(KEYS.orphans, ...orphans);
   }
 
   /* audit log, newest first: overwrite = the backup's log; merge = both, without duplicates, the last 200 */

@@ -15,6 +15,8 @@
 //   creds.delete {ids:[...]}    -> { deleted }   (many at once; their files go too)
 //   files.attach {pairs:[{id,file}]}
 //   audit                        -> { entries }  (the last 200 changes, newest first)
+//   files.attach {batchId} / files.finishBatch {batchId} / files.rollbackBatch {batchId, urls}
+//   blobs.cleanup                -> { listed, deleted, failed, inUse }
 //   backup                       -> { programs, creds, views, hidden, feedback, audit, exportedAt }
 //   files.attach also takes keepOld and returns { previous, replaced }; files.revert {items:[{id,prev,cur}]} undoes it
 //   files.discard {urls:[...]}  -> { deleted }   (uploaded files that ended up attached to no one: a failed batch rolls back)
@@ -43,22 +45,30 @@ const parse = (x) => (typeof x === "string" ? JSON.parse(x) : x);
 
 /* Blob files are deleted only AFTER Redis no longer points to them, and only when no credential uses them.
    A failed delete never undoes the change: the URL goes to cv:orphan_blobs for a later clean-up. */
+/* returns { deleted, failed, inUse }: only files really removed count as deleted */
 async function dropBlobs(urls) {
   const list = [...new Set(urls.filter((u) => u && ownBlob(u)))];
-  if (!list.length) return;
-  let gone = list;
+  const out = { deleted: [], failed: [], inUse: [] };
+  if (!list.length) return out;
+  const used = new Set(Object.values((await redis.hgetall(K.cred)) || {}).map((c) => c.file).filter(Boolean));
+  const gone = list.filter((u) => (used.has(u) ? (out.inUse.push(u), false) : true));
+  /* a Blob outage must not hold the request: after 8 s a delete counts as failed and is noted for later */
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
   try {
-    const used = new Set(Object.values((await redis.hgetall(K.cred)) || {}).map((c) => c.file).filter(Boolean));
-    gone = list.filter((u) => !used.has(u));
-    /* a Blob outage must not hold the request: after 8 s the delete counts as failed and is noted for later */
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
-    try { for (let i = 0; i < gone.length; i += 100) await delBlob(gone.slice(i, i + 100), { abortSignal: ctl.signal }); }
-    finally { clearTimeout(t); }
-  } catch (e) {
-    console.error("blob delete", e);
-    try { await redis.sadd(K.orphans, ...gone); } catch (e2) { console.error("orphan note", e2); }
-  }
+    for (let i = 0; i < gone.length; i += 100) {
+      const part = gone.slice(i, i + 100);
+      try { await delBlob(part, { abortSignal: ctl.signal }); out.deleted.push(...part); }
+      catch (e) { console.error("blob delete", e); out.failed.push(...part); }
+    }
+  } finally { clearTimeout(t); }
+  try {
+    if (out.failed.length) await redis.sadd(K.orphans, ...out.failed);
+    if (out.deleted.length) await redis.srem(K.orphans, ...out.deleted);
+  } catch (e) { console.error("orphan note", e); }
+  return out;
 }
+const BATCH = (id) => `cv:batch:${id}`;
+const batchOk = (id) => /^[A-Za-z0-9-]{8,64}$/.test(String(id || ""));
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -146,7 +156,7 @@ export default async function handler(req, res) {
           if (!name || !Number.isFinite(score)) continue;
           let id; do id = makeId(prog.id); while (have.has(id) || out[id]);
           const showGrade = (r.showGrade ?? b.showGrade) === true; /* private unless the admin ticks it */
-          const c = { id, program: prog.id, name, email: clean(r.email, 160), score, tier: tierOf(score), showGrade, issued, file: "", at: Date.now() };
+          const c = { id, program: prog.id, name, email: clean(r.email, 160), score, tier: tierOf(score), showGrade, issued, file: "", at: Date.now(), v: Date.now() };
           out[id] = c; created.push(c);
         }
         if (created.length) {
@@ -172,6 +182,7 @@ export default async function handler(req, res) {
           if (c.file && c.file !== p.file) oldFile = c.file; /* remembered, deleted only after the new record is saved */
           c.file = p.file;
         }
+        c.v = Date.now();
         await redis.hset(K.cred, { [id]: c });
         if (oldFile) await dropBlobs([oldFile]);
         await audit("cred.update", id, `${c.name} · ${Object.keys(p).join(", ")}`);
@@ -187,18 +198,57 @@ export default async function handler(req, res) {
           if (c && ownBlob(file)) { previous[c.id] = c.file || ""; upd[c.id] = { ...c, file }; }
         }
         if (!Object.keys(upd).length) return ok({ attached: 0, previous });
+        /* batchId: the "before" state is saved on the server first (15 min), so files.rollbackBatch can undo it
+           even if the browser lost every answer; files.finishBatch closes it and drops the replaced files */
+        if (b.batchId !== undefined) {
+          if (!batchOk(b.batchId)) return no(400, "Bad batch id.");
+          await redis.hset(BATCH(b.batchId), Object.fromEntries(Object.keys(upd).map((id) => [id, { prev: previous[id], cur: upd[id].file }])));
+          await redis.expire(BATCH(b.batchId), 900);
+        }
         await redis.hset(K.cred, upd);
         const replaced = Object.entries(previous).filter(([id, f]) => f && f !== upd[id].file).map(([, f]) => f);
-        if (!b.keepOld) await dropBlobs(replaced);
+        if (!b.keepOld && b.batchId === undefined) await dropBlobs(replaced);
         await audit("files.attach", `${Object.keys(upd).length} credentials`, Object.keys(upd).slice(0, 8).join(", "));
         return ok({ attached: Object.keys(upd).length, previous, replaced });
+      }
+      case "files.finishBatch": {
+        if (!batchOk(b.batchId)) return no(400, "Bad batch id.");
+        const snap = Object.values((await redis.hgetall(BATCH(b.batchId))) || {}).map(parse);
+        await redis.del(BATCH(b.batchId));
+        const r = await dropBlobs(snap.map((x) => x.prev).filter(Boolean)); /* the replaced PDFs, if nobody uses them */
+        return ok({ deleted: r.deleted.length, failed: r.failed.length });
+      }
+      case "files.rollbackBatch": {
+        /* undo a batch from the server's own snapshot, then delete its uploads that nobody points to */
+        if (!batchOk(b.batchId)) return no(400, "Bad batch id.");
+        const snap = (await redis.hgetall(BATCH(b.batchId))) || {}, all = (await redis.hgetall(K.cred)) || {}, upd = {};
+        for (const [id, raw] of Object.entries(snap)) {
+          const s = parse(raw), c = all[id];
+          if (c && c.file === s.cur) upd[id] = { ...c, file: s.prev || "", v: Date.now() };
+        }
+        if (Object.keys(upd).length) await redis.hset(K.cred, upd);
+        const extra = (Array.isArray(b.urls) ? b.urls : []).slice(0, 2000).map(String);
+        const r = await dropBlobs([...Object.values(snap).map((x) => parse(x).cur), ...extra]);
+        await redis.del(BATCH(b.batchId));
+        await audit("files.rollbackBatch", `${Object.keys(upd).length} credentials`, `${r.deleted.length} uploads deleted${r.failed.length ? `, ${r.failed.length} kept as orphans` : ""}`);
+        return ok({ reverted: Object.keys(upd).length, deleted: r.deleted.length, failed: r.failed.length });
+      }
+      case "blobs.cleanup": {
+        /* try again on every file a failed delete left behind; files that a credential uses are not orphans */
+        const list = (await redis.smembers(K.orphans)) || [];
+        const r = await dropBlobs(list);
+        if (r.inUse.length) await redis.srem(K.orphans, ...r.inUse);
+        const bad = list.filter((u) => !ownBlob(u));
+        if (bad.length) await redis.srem(K.orphans, ...bad);
+        await audit("blobs.cleanup", `${list.length} listed`, `${r.deleted.length} deleted, ${r.failed.length} still failing, ${r.inUse.length} in use`);
+        return ok({ listed: list.length, deleted: r.deleted.length, failed: r.failed.length, inUse: r.inUse.length });
       }
       case "files.revert": {
         /* undo files.attach: each credential gets its previous file back, but only if it still has the file we set */
         const items = (Array.isArray(b.items) ? b.items : []).slice(0, 2000), all = (await redis.hgetall(K.cred)) || {}, upd = {};
         for (const { id, prev, cur } of items) {
           const c = all[normalize(id)];
-          if (c && c.file === cur && (prev === "" || ownBlob(prev))) upd[c.id] = { ...c, file: prev };
+          if (c && c.file === cur && (prev === "" || ownBlob(prev))) upd[c.id] = { ...c, file: prev, v: Date.now() };
         }
         if (Object.keys(upd).length) { await redis.hset(K.cred, upd); await audit("files.revert", `${Object.keys(upd).length} credentials`, "a failed bulk upload was rolled back"); }
         return ok({ reverted: Object.keys(upd).length });
@@ -221,15 +271,14 @@ export default async function handler(req, res) {
         /* only this store's certificate files, and never one a credential points to */
         const urls = [...new Set((Array.isArray(b.urls) ? b.urls : []).slice(0, 2000).map(String))].filter(ownBlob);
         const inUse = new Set(Object.values((await redis.hgetall(K.cred)) || {}).map((c) => c.file).filter(Boolean));
-        const gone = urls.filter((u) => !inUse.has(u));
-        await dropBlobs(gone);
-        if (gone.length) await audit("files.discard", `${gone.length} files`, "uploaded files no credential uses");
-        return ok({ deleted: gone.length });
+        const r = await dropBlobs(urls.filter((u) => !inUse.has(u)));
+        if (r.deleted.length || r.failed.length) await audit("files.discard", `${r.deleted.length} files`, `uploaded files no credential uses${r.failed.length ? `; ${r.failed.length} kept as orphans` : ""}`);
+        return ok({ deleted: r.deleted.length, failed: r.failed.length });
       }
       case "cred.revoke": case "cred.restore": {
         const id = normalize(b.id), c = await redis.hget(K.cred, id);
         if (!c) return no(404, "No such credential.");
-        c.revoked = b.action === "cred.revoke"; c.reason = c.revoked ? clean(b.reason, 300) : ""; c.reasonPublic = c.revoked && b.reasonPublic === true;
+        c.revoked = b.action === "cred.revoke"; c.reason = c.revoked ? clean(b.reason, 300) : ""; c.reasonPublic = c.revoked && b.reasonPublic === true; c.v = Date.now();
         await redis.hset(K.cred, { [id]: c });
         await audit(b.action, id, c.revoked ? `${c.name} · ${c.reason}${c.reasonPublic ? " (public)" : ""}` : c.name);
         return ok({ cred: c });
@@ -250,7 +299,7 @@ export default async function handler(req, res) {
         if (!m) return no(404, "Not found.");
         const v = typeof m === "string" ? JSON.parse(m) : m;
         await redis.hset(K.feedback, { [v.id]: { ...v, read: b.read !== false } });
-        await audit(b.read !== false ? "feedback.read" : "feedback.unread", v.id, `${v.name || "—"} · ${v.category || "other"} · ${String(v.message || "").slice(0, 60)}`);
+        await audit(b.read !== false ? "feedback.read" : "feedback.unread", v.id, `category: ${v.category || "other"}`); /* no personal data in the log */
         return ok({});
       }
       case "feedback.delete": {
@@ -258,7 +307,7 @@ export default async function handler(req, res) {
         if (!ids.length) return ok({ deleted: 0 });
         const gone = (await Promise.all(ids.map((id) => redis.hget(K.feedback, id)))).filter(Boolean).map(parse);
         await redis.hdel(K.feedback, ...ids);
-        for (const m of gone) await audit("feedback.delete", m.id, `${m.name || "—"} · ${m.contact || ""} · ${m.category || "other"} · ${String(m.message || "").slice(0, 60)}`);
+        for (const m of gone) await audit("feedback.delete", m.id, "Feedback deleted"); /* the message and who sent it leave no trace */
         return ok({ deleted: gone.length });
       }
       case "creds.delete": {

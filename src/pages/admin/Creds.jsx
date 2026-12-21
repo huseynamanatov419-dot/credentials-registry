@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { DatabaseBackup, FileDown, FileStack, Loader2, Plus, QrCode, Search, Trash2 } from "lucide-react";
+import { Eraser, DatabaseBackup, FileDown, FileStack, Loader2, Plus, QrCode, Search, Trash2 } from "lucide-react";
 import { useCredentials } from "../../hooks/useCredentials.js";
 import { admin } from "../../core/api.js";
 import { save, prCsv, qrZip } from "../../core/files.js";
@@ -53,6 +53,10 @@ export default function Creds({ a, progs, prog, setProg, ensure, files, say, gua
           try { const { ok: _ok, status: _s, ...j } = await admin("backup"); save(`credentials-backup-${new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Baku" })}.json`, JSON.stringify(j, null, 2), "application/json"); say(a.backupDone); }
           catch (e) { guard(e); } finally { setBusy(""); }
         }}>{busy === "backup" ? <Loader2 size={16} className="spin" aria-hidden /> : <DatabaseBackup size={16} aria-hidden />}{a.backup}</Button>
+        <Button variant="ghost" disabled={!!busy || !files} onClick={async () => {
+          setBusy("cleanup");
+          try { const j = await admin("blobs.cleanup"); say(a.cleanupDone(j.deleted, j.failed)); } catch (e) { guard(e); } finally { setBusy(""); }
+        }}>{busy === "cleanup" ? <Loader2 size={16} className="spin" aria-hidden /> : <Eraser size={16} aria-hidden />}{a.cleanup}</Button>
       </div>
 
       {panel === "one" && <AddOne a={a} progs={progs} ensure={ensure} guard={guard} initialProg={prog} onClose={() => setPanel("")} onDone={(c) => after(a.oneDone(c.id))} />}

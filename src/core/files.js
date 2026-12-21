@@ -128,13 +128,19 @@ const ID_RE = /\b([A-Z0-9]{2,12})\s*-\s*([0-9A-Z]{4})\s*-\s*([0-9A-Z]{4})\b/g;
 
 /* one PDF with many pages -> [{page, id|null, bytes}] : the ID printed on each page decides whose it is */
 /* a multi-page PDF -> one single-page PDF per page, each with the text printed on it (for checks) */
-export async function splitPages(file, onStep) {
+/* hard limits for the bulk PDF: beyond these a browser tab can run out of memory while splitting */
+export const PDF_LIMITS = { bytes: 100 * 1024 * 1024, pages: 300 };
+export class LimitError extends Error {}
+
+export async function splitPages(file, onStep, limits = PDF_LIMITS) {
+  if (file.size > limits.bytes) throw new LimitError(`size:${Math.ceil(file.size / 1048576)}`);
   const pdfjs = await import("pdfjs-dist");
   const worker = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
   pdfjs.GlobalWorkerOptions.workerSrc = worker;
   const { PDFDocument } = await import("pdf-lib");
   const buf = new Uint8Array(await file.arrayBuffer());
   const doc = await pdfjs.getDocument({ data: buf.slice(), isEvalSupported: false }).promise;
+  if (doc.numPages > limits.pages) { doc.destroy(); throw new LimitError(`pages:${doc.numPages}`); }
   const src = await PDFDocument.load(buf);
   const out = [];
   for (let n = 1; n <= doc.numPages; n++) {

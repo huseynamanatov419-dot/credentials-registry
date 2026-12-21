@@ -42,7 +42,8 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
       <td><input aria-label={a.th[1]} className="field !py-1.5" value={ed.name} onChange={(e) => setEd({ ...ed, name: e.target.value })} /></td>
       <td><input aria-label={a.th[2]} className="field !w-24 !py-1.5 text-right" type="number" min="0" max="100" step="0.1" value={ed.score} onChange={(e) => setEd({ ...ed, score: e.target.value })} />
         <label className="mt-1.5 flex cursor-pointer items-center justify-end gap-1.5 text-[12px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={ed.showGrade} onChange={(e) => setEd({ ...ed, showGrade: e.target.checked })} />{a.showGrade}</label>
-        {c.file && <label className="mt-1 flex cursor-pointer items-center justify-end gap-1.5 text-[12px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={ed.showFile} onChange={(e) => setEd({ ...ed, showFile: e.target.checked })} />{a.showFile}</label>}</td>
+        {c.file && <label className="mt-1 flex cursor-pointer items-center justify-end gap-1.5 text-[12px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={ed.showFile} onChange={(e) => setEd({ ...ed, showFile: e.target.checked })} />{a.showFile}</label>}
+        {c.file && !ed.showFile && <p className="mt-1 max-w-[260px] text-right text-[11.5px] leading-snug text-gold">{a.showFileNote}</p>}</td>
       <td><TierBadge tier={tierOf(ed.score)} t={t} /></td>
       <td><input aria-label={a.th[4]} className="field !py-1.5" type="date" value={ed.issued} onChange={(e) => setEd({ ...ed, issued: e.target.value })} /></td>
       <td colSpan={2}><input aria-label="E-mail" type="email" className="field !py-1.5" placeholder="e-mail" value={ed.email} onChange={(e) => setEd({ ...ed, email: e.target.value })} /></td>

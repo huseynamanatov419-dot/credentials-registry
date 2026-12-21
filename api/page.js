@@ -17,13 +17,14 @@ export default async function handler(req, res) {
     const r = specimen ? { id: "SPECIMEN" } : await lookup(req.query.id).catch(() => ({ status: 500 }));
     const c = r.credential, p = r.program;
     const id = r.id || String(req.query.id || "").slice(0, 40);
-    const tierName = c?.tier === "excellence" ? "Certificate of Excellence" : "Certificate of Completion";
+    const tierName = c?.tier === "excellence" ? "Certificate of Excellence" : c?.tier === "verified" ? "Verified Credential" : "Certificate of Completion";
     const title = specimen ? "Sample template, not a certificate" : c ? `${c.name} · ${p?.title || c.program}${c.revoked ? " (revoked)" : ""}` : "Certificate not found";
     const desc = specimen ? "This is a sample template from the IMechE ASOIU Museum Gallery, not an official certificate issued to anyone." : c
-      ? `${tierName} · ${c.revoked ? "revoked" : "verified"} credential ${c.id}, ${c.score != null ? `final quiz ${c.score}%.` : ""} IMechE ASOIU Student Chapter, 2026/27.`
+      ? `${tierName} · ${c.revoked ? "revoked" : "verified"} credential ${c.id}.${c.score != null ? ` Final quiz ${c.score}%.` : ""} IMechE ASOIU Student Chapter, 2026/27.`
       : "No certificate has this credential ID.";
     const url = `${SITE}/c/${encodeURIComponent(id)}`;
-    const img = `${SITE}/api/og?id=${encodeURIComponent(id)}`;
+    /* v changes whenever the admin edits, revokes or restores: the CDN and LinkedIn see a new image URL */
+    const img = `${SITE}/api/og?id=${encodeURIComponent(id)}&v=${encodeURIComponent(c?.v || 1)}`;
     const meta = [
       `<title>${esc(title)}</title>`,
       `<meta name="description" content="${esc(desc)}" />`,
@@ -45,7 +46,7 @@ export default async function handler(req, res) {
       .replace(/<meta property="og:[^>]*>\s*/g, "")
       .replace("</head>", `    ${meta}\n  </head>`);
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+    res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
     res.status(200).end(html); /* the page itself says "not found"; noindex keeps it out of search */
   } catch (e) {

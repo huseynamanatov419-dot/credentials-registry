@@ -3,7 +3,7 @@
 //   node scripts/restore.mjs backup.json --write    -> adds what is missing; existing records are kept
 //   node scripts/restore.mjs backup.json --write --overwrite   -> the backup wins for every record it holds;
 //        the hidden-program set and the audit log become exactly the backup's
-// Restores programs, credentials, view counts, feedback, hidden programs and the audit log.
+// Restores programs, credentials, view counts, feedback, hidden programs, orphan blob URLs and the audit log.
 // Needs KV_REST_API_URL and KV_REST_API_TOKEN (or REGISTRY_KV_REST_API_URL / _TOKEN) in the environment:
 //   vercel env pull .env.local && node --env-file=.env.local scripts/restore.mjs backup.json
 // The admin password, sessions and PDF files are not part of a backup (PDFs stay in Blob, linked by URL).

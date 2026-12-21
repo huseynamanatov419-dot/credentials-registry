@@ -41,7 +41,8 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
       <td className="font-mono text-[12.5px]">{c.id}</td>
       <td><input aria-label={a.th[1]} className="field !py-1.5" value={ed.name} onChange={(e) => setEd({ ...ed, name: e.target.value })} /></td>
       <td><input aria-label={a.th[2]} className="field !w-24 !py-1.5 text-right" type="number" min="0" max="100" step="0.1" value={ed.score} onChange={(e) => setEd({ ...ed, score: e.target.value })} />
-        <label className="mt-1.5 flex cursor-pointer items-center justify-end gap-1.5 text-[12px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={ed.showGrade} onChange={(e) => setEd({ ...ed, showGrade: e.target.checked })} />{a.showGrade}</label></td>
+        <label className="mt-1.5 flex cursor-pointer items-center justify-end gap-1.5 text-[12px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={ed.showGrade} onChange={(e) => setEd({ ...ed, showGrade: e.target.checked })} />{a.showGrade}</label>
+        {c.file && <label className="mt-1 flex cursor-pointer items-center justify-end gap-1.5 text-[12px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={ed.showFile} onChange={(e) => setEd({ ...ed, showFile: e.target.checked })} />{a.showFile}</label>}</td>
       <td><TierBadge tier={tierOf(ed.score)} t={t} /></td>
       <td><input aria-label={a.th[4]} className="field !py-1.5" type="date" value={ed.issued} onChange={(e) => setEd({ ...ed, issued: e.target.value })} /></td>
       <td colSpan={2}><input aria-label="E-mail" type="email" className="field !py-1.5" placeholder="e-mail" value={ed.email} onChange={(e) => setEd({ ...ed, email: e.target.value })} /></td>
@@ -60,7 +61,7 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
       <td><TierBadge tier={c.tier} t={t} /></td>
       <td className="whitespace-nowrap text-[13px] text-muted">{c.issued}</td>
       <td className="whitespace-nowrap">
-        {c.file ? <a href={c.file} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 text-[13px] text-ok hover:underline"><Paperclip size={13} aria-hidden />{a.file}</a>
+        {c.file ? <a href={c.file} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 text-[13px] text-ok hover:underline"><Paperclip size={13} aria-hidden />{a.file}{c.showFile === false && <span className="ml-1 text-muted">({a.fileHidden})</span>}</a>
           : files ? <>
               <input ref={inp} type="file" accept="application/pdf,image/png,image/jpeg" className="hidden" onChange={(e) => attach(e.target.files[0])} />
               <button type="button" onClick={() => inp.current.click()} className="inline-flex min-h-10 items-center gap-1 text-[13px] text-muted hover:text-seal">{up ? <Loader2 size={13} className="spin" aria-hidden /> : <Upload size={13} aria-hidden />}{a.attach}</button>
@@ -70,7 +71,7 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
       <td className="num text-right text-[13px]">{c.views || 0}</td>
       <td className="whitespace-nowrap text-right">
         <a className="inline-grid h-10 w-10 place-items-center rounded text-muted hover:bg-sunk hover:text-ink" aria-label={a.open} title={a.open} href={`/c/${c.id}`} target="_blank" rel="noreferrer"><ExternalLink size={15} aria-hidden /></a>
-        <Icon label={a.edit} onClick={() => setEd({ name: c.name, score: c.score, issued: c.issued, email: c.email || "", showGrade: c.showGrade !== false })}><Pencil size={15} aria-hidden /></Icon>
+        <Icon label={a.edit} onClick={() => setEd({ name: c.name, score: c.score, issued: c.issued, email: c.email || "", showGrade: c.showGrade !== false, showFile: c.showFile !== false })}><Pencil size={15} aria-hidden /></Icon>
         {c.revoked ? <Icon label={a.restore} tone="hover:bg-ok-tint hover:text-ok" onClick={() => run("cred.restore", { id: c.id }, a.saved)}><RotateCcw size={15} aria-hidden /></Icon>
           : <Icon label={a.revoke} tone="hover:bg-bad-tint hover:text-bad" onClick={revoke}><Ban size={15} aria-hidden /></Icon>}
         <Icon label={a.del} tone="hover:bg-bad-tint hover:text-bad" onClick={del}><Trash2 size={15} aria-hidden /></Icon>

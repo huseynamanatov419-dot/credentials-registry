@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { AlertTriangle, CheckCircle2, FileSpreadsheet, FileStack, Loader2, X } from "lucide-react";
 import { admin } from "../../core/api.js";
 import { uploadCert } from "../../core/upload.js";
@@ -48,7 +49,8 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
   const [done, setDone] = useState(null);     // { n }
   const [prog, setProg] = useState(null);     // { n, all }
   const [peek, setPeek] = useState(null);     // page number picked in the table for a preview
-  const [eyed, setEyed] = useState(false);    // the admin confirmed the previews of unreadable pages
+  const [cur, setCur] = useState(0);          // which unreadable page the viewer shows
+  const [okPages, setOkPages] = useState(() => new Set()); // unreadable pages the admin confirmed one by one
   const pdfIn = useRef(null), csvIn = useRef(null);
   const byId = useMemo(() => Object.fromEntries(creds.map((c) => [c.id, c])), [creds]);
   const known = useMemo(() => new Set(creds.map((c) => c.id)), [creds]);
@@ -79,16 +81,23 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
     return [...twice];
   }, [mode, rows, order]);
   const blindRows = rows.filter((r) => r.check === "blind");
-  const previews = useMemo(() => {
-    const pick = peek ? rows.filter((r) => r.page === peek) : [];
-    return [...pick, ...blindRows.filter((r) => r.page !== peek)].slice(0, 3);
-  }, [rows, blindRows, peek]);
-  useEffect(() => { setEyed(false); setPeek(null); }, [pdf, csv, mode]);
+  const picked = peek ? rows.find((r) => r.page === peek) : null;
+  const shown = blindRows[Math.min(cur, Math.max(0, blindRows.length - 1))];
+  const allChecked = blindRows.every((r) => okPages.has(r.page));
+  useEffect(() => { setOkPages(new Set()); setPeek(null); setCur(0); }, [pdf, csv, mode]);
+  /* a row clicked in the table: an unreadable one opens in the viewer, a readable one shows below it */
+  const pick = (page) => { const i = blindRows.findIndex((r) => r.page === page); if (i >= 0) { setCur(i); setPeek(null); } else setPeek(page); };
+  const confirmShown = () => {
+    if (!shown) return;
+    setOkPages((s) => new Set(s).add(shown.page));
+    const next = blindRows.findIndex((r, i) => i > cur && !okPages.has(r.page));
+    if (next >= 0) setCur(next);
+  };
 
   const countOff = mode === "order" && pdf && pdf.pages.length !== order.length;
   const notSeen = rows.filter((r) => r.check === "notseen").length;
   const ready = rows.filter((r) => r.ok);
-  const blocked = !pdf || !ready.length || countOff || notSeen > 0 || dups.length > 0 || (blindRows.length > 0 && !eyed) || (mode === "order" && ready.length !== rows.length);
+  const blocked = !pdf || !ready.length || countOff || notSeen > 0 || dups.length > 0 || !allChecked || (mode === "order" && ready.length !== rows.length);
 
   const readPdf = async (f) => {
     if (!f) return;
@@ -104,7 +113,7 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
   };
   const send = async () => {
     setBusy("send"); setDone(null);
-    const list = ready, pairs = [];
+    const list = ready, pairs = [], snap = [], replaced = [];
     let n = 0; setProg({ n: 0, all: list.length });
     try {
       for (let i = 0; i < list.length; i += POOL) {
@@ -116,14 +125,25 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
         const fail = got.find((x) => x.status === "rejected");
         if (fail) throw fail.reason;
       }
+      /* batches of 500; each answer carries the files the credentials had before (the snapshot).
+         keepOld: replaced files are deleted only after every batch went through */
       let attached = 0;
-      for (let i = 0; i < pairs.length; i += 500) attached += (await admin("files.attach", { pairs: pairs.slice(i, i + 500) })).attached;
+      for (let i = 0; i < pairs.length; i += 500) {
+        const batch = pairs.slice(i, i + 500);
+        const j = await admin("files.attach", { pairs: batch, keepOld: true });
+        attached += j.attached;
+        for (const p of batch) if (p.id in (j.previous || {})) snap.push({ id: p.id, prev: j.previous[p.id], cur: p.file });
+        replaced.push(...(j.replaced || []));
+      }
+      if (replaced.length) await admin("files.discard", { urls: replaced }).catch(() => {}); /* the old PDFs, now unused */
       setDone({ n: attached }); setPdf(null); onDone(attached);
     } catch (e) {
-      /* roll back: the server deletes every uploaded file that no credential points to */
-      let removed = 0;
+      /* roll back: credentials changed by earlier batches get their old file back, then every new upload
+         that no credential points to any more is deleted */
+      let removed = 0, reverted = 0;
+      if (snap.length) { try { reverted = (await admin("files.revert", { items: snap })).reverted; } catch {} }
       if (pairs.length) { try { removed = (await admin("files.discard", { urls: pairs.map((p) => p.file) })).deleted; } catch {} }
-      guard(removed ? { ...e, message: `${e.message || ""} ${a.bp.rolledBack(removed)}`.trim() } : e);
+      guard(removed || reverted ? { ...e, message: `${e.message || ""} ${a.bp.rolledBack(removed, reverted)}`.trim() } : e);
     } finally { setBusy(""); }
   };
 
@@ -133,6 +153,7 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
         <div>
           <h2 id="pdf-t" className="text-[18px] font-semibold">{a.bp.title}</h2>
           <p className="mt-1 max-w-[760px] text-[13.5px] text-muted">{a.bp.lead}</p>
+          <p className="mt-2 max-w-[760px] text-[13px] text-gold">{a.bp.pdfNote}</p>
         </div>
         <button type="button" onClick={onClose} aria-label={a.cancel} className="grid h-10 w-10 shrink-0 place-items-center rounded text-muted hover:bg-sunk hover:text-ink"><X size={18} aria-hidden /></button>
       </div>
@@ -188,7 +209,7 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
             <tbody>{rows.map((r) => {
               const bad = !r.ok || r.check === "notseen";
               return (
-                <tr key={r.page} onClick={() => setPeek(r.page)} className={`cursor-pointer ${bad ? "bg-bad-tint/40" : peek === r.page ? "bg-gold-soft/40" : "hover:bg-sunk/60"}`}>
+                <tr key={r.page} onClick={() => pick(r.page)} className={`cursor-pointer ${bad ? "bg-bad-tint/40" : peek === r.page || shown?.page === r.page ? "bg-gold-soft/40" : "hover:bg-sunk/60"}`}>
                   <td className="num">{r.page}</td>
                   <td className="font-mono text-[12.5px]">{r.id || "—"}</td>
                   <td>{r.c?.name || "—"}</td>
@@ -201,25 +222,46 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
         </div>
       )}
 
-      {/* pages without readable text: look at them before anything is uploaded */}
-      {pdf && (blindRows.length > 0 || peek) && previews.length > 0 && (
+      {/* pages without readable text: every one is looked at and confirmed before anything is uploaded */}
+      {pdf && blindRows.length > 0 && shown && (
         <div className="mt-4 rounded-lg border border-gold/40 bg-gold-soft/30 p-4">
-          <h3 className="text-[14.5px] font-semibold">{a.bp.preview}</h3>
-          <p className="mt-1 max-w-[760px] text-[13px] text-muted">{a.bp.previewLead}</p>
-          <div className="mt-3 flex flex-wrap gap-4">
-            {previews.map((r) => (
-              <figure key={r.page} className="m-0">
-                <PageThumb bytes={r.bytes} label={`${a.page} ${r.page}`} />
-                <figcaption className="mt-1.5 max-w-[240px] text-[12.5px]"><span className="text-muted">{a.page} {r.page} →</span> <b className="font-medium">{r.c?.name || "—"}</b><span className="block font-mono text-[11.5px] text-muted">{r.id || ""}</span></figcaption>
-              </figure>
-            ))}
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-[14.5px] font-semibold">{a.bp.preview}</h3>
+            <span className="text-[13px] text-muted" aria-live="polite">{a.bp.reviewed(blindRows.filter((r) => okPages.has(r.page)).length, blindRows.length)}</span>
           </div>
-          {blindRows.length > 0 && (
-            <label className="mt-3 flex cursor-pointer items-start gap-3">
-              <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-seal)]" checked={eyed} onChange={(e) => setEyed(e.target.checked)} />
-              <span className="text-[14px]">{a.bp.confirmBlind}</span>
-            </label>
-          )}
+          <p className="mt-1 max-w-[760px] text-[13px] text-muted">{a.bp.previewLead}</p>
+          <div className="mt-3 flex flex-wrap items-start gap-5">
+            <figure className="m-0">
+              <PageThumb key={shown.page} bytes={shown.bytes} label={`${a.page} ${shown.page}`} />
+              <figcaption className="mt-1.5 max-w-[240px] text-[12.5px]"><span className="text-muted">{a.page} {shown.page} →</span> <b className="font-medium">{shown.c?.name || "—"}</b><span className="block font-mono text-[11.5px] text-muted">{shown.id || ""}</span></figcaption>
+            </figure>
+            <div className="min-w-[220px] flex-1">
+              <div className="flex items-center gap-2">
+                <button type="button" aria-label={a.bp.prev} disabled={cur === 0} onClick={() => setCur((c) => c - 1)} className="grid h-11 w-11 place-items-center rounded-md border border-line bg-raised disabled:opacity-40"><ChevronLeft size={18} aria-hidden /></button>
+                <span className="num min-w-[64px] text-center text-[15px] font-medium">{cur + 1} / {blindRows.length}</span>
+                <button type="button" aria-label={a.bp.next} disabled={cur >= blindRows.length - 1} onClick={() => setCur((c) => c + 1)} className="grid h-11 w-11 place-items-center rounded-md border border-line bg-raised disabled:opacity-40"><ChevronRight size={18} aria-hidden /></button>
+              </div>
+              <Button className="mt-3" variant={okPages.has(shown.page) ? "ghost" : undefined} disabled={okPages.has(shown.page)} onClick={confirmShown}>
+                <Check size={16} aria-hidden />{okPages.has(shown.page) ? a.bp.confirmed : a.bp.confirmPage}</Button>
+              {/* one dot per unreadable page: filled once confirmed; click to jump */}
+              <div className="mt-3 flex flex-wrap gap-1.5" role="list">
+                {blindRows.map((r, i) => (
+                  <button key={r.page} type="button" role="listitem" onClick={() => setCur(i)} aria-label={`${a.page} ${r.page}${okPages.has(r.page) ? ` · ${a.bp.confirmed}` : ""}`} aria-current={i === cur ? "true" : undefined}
+                    className={`h-6 min-w-6 rounded px-1 text-[11px] font-medium ${okPages.has(r.page) ? "bg-ok text-white" : "bg-raised text-muted ring-1 ring-line"} ${i === cur ? "outline outline-2 outline-offset-1 outline-ink" : ""}`}>{r.page}</button>
+                ))}
+              </div>
+              {!allChecked && <p className="mt-3 text-[13px] text-gold">{a.bp.needReview(blindRows.length)}</p>}
+            </div>
+          </div>
+        </div>
+      )}
+      {pdf && picked && (
+        <div className="mt-4 rounded-lg border border-line p-4">
+          <h3 className="text-[14px] font-semibold">{a.bp.picked}</h3>
+          <figure className="m-0 mt-2">
+            <PageThumb key={picked.page} bytes={picked.bytes} label={`${a.page} ${picked.page}`} />
+            <figcaption className="mt-1.5 text-[12.5px]"><span className="text-muted">{a.page} {picked.page} →</span> <b className="font-medium">{picked.c?.name || "—"}</b></figcaption>
+          </figure>
         </div>
       )}
 

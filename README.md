@@ -47,8 +47,9 @@ JavaScript at build time): Deployments → the latest one → ⋯ → **Redeploy
 Limits and caching: `/api/verify`, `/api/og` and the `/c/:id` link-preview page allow 40 requests a minute per address
 (counted in Redis); share-card images are cached by the CDN for a day.
 
-Privacy: per certificate the admin chooses whether the grade is public ("Show the grade on the public page", on by default),
-and a revocation reason is public only when ticked while revoking.
+Privacy: per certificate the admin chooses whether the grade is public ("Show the grade on the public page", off by default)
+and whether the original PDF can be opened ("Show the original PDF", on by default); a revocation reason is public only
+when ticked while revoking.
 
 Checks: `npm run lint` (ESLint), `npm test` (Node 20+; check characters and calendar dates) and `npm run build`.
 GitHub Actions runs all three on every push and pull request (`.github/workflows/ci.yml`).
@@ -69,14 +70,20 @@ panel can edit or clear it.
 - **Restore:** `vercel env pull .env.local`, then
   `node --env-file=.env.local scripts/restore.mjs credentials-backup-YYYY-MM-DD.json` for a dry run that only
   reports what would change, and the same with `--write` to add what is missing. `--write --overwrite` makes the
-  backup win for every record it holds. Existing records are never deleted by a restore.
+  backup win for every record it holds, and makes the hidden-training set and the audit log exactly the backup's.
+  The restore covers trainings, credentials, view counts, feedback, hidden trainings and the audit log.
+  Credentials the backup doesn't hold are never deleted by a restore. `npm test` checks the restore logic.
+- **Replaced PDFs** are deleted only after the registry points to the new file. If that delete fails, the old URL
+  is kept in `cv:orphan_blobs` (also in the backup as `orphanBlobs`) for a later clean-up.
 - **Blob:** if the Blob store itself is lost, the PDFs must be uploaded again with *Upload Canva bulk PDF*; the
   registry, IDs and QR codes stay valid without them.
 
 ## Privacy & data retention
 - **What is public:** for each Credential ID, the holder's name (in Latin letters), the training, the certificate
-  type, the issue date, the original certificate file if one is attached, and, unless the admin turned it off for
-  that person, the final quiz grade. A revocation is public; its reason only if the admin ticked "show the reason".
+  type and the issue date. The original certificate file is public while "Show the original PDF" is on (default on;
+  a PDF with the grade printed on it shows that grade). The final quiz grade is **private by default** for every
+  credential created since December 2026: it appears only where the admin ticked "Show the grade on the public page"
+  (older records, made before that default, keep showing it until edited). A revocation is public; its reason only if the admin ticked "show the reason".
 - **What is never public:** e-mail addresses, view counts per person, feedback messages, the audit log.
 - **Consent:** graduates are told at registration that a certificate comes with a public verification page.
   Anyone may ask for the grade to be hidden (edit the credential, untick "Show the grade on the public page") or for

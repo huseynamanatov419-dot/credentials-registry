@@ -18,7 +18,7 @@ export default function BulkImport({ a, progs, ensure, onDone, guard }) {
   const [fileName, setFileName] = useState("");
   const [paste, setPaste] = useState(false);
   const [date, setDate] = useState(bakuToday);
-  const [showGrade, setShowGrade] = useState(true);
+  const [showGrade, setShowGrade] = useState(false); /* private unless ticked */
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(""), [err, setErr] = useState("");
   const inp = useRef(null);

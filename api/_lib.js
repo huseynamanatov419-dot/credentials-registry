@@ -16,27 +16,50 @@ const shared = ou && ot ? new Redis({ url: ou, token: ot }) : null;
 export const redis = globalThis.__CV_REDIS || own || shared; // __CV_REDIS: local test store only
 
 /* one-time move from the shared database into the registry's own, while both are connected.
-   Copies the registry keys (programs, credentials, views, admin password hash, signing secret) and marks it done. */
+   Copies every registry key: programs, credentials, views (hashes), feedback (hash), hidden programs (set),
+   the audit log (list), the admin password hash and the signing secret, and marks it done.
+   Step 2 (cv:migrated2) brings over the keys added after the first move on stores that had already moved. */
 let moved = null;
 export function ready() {
   if (!own || !shared || globalThis.__CV_REDIS) return Promise.resolve();
   return (moved ??= (async () => {
-    if (await own.get("cv:migrated")) return;
-    for (const k of ["cv:prog", "cv:cred", "cv:views"]) {
-      const h = await shared.hgetall(k);
-      if (h && Object.keys(h).length) await own.hset(k, h);
+    if (!(await own.get("cv:migrated"))) {
+      for (const k of ["cv:prog", "cv:cred", "cv:views"]) {
+        const h = await shared.hgetall(k);
+        if (h && Object.keys(h).length) await own.hset(k, h);
+      }
+      for (const k of ["cv:admin", "cv:secret"]) {
+        const v = await shared.get(k);
+        if (v != null && (await own.get(k)) == null) await own.set(k, v);
+      }
+      await own.set("cv:migrated", Date.now());
     }
-    for (const k of ["cv:admin", "cv:secret"]) {
-      const v = await shared.get(k);
-      if (v != null && (await own.get(k)) == null) await own.set(k, v);
+    if (await own.get("cv:migrated2")) return;
+    /* feedback: add the messages the new store lacks (never overwrite one already there) */
+    const fb = (await shared.hgetall("cv:feedback")) || {}, have = (await own.hgetall("cv:feedback")) || {};
+    const add = Object.fromEntries(Object.entries(fb).filter(([id]) => !(id in have)));
+    if (Object.keys(add).length) await own.hset("cv:feedback", add);
+    for (const k of ["cv:hidden_programs", "cv:orphan_blobs"]) {
+      const m = (await shared.smembers(k)) || [];
+      if (m.length) await own.sadd(k, ...m);
     }
-    await own.set("cv:migrated", Date.now());
+    /* the audit log: both histories, newest first, the last 200 */
+    const parse = (x) => (typeof x === "string" ? JSON.parse(x) : x);
+    const old = ((await shared.lrange("cv:audit", 0, -1)) || []).map(parse);
+    if (old.length) {
+      const mine = ((await own.lrange("cv:audit", 0, -1)) || []).map(parse);
+      const key = (e) => `${e.at}|${e.action}|${e.target}`, seen = new Set();
+      const all = [...mine, ...old].filter((e) => !seen.has(key(e)) && seen.add(key(e))).sort((x, y) => (x.at < y.at ? 1 : -1)).slice(0, 200);
+      await own.del("cv:audit");
+      if (all.length) await own.rpush("cv:audit", ...all);
+    }
+    await own.set("cv:migrated2", Date.now());
   })().catch((e) => { moved = null; console.error("migrate", e); }));
 }
 /* false while a move is pending: the password may not be set again on a half-moved store */
 export const settled = async () => !own || !shared || globalThis.__CV_REDIS || !!(await own.get("cv:migrated"));
 
-export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "cv:admin", secret: "cv:secret", feedback: "cv:feedback", hidden: "cv:hidden_programs", audit: "cv:audit" };
+export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "cv:admin", secret: "cv:secret", feedback: "cv:feedback", hidden: "cv:hidden_programs", audit: "cv:audit", orphans: "cv:orphan_blobs" };
 
 /* the caller's address as Vercel's edge saw it (x-real-ip is set by Vercel, not by the client) */
 export const ipOf = (req) => String(req.headers["x-real-ip"] || String(req.headers["x-forwarded-for"] || "").split(",")[0] || "local").trim().slice(0, 64);
@@ -107,10 +130,12 @@ export async function authed(tok) {
   } catch { return false; }
 }
 
-/* the public view of a credential: never the e-mail; the grade only if the admin left it on (showGrade,
-   default on); a revocation reason only if the admin chose to publish it (reasonPublic, default off) */
+/* the public view of a credential: never the e-mail; the grade only where showGrade is on (new credentials:
+   off unless ticked; records made before that switch had no flag and keep showing it); the original file
+   unless showFile is off; a revocation reason only if the admin chose to publish it (reasonPublic, default off) */
 export const pub = (c) => c && ({
-  id: c.id, program: c.program, name: c.name, tier: c.tier || tierOf(c.score), issued: c.issued, file: c.file || "",
+  id: c.id, program: c.program, name: c.name, tier: c.tier || tierOf(c.score), issued: c.issued,
+  file: c.showFile === false ? "" : c.file || "", /* the original PDF only while the admin leaves it public */
   ...(c.showGrade === false ? { gradeHidden: true } : { score: c.score }),
   revoked: !!c.revoked, reason: c.revoked && c.reasonPublic ? c.reason || "" : "",
 });

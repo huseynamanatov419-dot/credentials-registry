@@ -14,7 +14,7 @@ const bakuToday = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 1
 export default function AddOne({ a, progs, ensure, onDone, onClose, guard, initialProg }) {
   const { t } = useApp();
   const options = [...CATALOGUE.filter((c) => c.cert !== false), ...progs.filter((p) => !CATALOGUE.some((c) => c.id === p.id))];
-  const [f, setF] = useState({ name: "", program: initialProg || options[0]?.id || "", grade: "", issued: bakuToday(), email: "", showGrade: true });
+  const [f, setF] = useState({ name: "", program: initialProg || options[0]?.id || "", grade: "", issued: bakuToday(), email: "", showGrade: false }); /* the grade is private unless ticked */
   const [busy, setBusy] = useState(false);
   const g = parseFloat(String(f.grade).replace(",", "."));
   const okGrade = Number.isFinite(g) && g >= 0 && g <= 100;

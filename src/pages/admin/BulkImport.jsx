@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from "react";
-import { FileSpreadsheet, Loader2, Upload, X } from "lucide-react";
+import { Download, FileSpreadsheet, Loader2, Upload, X } from "lucide-react";
 import { useApp } from "../../store.jsx";
 import { admin } from "../../core/api.js";
-import { parseTable, toBulk } from "../../core/files.js";
+import { parseTable, toBulk, invalidCsv, save } from "../../core/files.js";
 import { readXlsx } from "../../core/xlsx.js";
 import { CATALOGUE } from "../../content/programs.js";
 import { Button, TierBadge } from "../../ui.jsx";
@@ -45,7 +45,7 @@ export default function BulkImport({ a, progs, ensure, onDone, guard }) {
       let n = 0;
       for (const [k, list] of Object.entries(groups)) {
         const [program, issued] = k.split("|");
-        const j = await admin("creds.import", { program, rows: list, issued, showGrade }); n += j.created.length;
+        const j = await admin("creds.import", { program, rows: list, issued, showGrade, source: "bulk-import" }); n += j.created.length;
       }
       reset(); onDone(n);
     } catch (e) { guard(e); } finally { setBusy(""); }
@@ -80,7 +80,7 @@ export default function BulkImport({ a, progs, ensure, onDone, guard }) {
             <div>
               <h2 id="bulk-t" className="text-[18px] font-semibold">{fileName || a.dropOr}</h2>
               <p className="mt-1 text-[14px] text-muted" aria-live="polite">{a.found(people.length, ready.length, ex)}</p>
-              {people.length > ready.length && <p className="mt-1 text-[13px] text-bad">{a.skipped(people.length - ready.length)}</p>}
+              {people.length > ready.length && <p className="mt-1 max-w-[680px] text-[13px] text-bad">{a.skipped(people.length - ready.length)} {ready.length > 0 && a.badHint}</p>}
             </div>
             <button type="button" onClick={reset} aria-label={a.clear} className="grid h-10 w-10 place-items-center rounded text-muted hover:bg-sunk hover:text-ink"><X size={18} aria-hidden /></button>
           </div>
@@ -101,7 +101,12 @@ export default function BulkImport({ a, progs, ensure, onDone, guard }) {
             </table>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-4">
-            <Button disabled={!ready.length || !!busy} onClick={write}>{busy === "write" && <Loader2 size={15} className="spin" aria-hidden />}{a.writeAll(ready.length)}</Button>
+            <Button disabled={!ready.length || !!busy} onClick={write}>{busy === "write" && <Loader2 size={15} className="spin" aria-hidden />}
+              {people.length > ready.length ? a.writeValid(ready.length) : a.writeAll(ready.length)}</Button>
+            {people.length > ready.length && (
+              <Button variant="ghost" disabled={!!busy} onClick={() => save(`${(fileName || "import").replace(/\.[^.]+$/, "")}-invalid-rows.csv`, invalidCsv(rows, people, (k) => a.why[k] || k))}>
+                <Download size={15} aria-hidden />{a.badCsv}</Button>
+            )}
             <label className="inline-flex items-center gap-2 text-[13px] text-muted">{a.fallbackDate}<input type="date" className="field !w-auto !py-1.5" value={date} onChange={(e) => setDate(e.target.value)} /></label>
             <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={showGrade} onChange={(e) => setShowGrade(e.target.checked)} />{a.showGrade}</label>
           </div>

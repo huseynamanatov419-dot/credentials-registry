@@ -67,7 +67,7 @@ async function dropBlobs(urls) {
   try {
     for (let i = 0; i < gone.length; i += 100) {
       const part = gone.slice(i, i + 100);
-      try { await delBlob(part, { abortSignal: ctl.signal }); out.deleted.push(...part); }
+      try { await (globalThis.__CV_BLOB_DEL || delBlob)(part, { abortSignal: ctl.signal }); out.deleted.push(...part); } /* __CV_BLOB_DEL: tests only */
       catch (e) { console.error("blob delete", e); out.failed.push(...part); }
     }
   } finally { clearTimeout(t); }
@@ -173,7 +173,11 @@ export default async function handler(req, res) {
           if (!name || !Number.isFinite(score)) continue;
           let id; do id = makeId(prog.id); while (have.has(id) || out[id]);
           const showGrade = (r.showGrade ?? b.showGrade) === true; /* private unless the admin ticks it */
-          const c = { id, program: prog.id, name, email: clean(r.email, 160), score, tier: tierOf(score), showGrade, issued, file: "", at: Date.now(), v: Date.now() };
+          const source = b.source === "manual" ? "manual" : "bulk-import";
+          const now = new Date().toISOString();
+          /* provenance: where the record came from and when; admin-only, pub() never shows it */
+          const c = { id, program: prog.id, name, email: clean(r.email, 160), score, tier: tierOf(score), showGrade, issued, file: "", at: Date.now(), v: Date.now(),
+            source, createdAt: now, updatedAt: now };
           out[id] = c; created.push(c);
         }
         if (created.length) {
@@ -193,13 +197,15 @@ export default async function handler(req, res) {
         if ("issued" in p) { if (!date(p.issued)) return no(400, `"${clean(p.issued, 20)}" is not a real date. Use YYYY-MM-DD.`); c.issued = p.issued; }
         if ("showGrade" in p) c.showGrade = p.showGrade !== false;
         if ("showFile" in p) c.showFile = p.showFile !== false;
-        let oldFile = "";
+        let oldFile = "", fileNew = false;
         if ("file" in p) {
           if (p.file !== "" && !ownBlob(p.file)) return no(400, "That file is not in this site's store.");
           if (c.file && c.file !== p.file) oldFile = c.file; /* remembered, deleted only after the new record is saved */
+          if (p.file && p.file !== c.file) fileNew = true;
           c.file = p.file;
         }
-        c.v = Date.now();
+        c.v = Date.now(); c.updatedAt = new Date().toISOString();
+        if (fileNew) c.fileAttachedAt = c.updatedAt;
         await redis.hset(K.cred, { [id]: c });
         if (oldFile) await dropBlobs([oldFile]);
         await audit("cred.update", id, `${c.name} · ${Object.keys(p).join(", ")}`);
@@ -212,7 +218,7 @@ export default async function handler(req, res) {
         const all = (await redis.hgetall(K.cred)) || {};
         for (const { id, file } of pairs) {
           const c = all[normalize(id)];
-          if (c && ownBlob(file)) { previous[c.id] = c.file || ""; upd[c.id] = { ...c, file }; }
+          if (c && ownBlob(file)) { const now = new Date().toISOString(); previous[c.id] = c.file || ""; upd[c.id] = { ...c, file, v: Date.now(), updatedAt: now, fileAttachedAt: now }; }
         }
         if (!Object.keys(upd).length) return ok({ attached: 0, previous });
         /* batchId: the "before" state is saved on the server first (15 min), so files.rollbackBatch can undo it
@@ -245,7 +251,7 @@ export default async function handler(req, res) {
         const snap = (await redis.hgetall(BATCH(b.batchId))) || {}, all = (await redis.hgetall(K.cred)) || {}, upd = {};
         for (const [id, raw] of Object.entries(snap)) {
           const s = parse(raw), c = all[id];
-          if (c && c.file === s.cur) upd[id] = { ...c, file: s.prev || "", v: Date.now() };
+          if (c && c.file === s.cur) upd[id] = { ...c, file: s.prev || "", v: Date.now(), updatedAt: new Date().toISOString() };
         }
         if (Object.keys(upd).length) await redis.hset(K.cred, upd);
         const extra = (Array.isArray(b.urls) ? b.urls : []).slice(0, 2000).map(String);
@@ -269,7 +275,7 @@ export default async function handler(req, res) {
         const items = (Array.isArray(b.items) ? b.items : []).slice(0, 2000), all = (await redis.hgetall(K.cred)) || {}, upd = {};
         for (const { id, prev, cur } of items) {
           const c = all[normalize(id)];
-          if (c && c.file === cur && (prev === "" || ownBlob(prev))) upd[c.id] = { ...c, file: prev, v: Date.now() };
+          if (c && c.file === cur && (prev === "" || ownBlob(prev))) upd[c.id] = { ...c, file: prev, v: Date.now(), updatedAt: new Date().toISOString() };
         }
         if (Object.keys(upd).length) { await redis.hset(K.cred, upd); await audit("files.revert", `${Object.keys(upd).length} credentials`, "a failed bulk upload was rolled back"); }
         return ok({ reverted: Object.keys(upd).length });
@@ -299,7 +305,7 @@ export default async function handler(req, res) {
       case "cred.revoke": case "cred.restore": {
         const id = normalize(b.id), c = await redis.hget(K.cred, id);
         if (!c) return no(404, "No such credential.");
-        c.revoked = b.action === "cred.revoke"; c.reason = c.revoked ? clean(b.reason, 300) : ""; c.reasonPublic = c.revoked && b.reasonPublic === true; c.v = Date.now();
+        c.revoked = b.action === "cred.revoke"; c.reason = c.revoked ? clean(b.reason, 300) : ""; c.reasonPublic = c.revoked && b.reasonPublic === true; c.v = Date.now(); c.updatedAt = new Date().toISOString();
         await redis.hset(K.cred, { [id]: c });
         await audit(b.action, id, c.revoked ? `${c.name} · ${c.reason}${c.reasonPublic ? " (public)" : ""}` : c.name);
         return ok({ cred: c });

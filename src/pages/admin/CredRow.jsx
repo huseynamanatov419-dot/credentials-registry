@@ -13,6 +13,15 @@ const Icon = ({ label, tone = "", ...p }) => (
     className={`inline-grid h-10 w-10 place-items-center rounded text-muted transition-colors ${tone || "hover:bg-sunk hover:text-ink"}`} />
 );
 
+/* ISO time -> 21.12.2026 · 12:18 (Baku) */
+const stamp = (iso) => {
+  if (!iso) return "—";
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Baku", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+    return `${p.day}.${p.month}.${p.year} · ${p.hour}:${p.minute}`;
+  } catch { return iso; }
+};
+
 export default function CredRow({ a, c, prog, picked, onPick, files, run, guard, reload, ask }) {
   const { t } = useApp();
   const [ed, setEd] = useState(null);
@@ -39,7 +48,14 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
     <tr className="bg-gold-soft/30">
       <td />
       <td className="font-mono text-[12.5px]">{c.id}</td>
-      <td><input aria-label={a.th[1]} className="field !py-1.5" value={ed.name} onChange={(e) => setEd({ ...ed, name: e.target.value })} /></td>
+      <td><input aria-label={a.th[1]} className="field !py-1.5" value={ed.name} onChange={(e) => setEd({ ...ed, name: e.target.value })} />
+        {/* provenance: admin-only facts about where this record came from */}
+        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[11.5px] text-muted">
+          <dt>{a.prov.source}</dt><dd className="m-0 text-ink">{a.prov.sources[c.source] || a.prov.unknown}</dd>
+          <dt>{a.prov.created}</dt><dd className="m-0">{stamp(c.createdAt || (c.at && new Date(c.at).toISOString()))}</dd>
+          <dt>{a.prov.updated}</dt><dd className="m-0">{stamp(c.updatedAt)}</dd>
+          <dt>{a.prov.file}</dt><dd className="m-0">{c.file ? stamp(c.fileAttachedAt) : a.prov.noFile}</dd>
+        </dl></td>
       <td><input aria-label={a.th[2]} className="field !w-24 !py-1.5 text-right" type="number" min="0" max="100" step="0.1" value={ed.score} onChange={(e) => setEd({ ...ed, score: e.target.value })} />
         <label className="mt-1.5 flex cursor-pointer items-center justify-end gap-1.5 text-[12px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={ed.showGrade} onChange={(e) => setEd({ ...ed, showGrade: e.target.checked })} />{a.showGrade}</label>
         {c.file && <label className="mt-1 flex cursor-pointer items-center justify-end gap-1.5 text-[12px] text-muted"><input type="checkbox" className="h-4 w-4 accent-[var(--color-seal)]" checked={ed.showFile} onChange={(e) => setEd({ ...ed, showFile: e.target.checked })} />{a.showFile}</label>}

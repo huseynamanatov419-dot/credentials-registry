@@ -73,15 +73,28 @@ export function toBulk(rows, extra = [], fallbackDate = "") {
   const ni = find(/^(full\s*name|name|ad|ad\s*(və\s*)?soyad|soyad|iştirakçı|participant|student|tələbə)\b/), pi = find(/program|proqram|kurs|course|təlim|training/),
     gi = find(/grade|score|^bal|nəticə|result|faiz|%/), di = find(/date|tarix/), ei = find(/mail|e-?poçt/);
   if (ni < 0 || gi < 0) return [];
-  return rows.slice(1).map((r) => {
+  const seen = new Set();
+  return rows.slice(1).map((r, i) => {
     const orig = String(r[ni] || "").trim(), name = latinName(orig), progRaw = pi >= 0 ? String(r[pi] || "").trim() : "";
     const grade = parseFloat(String(r[gi] ?? "").replace("%", "").replace(",", "."));
-    const date = (di >= 0 && toIsoDate(r[di])) || fallbackDate;
+    const cell = di >= 0 ? String(r[di] ?? "").trim() : "";
+    /* a date the sheet gives must be a real day; only an empty cell falls back to the chosen date */
+    const date = cell ? toIsoDate(cell) : fallbackDate;
     const program = matchProgram(progRaw, extra);
-    const ok = !!name && Number.isFinite(grade) && grade >= 0 && grade <= 100 && !!program && !!date;
-    return { name, orig: orig !== name ? orig : "", email: ei >= 0 ? String(r[ei] || "").trim() : "", progRaw, program, grade, date, tier: Number.isFinite(grade) ? tierOf(grade) : null, ok,
-      why: !name ? "name" : !Number.isFinite(grade) || grade < 0 || grade > 100 ? "grade" : !program ? "program" : !date ? "date" : "" };
+    /* the same person twice in one training in one file: the second row is refused */
+    const key = `${name.toLowerCase().replace(/\s+/g, " ")}|${program}`, dup = !!name && !!program && seen.has(key);
+    if (name && program) seen.add(key);
+    const why = !name ? "name" : !Number.isFinite(grade) || grade < 0 || grade > 100 ? "grade" : !program ? "program" : !date ? "date" : dup ? "dup" : "";
+    return { line: i + 2, src: r, name, orig: orig !== name ? orig : "", email: ei >= 0 ? String(r[ei] || "").trim() : "", progRaw, program, grade, date,
+      tier: Number.isFinite(grade) ? tierOf(grade) : null, ok: !why, why };
   }).filter((x) => x.name || x.progRaw);
+}
+
+/* the rows that were refused, as they were in the file, with the line number and the reason added:
+   fix them and load this file again */
+export function invalidCsv(rows, people, reason) {
+  const bad = people.filter((p) => !p.ok);
+  return toCsv([["Row", ...rows[0].map(String), "Error Reason"], ...bad.map((p) => [p.line, ...rows[0].map((_, k) => p.src[k] ?? ""), reason(p.why)])]);
 }
 
 /* a cell that starts with = + - @ is run as a formula by Excel and Sheets: prefix it with ' so it stays text */

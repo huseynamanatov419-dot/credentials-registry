@@ -28,7 +28,9 @@ export async function restore(redis, b, { write = false, overwrite = false, log 
   await hash(KEYS.prog, b.programs, "programs");
   /* restored credentials get a new version, so CDNs and LinkedIn fetch fresh share cards */
   const now = Date.now();
-  await hash(KEYS.cred, (b.creds || []).map((c) => (c?.id ? { ...c, v: now } : c)), "credentials");
+  /* provenance: a record keeps where it first came from; one without a source is marked "restore" */
+  const iso = new Date(now).toISOString();
+  await hash(KEYS.cred, (b.creds || []).map((c) => (c?.id ? { ...c, v: now, source: c.source || "restore", restoredAt: iso, updatedAt: iso, createdAt: c.createdAt || (c.at ? new Date(c.at).toISOString() : iso) } : c)), "credentials");
   await hash(KEYS.feedback, b.feedback, "feedback");
 
   /* view counts: numbers only */

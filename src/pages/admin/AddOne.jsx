@@ -22,7 +22,7 @@ export default function AddOne({ a, progs, ensure, onDone, onClose, guard, initi
     e.preventDefault(); setBusy(true);
     try {
       await ensure([f.program]);
-      const j = await admin("creds.import", { program: f.program, rows: [{ name: latinName(f.name), email: f.email, score: g, showGrade: f.showGrade }], issued: f.issued });
+      const j = await admin("creds.import", { program: f.program, rows: [{ name: latinName(f.name), email: f.email, score: g, showGrade: f.showGrade }], issued: f.issued, source: "manual" });
       onDone(j.created[0]);
     } catch (er) { guard(er); } finally { setBusy(false); }
   };

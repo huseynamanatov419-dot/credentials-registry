@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Check, Copy, Download, Printer, ShieldCheck, ShieldX, SearchX, FileText, Sparkles } from "lucide-react";
 import { useApp, go } from "../store.jsx";
 import { verify } from "../core/api.js";
-import { normalize, PASS } from "../core/id.js";
+import { normalize, validate, PASS } from "../core/id.js";
 import { BRAND, SITE_TITLE, verifyUrl } from "../core/brand.js";
 import { fmtDate } from "../content/i18n.js";
 import { TopNav, Footer, Kicker, TierBadge, Button, CountUp } from "../ui.jsx";
@@ -91,6 +91,36 @@ function NotFound({ res, id }) {
   );
 }
 
+/* what was checked to reach the verdict above, in plain words: the visitor can see why this page says what it says */
+function Checks({ c, t }) {
+  const k = t.checks, ok = !c.revoked, legacy = validate(c.id) !== "ok";
+  const rows = [
+    [k.id, legacy ? k.idLegacy : k.idOk, true],
+    [k.registry, k.registryOk, true],
+    [k.status, ok ? k.statusOk : k.statusRevoked, ok],
+    [k.doc, c.file ? k.docFile : k.docRecord, true],
+  ];
+  return (
+    <section aria-labelledby="checks-t" className="mt-6 rounded-2xl border border-line bg-raised/80 p-5 sm:p-6">
+      <h2 id="checks-t" className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-faint">{k.title}</h2>
+      <ol className="mt-3 divide-y divide-line-soft">
+        {rows.map(([label, text, pass], i) => (
+          <li key={label} className="flex items-start gap-3 py-3 first:pt-1 last:pb-0">
+            <span aria-hidden className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full ${pass ? "bg-ok-tint text-ok" : "bg-[#fde7e8] text-[#e30613]"}`}>
+              {pass ? <Check size={14} strokeWidth={2.6} /> : <ShieldX size={14} strokeWidth={2.4} />}
+            </span>
+            <div className="min-w-0">
+              <div className="text-[14px] font-semibold text-ink"><span className="num mr-1.5 text-faint">{i + 1}.</span>{label}</div>
+              <div className={`text-[13.5px] ${pass ? "text-muted" : "font-medium text-[#a8040d]"}`}>{text}</div>
+            </div>
+            <span className="sr-only">{pass ? "✓" : "✗"}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function Found({ res }) {
   const { t, lang } = useApp();
   const { credential: c, program: p, views, sample } = res;
@@ -144,6 +174,7 @@ function Found({ res }) {
             </div>
           </div>
           {!c.file && <p className="mt-4 flex items-start gap-2 text-[13px] text-muted"><FileText size={15} className="mt-0.5 shrink-0" />{t.noFile}</p>}
+          <Checks c={c} t={t} />
 
           <div className="no-print mt-6 flex flex-wrap gap-2.5">
             <Button variant="ghost" size="sm" onClick={copy}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? t.actions.copied : t.actions.copy}</Button>

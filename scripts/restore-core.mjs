@@ -26,7 +26,9 @@ export async function restore(redis, b, { write = false, overwrite = false, log 
     if (write && Object.keys(out).length) await redis.hset(key, out);
   };
   await hash(KEYS.prog, b.programs, "programs");
-  await hash(KEYS.cred, b.creds, "credentials");
+  /* restored credentials get a new version, so CDNs and LinkedIn fetch fresh share cards */
+  const now = Date.now();
+  await hash(KEYS.cred, (b.creds || []).map((c) => (c?.id ? { ...c, v: now } : c)), "credentials");
   await hash(KEYS.feedback, b.feedback, "feedback");
 
   /* view counts: numbers only */

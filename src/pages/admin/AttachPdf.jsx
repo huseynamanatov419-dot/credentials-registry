@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { AlertTriangle, CheckCircle2, FileSpreadsheet, FileStack, Loader2, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileSpreadsheet, FileStack, Loader2, RotateCw, X } from "lucide-react";
 import { admin } from "../../core/api.js";
 import { uploadCert } from "../../core/upload.js";
 import { splitPages, idOnPage, nameOnPage, idsFromCsv, LimitError } from "../../core/files.js";
@@ -46,7 +46,8 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
   const [csv, setCsv] = useState(null);       // { name, ids: [] } — null means: the list on screen
   const [step, setStep] = useState("");
   const [busy, setBusy] = useState("");
-  const [done, setDone] = useState(null);     // { n }
+  const [done, setDone] = useState(null);     // { n }  step 1: files attached
+  const [cleanup, setCleanup] = useState(null); // { batchId, urls, state: "running" | "failed" | "ok" | "queued", n }  step 2: old PDFs
   const [prog, setProg] = useState(null);     // { n, all }
   const [peek, setPeek] = useState(null);     // page number picked in the table for a preview
   const [cur, setCur] = useState(0);          // which unreadable page the viewer shows
@@ -108,6 +109,15 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
       else guard({ message: a.pdfBad + (e.message || "") });
     } finally { setBusy(""); setStep(""); if (pdfIn.current) pdfIn.current.value = ""; }
   };
+  /* step 2: the server deletes the replaced PDFs (or queues them as orphans), then forgets the snapshot.
+     A failure here never undoes step 1; it is shown with a button to try again. */
+  const finish = async (job) => {
+    setCleanup({ ...job, state: "running" });
+    try {
+      const j = await admin("files.finishBatch", { batchId: job.batchId, urls: job.urls });
+      setCleanup({ ...job, state: j.done === false ? "queued" : "ok", n: j.queued || 0 });
+    } catch (e) { setCleanup({ ...job, state: "failed", error: e.message || "" }); }
+  };
   const readCsv = async (f) => {
     if (!f) return;
     const ids = idsFromCsv(await f.text());
@@ -115,7 +125,7 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
     if (csvIn.current) csvIn.current.value = "";
   };
   const send = async () => {
-    setBusy("send"); setDone(null);
+    setBusy("send"); setDone(null); setCleanup(null);
     const list = ready, pairs = [];
     /* one id for the whole upload: the server keeps the "before" snapshot under it for 15 minutes */
     const batchId = (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9-]/g, "");
@@ -133,9 +143,14 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
       /* batches of 500; each answer carries the files the credentials had before (the snapshot).
          keepOld: replaced files are deleted only after every batch went through */
       let attached = 0;
-      for (let i = 0; i < pairs.length; i += 500) attached += (await admin("files.attach", { pairs: pairs.slice(i, i + 500), batchId })).attached;
-      await admin("files.finishBatch", { batchId }).catch(() => {}); /* now the replaced PDFs may go */
+      const replaced = [];
+      for (let i = 0; i < pairs.length; i += 500) {
+        const j = await admin("files.attach", { pairs: pairs.slice(i, i + 500), batchId });
+        attached += j.attached; replaced.push(...(j.replaced || []));
+      }
+      /* step 1 is done: the certificates point to their new files. Step 2 (the old PDFs) is reported apart */
       setDone({ n: attached }); setPdf(null); onDone(attached);
+      await finish({ batchId, urls: replaced });
     } catch (e) {
       /* roll back on the server from its own snapshot: credentials get their old file back and the new
          uploads nobody uses any more are deleted. Retried once, since the failure may be the network itself. */
@@ -278,6 +293,16 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
           <CheckCircle2 size={18} aria-hidden />{a.bp.done(done.n)}
         </div>
       )}
+      {cleanup?.state === "failed" && (
+        <div role="alert" className="mt-3 rounded-lg border border-gold/50 bg-gold-soft/50 px-4 py-3">
+          <div className="flex items-center gap-2 text-[14px] font-semibold text-[#7a5612]"><AlertTriangle size={17} aria-hidden />{a.bp.cleanupFailed}</div>
+          <p className="mt-1 text-[13px] text-muted">{a.bp.cleanupLead}{cleanup.error ? ` (${cleanup.error})` : ""}</p>
+          <Button className="mt-3" variant="ghost" size="sm" onClick={() => finish(cleanup)}><RotateCw size={15} aria-hidden />{a.bp.cleanupRetry}</Button>
+        </div>
+      )}
+      {cleanup?.state === "running" && <p className="mt-2 inline-flex items-center gap-2 text-[13px] text-muted" aria-live="polite"><Loader2 size={14} className="spin" aria-hidden />{a.bp.cleanupRunning}</p>}
+      {cleanup?.state === "ok" && <p className="mt-2 text-[13px] text-ok" role="status">{a.bp.cleanupOk}</p>}
+      {cleanup?.state === "queued" && <p className="mt-2 text-[13px] text-gold" role="status">{a.bp.cleanupQueued(cleanup.n)}</p>}
 
       {pdf && (
         <Button className="mt-4" disabled={blocked || !!busy} onClick={send}>

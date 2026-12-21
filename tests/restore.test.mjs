@@ -69,6 +69,13 @@ test("overwrite: the backup wins, the hidden set is replaced, nothing else is de
   assert.deepEqual(r.m.get(KEYS.audit).map((e) => e.action), ["cred.create", "program.save"]);
 });
 
+test("restored credentials get a fresh share-card version", async () => {
+  const r = current(), before = Date.now();
+  await restore(r, backup(), { write: true, overwrite: true });
+  for (const id of ["WELLOPS-AAAA-AAAA", "ANSYS-BBBB-BBBB"]) assert.ok(r.m.get(KEYS.cred)[id].v >= before, id);
+  assert.equal(r.m.get(KEYS.cred)["LIVE-CCCC-CCCC"].v, undefined, "records not in the backup are untouched");
+});
+
 test("the audit log never grows past 200", async () => {
   const r = current(), b = backup();
   b.audit = Array.from({ length: 300 }, (_, i) => ({ at: new Date(Date.UTC(2026, 0, 1) + i * 60000).toISOString(), action: "cred.update", target: `X${i}` }));

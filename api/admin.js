@@ -45,12 +45,22 @@ const parse = (x) => (typeof x === "string" ? JSON.parse(x) : x);
 
 /* Blob files are deleted only AFTER Redis no longer points to them, and only when no credential uses them.
    A failed delete never undoes the change: the URL goes to cv:orphan_blobs for a later clean-up. */
-/* returns { deleted, failed, inUse }: only files really removed count as deleted */
+/* returns { ok, recorded, queued, deleted, failed, inUse }: only files really removed count as deleted.
+   recorded = every candidate is either gone or written to cv:orphan_blobs (nothing is lost track of).
+   If the credentials can't be read, nothing is deleted (a file might still be in use): all candidates are
+   queued as orphans instead, and blobs.cleanup checks them against the credentials later. */
 async function dropBlobs(urls) {
   const list = [...new Set(urls.filter((u) => u && ownBlob(u)))];
-  const out = { deleted: [], failed: [], inUse: [] };
+  const out = { ok: true, recorded: true, queued: 0, deleted: [], failed: [], inUse: [] };
   if (!list.length) return out;
-  const used = new Set(Object.values((await redis.hgetall(K.cred)) || {}).map((c) => c.file).filter(Boolean));
+  let used;
+  try { used = new Set(Object.values((await redis.hgetall(K.cred)) || {}).map((c) => c.file).filter(Boolean)); }
+  catch (e) {
+    console.error("blob check: credentials unreadable", e);
+    out.ok = false; out.failed = list; out.queued = list.length;
+    try { await redis.sadd(K.orphans, ...list); } catch (e2) { console.error("orphan note", e2); out.recorded = false; }
+    return out;
+  }
   const gone = list.filter((u) => (used.has(u) ? (out.inUse.push(u), false) : true));
   /* a Blob outage must not hold the request: after 8 s a delete counts as failed and is noted for later */
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
@@ -61,10 +71,11 @@ async function dropBlobs(urls) {
       catch (e) { console.error("blob delete", e); out.failed.push(...part); }
     }
   } finally { clearTimeout(t); }
-  try {
-    if (out.failed.length) await redis.sadd(K.orphans, ...out.failed);
-    if (out.deleted.length) await redis.srem(K.orphans, ...out.deleted);
-  } catch (e) { console.error("orphan note", e); }
+  if (out.failed.length) {
+    out.ok = false; out.queued = out.failed.length;
+    try { await redis.sadd(K.orphans, ...out.failed); } catch (e) { console.error("orphan note", e); out.recorded = false; }
+  }
+  if (out.deleted.length) { try { await redis.srem(K.orphans, ...out.deleted); } catch (e) { console.error("orphan note", e); } }
   return out;
 }
 const BATCH = (id) => `cv:batch:${id}`;
@@ -126,8 +137,14 @@ export default async function handler(req, res) {
           summary: clean(p.summary, 600), quiz: clean(p.quiz, 160),
           skills: (Array.isArray(p.skills) ? p.skills : String(p.skills || "").split(",")).map((s) => clean(s, 60)).filter(Boolean).slice(0, 12),
         };
+        const before = await redis.hget(K.prog, id);
         await redis.hset(K.prog, { [id]: prog });
         await redis.srem(K.hidden, id); /* added again: the home page may list it again */
+        /* the training's name and details are on every share card of its credentials: new version for each */
+        if (before && JSON.stringify(parse(before)) !== JSON.stringify(prog)) {
+          const now = Date.now(), mine = Object.values((await redis.hgetall(K.cred)) || {}).filter((c) => c.program === id);
+          for (let i = 0; i < mine.length; i += 500) await redis.hset(K.cred, Object.fromEntries(mine.slice(i, i + 500).map((c) => [c.id, { ...c, v: now }])));
+        }
         await audit("program.save", id, prog.title);
         return ok({ program: prog });
       }
@@ -212,11 +229,15 @@ export default async function handler(req, res) {
         return ok({ attached: Object.keys(upd).length, previous, replaced });
       }
       case "files.finishBatch": {
+        /* 1) drop the replaced PDFs (or queue them as orphans), 2) only then forget the snapshot.
+           urls: the replaced files the browser was told about, used too in case the 15-minute snapshot expired */
         if (!batchOk(b.batchId)) return no(400, "Bad batch id.");
         const snap = Object.values((await redis.hgetall(BATCH(b.batchId))) || {}).map(parse);
+        const extra = (Array.isArray(b.urls) ? b.urls : []).slice(0, 2000).map(String);
+        const r = await dropBlobs([...snap.map((x) => x.prev).filter(Boolean), ...extra]);
+        if (!r.recorded) return no(503, "The old PDFs could not be deleted or noted for later. Nothing was lost: try the clean-up again.");
         await redis.del(BATCH(b.batchId));
-        const r = await dropBlobs(snap.map((x) => x.prev).filter(Boolean)); /* the replaced PDFs, if nobody uses them */
-        return ok({ deleted: r.deleted.length, failed: r.failed.length });
+        return ok({ deleted: r.deleted.length, queued: r.queued, done: r.ok });
       }
       case "files.rollbackBatch": {
         /* undo a batch from the server's own snapshot, then delete its uploads that nobody points to */

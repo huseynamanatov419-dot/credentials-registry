@@ -42,7 +42,7 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
       <div className="absolute inset-0" aria-hidden>
         {slides.map((sl, i) => (
           <img key={sl.src} src={sl.src} alt="" referrerPolicy="no-referrer" decoding="async" loading={i === 0 ? "eager" : "lazy"}
-            className={`ehc-img absolute inset-0 h-full w-full object-cover object-[50%_40%] ${i === idx ? "is-on" : ""} ${reduced ? "is-still" : ""}`}
+            className={`ehc-img absolute inset-0 h-full w-full object-cover object-[50%_68%] ${i === idx ? "is-on" : ""} ${reduced ? "is-still" : ""}`}
             style={{ transitionDuration: `${FADE}ms` }} />
         ))}
         {!n && <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_70%_30%,#3a3a37_0%,#141413_70%)]" />}
@@ -53,7 +53,7 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col px-6 sm:px-10">
         <div className="grid flex-1 items-center gap-10 py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-          <div className="max-w-[620px] rounded-[18px] lg:backdrop-blur-[2px]">
+          <div className="max-w-[620px]">
             {kicker && <p className="font-mono text-[11.5px] tracking-[0.14em] text-white/70">{kicker}</p>}
             <h1 className="display mt-4 text-[clamp(38px,5.4vw,72px)] leading-[1.03] tracking-[-0.015em] text-white [text-wrap:balance]">
               {title} <em className="italic">{emphasis}</em>{after}

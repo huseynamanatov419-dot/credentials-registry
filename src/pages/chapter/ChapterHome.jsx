@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { ArrowRight } from "lucide-react";
-import Gear from "../../components/ui/Gear.jsx";
+import Mechanism from "../../components/ui/Mechanism.jsx";
 import OrbitCardsHero from "../../components/ui/OrbitCardsHero.jsx";
 import VerifyForm from "../../components/VerifyForm.jsx";
 import { EVENTS, ORBIT } from "../../data/chapterContent.js";
@@ -31,7 +31,7 @@ function OrbitHero() {
           primary={{ label: h.events, to: "/events" }} secondary={{ label: h.verify, to: "/verify" }}
           onNavigate={(to) => link(to)({ preventDefault() {} })}
           stats={ORBIT.map((o) => ({ value: o.value, label: o[lang] || o.en }))}
-          cardLeft={h.cardLeft} cardRight={h.cardRight} seal={h.seal} trust={h.trust} mark={h.mark} gearLabel={h.gear} ringSeconds={46} />
+          cardLeft={h.cardLeft} cardRight={h.cardRight} trust={h.trust} mark={h.mark} gearLabel={h.gear} ringSeconds={46} />
         <p className="mx-auto max-w-[1240px] px-8 pb-2 font-mono text-[10.5px] tracking-[0.06em] text-faint">{h.placeholderNote}</p>
       </div>
 
@@ -48,7 +48,7 @@ function OrbitHero() {
             <a href="/verify" onClick={link("/verify")} className="inline-flex h-12 items-center rounded-full border border-black/15 bg-white px-6 text-[14.5px] font-semibold text-ink">{h.verify}</a>
           </div>
         </div>
-        <Gear label={h.gear} className="mx-auto mt-10 w-[78%] max-w-[340px]" />
+        <Mechanism label={h.gear} className="mx-auto mt-8 w-full max-w-[460px]" />
         <ul aria-label={h.figures} className="mt-8 grid grid-cols-2 gap-3">
           {ORBIT.map((item) => <li key={item.value} className="[&>div]:w-full"><StatCard item={item} lang={lang} /></li>)}
         </ul>

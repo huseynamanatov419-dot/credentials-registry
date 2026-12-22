@@ -1,11 +1,11 @@
-/* Orbit hero: the headline over a gear, with a tilted ring of curved panels turning round it and two cards
+/* Orbit hero: the headline over a gear train, with a tilted ring of curved panels turning round it and two cards
    floating at the sides. Adapted from the "orbit cards hero" layout to DESIGN.md: grey ground, white sheets,
-   carbon text, IMechE red, Lora / Onest / JetBrains Mono, no photographs. The design is a fixed 1440 x 900
+   carbon text, IMechE red, Lora / Onest / JetBrains Mono, no photographs; a gear train in place of the portrait. The design is a fixed 1440 x 950
    stage scaled to the section's width; below md the page shows its own stacked version instead. */
 import { useLayoutEffect, useRef } from "react";
-import Gear from "./Gear.jsx";
+import Mechanism from "./Mechanism.jsx";
 
-const STAGE_W = 1440, STAGE_H = 900;
+const STAGE_W = 1440, STAGE_H = 950;
 
 const CSS = `
 .oh{position:relative;width:100%;height:calc(${STAGE_H}px * var(--oh-s,1));overflow:hidden}
@@ -30,7 +30,7 @@ const CSS = `
 /* centre: the gear in its ring of panels */
 .oh .scene{left:0;top:0;width:${STAGE_W}px;height:${STAGE_H}px;perspective:1980px;perspective-origin:907px 690px;pointer-events:none}
 .oh .world{position:absolute;inset:0;transform-style:preserve-3d}
-.oh .gear{position:absolute;left:498px;top:404px;width:452px;transform:translateZ(0)}
+.oh .mech{position:absolute;left:359px;top:422px;width:720px;transform:translateZ(0)}
 .oh .ringwrap{position:absolute;left:724px;top:632px;width:0;height:0;transform-style:preserve-3d}
 .oh .orb{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(15.7deg) rotateZ(-2.8deg)}
 .oh .spin,.oh .pnl{position:absolute;left:0;top:0;transform-style:preserve-3d}
@@ -72,17 +72,11 @@ const CSS = `
 .oh .stack i svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .oh .stack i.more{background:#fff;color:#141413;font-style:normal;font-family:var(--font-mono);font-size:11px;box-shadow:0 4px 12px -4px rgba(0,0,0,.2),0 0 0 2px #fff}
 
-/* seal badge */
-.oh .badge{left:1250px;top:40px;width:104px;height:104px}
-.oh .badge .seal-ring{width:104px;height:104px;animation:oh-spin 30s linear infinite}
-.oh .badge text{font-family:var(--font-mono);font-size:8.4px;font-weight:500;letter-spacing:.14em;fill:#141413}
-.oh .badge .star{position:absolute;left:38px;top:38px;width:28px;height:28px}
-
 /* corners */
-.oh .tl-line{left:84px;top:772px;width:29px;height:2px;background:#e30613;border-radius:1px}
-.oh .trusted{left:84px;top:788px;margin:0;width:300px;font-size:14.5px;line-height:20px;color:#4a4a48}
-.oh .br-line{left:1004px;top:798px;width:28px;height:2px;background:#b3b3ae;border-radius:1px}
-.oh .tagline{left:1046px;top:790px;margin:0;font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;color:#5c5c59}
+.oh .tl-line{left:84px;top:842px;width:29px;height:2px;background:#e30613;border-radius:1px}
+.oh .trusted{left:84px;top:858px;margin:0;width:300px;font-size:14.5px;line-height:20px;color:#4a4a48}
+.oh .br-line{left:1004px;top:868px;width:28px;height:2px;background:#b3b3ae;border-radius:1px}
+.oh .tagline{left:1046px;top:860px;margin:0;font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;color:#5c5c59}
 
 @keyframes oh-rise{from{opacity:0;translate:0 18px;filter:blur(12px)}to{opacity:1;translate:0 0;filter:blur(0)}}
 @keyframes oh-gear{from{opacity:0;transform:translateY(70px) scale(.96);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
@@ -104,7 +98,7 @@ const CSS = `
 .oh .sub{animation:oh-rise .9s cubic-bezier(.2,.8,.2,1) .52s both}
 .oh .go{animation:oh-rise .8s cubic-bezier(.2,.8,.2,1) .68s both}
 .oh .ver{animation:oh-rise .8s cubic-bezier(.2,.8,.2,1) .76s both}
-.oh .gear{animation:oh-gear 1.5s cubic-bezier(.2,.8,.2,1) .4s both}
+.oh .mech{animation:oh-gear 1.5s cubic-bezier(.2,.8,.2,1) .4s both}
 .oh .ringwrap{animation:oh-ringin 1.8s cubic-bezier(.2,.8,.2,1) .7s both}
 .oh .st,.oh .path{animation:oh-facein 1.2s ease .9s both}
 .oh .cardL{animation:oh-popL 1.1s cubic-bezier(.2,1.25,.35,1) 1.05s both}
@@ -113,8 +107,6 @@ const CSS = `
 .oh .cardR .float{animation:oh-floatB 6.8s ease-in-out 2.6s infinite}
 .oh .float{position:absolute;inset:0;border-radius:inherit}
 .oh .lines .base{stroke-dasharray:var(--len);animation:oh-draw 1.3s cubic-bezier(.5,0,.2,1) 1.5s both}
-.oh .badge{animation:oh-pop .9s cubic-bezier(.2,1.3,.4,1) 1s both}
-.oh .badge .star{animation:oh-twinkle 4s ease-in-out 2s infinite}
 .oh .corner{animation:oh-rise 1s cubic-bezier(.2,.8,.2,1) 1.25s both}
 
 /* screenshots, reduced motion: the settled design */
@@ -157,7 +149,7 @@ const lucide = (body) => <svg viewBox="0 0 24 24" aria-hidden="true" dangerously
 
 export default function OrbitCardsHero({
   line1, line2, lead, primary, secondary, onNavigate,
-  stats = [], cardLeft, cardRight, seal, trust, mark, gearLabel, ringSeconds = 46,
+  stats = [], cardLeft, cardRight, trust, mark, gearLabel, ringSeconds = 46,
 }) {
   const root = useRef(null);
   const spinRef = useRef(null);
@@ -230,7 +222,7 @@ export default function OrbitCardsHero({
           <path className="pulse r" d="M1216 498C1214 554 1176 596 1016 612" />
         </svg>
         <div className="abs scene"><div className="world">
-          <Gear label={gearLabel} className="gear" />
+          <Mechanism label={gearLabel} className="mech" />
           <div className="ringwrap" aria-hidden="true"><div className="orb"><div className="spin" ref={spinRef} /></div></div>
         </div></div>
         {/* the ring repeats these figures; screen readers get them once, here */}
@@ -244,13 +236,6 @@ export default function OrbitCardsHero({
           <span className="stack" aria-hidden="true"><i>{lucide(ICON.factory)}</i><i>{lucide(ICON.wrench)}</i><i>{lucide(ICON.shield)}</i><i className="more">+</i></span>
           <h4>{cardRight.title}</h4><p>{cardRight.text}</p>
         </div></div>
-
-        <div className="abs badge" aria-hidden="true">
-          <svg className="seal-ring" viewBox="0 0 104 104"><defs><path id="oh-circ" d="M52 52m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0" /></defs>
-            <circle cx="52" cy="52" r="51" fill="#fff" stroke="rgba(20,20,19,.12)" />
-            <text><textPath href="#oh-circ" textLength="262" lengthAdjust="spacing">{seal.repeat(2)}</textPath></text></svg>
-          <svg className="star" viewBox="-15 -15 30 30"><path d="M0-15C1-4 3-1.6 13 0C3 1.6 1 4 0 15C-1 4-3 1.6-13 0C-3-1.6-1-4 0-15Z" fill="#e30613" /></svg>
-        </div>
 
         <span className="abs tl-line corner" aria-hidden="true" />
         <p className="abs trusted corner">{trust}</p>

@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import EventSlider from "../../components/ui/EventSlider.jsx";
+import EventsHeroCarousel from "../../components/ui/EventsHeroCarousel.jsx";
+import { PHOTO_PLAN, eventPhotos } from "../../data/eventPhotos.js";
+import { SEASON_TOTAL } from "../../data/seasonStats.js";
 import Lost from "../Lost.jsx";
-import { useEventMedia } from "../../lib/useEventMedia.js";
+import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Footer, openContact } from "../../ui.jsx";
 import { EVENTS, BOARD, LEADS, ALUMNI, PARTNERS } from "../../data/chapterContent.js";
@@ -42,16 +45,40 @@ export function About() {
   );
 }
 
+/* the hero photos: one per event that has photos (its group photo, else its first pick), in this order */
+const HERO_ORDER = ["wellops", "drillnova", "robotics", "agentic", "mecareers", "geostrike", "w2r", "polymer", "ansys", "shape"];
+
 export function EventsPage() {
-  const { c } = useChapter();
-  const e = c.pages.events;
+  const { c, lang } = useChapter();
+  const e = c.pages.events, h = e.hero;
+  const media = useEventMedia();
   useTitle(e.title, c);
+  const slides = HERO_ORDER.map((id) => EVENTS.find((x) => x.id === id)).filter(Boolean).map((ev) => {
+    const pics = eventPhotos(mediaFor(media, ev), PHOTO_PLAN[ev.id]);
+    const pic = pics[pics.length - 1];
+    if (!pic) return null;
+    const v = eventView(ev, lang, c, media);
+    return { src: pic.thumbnailUrl.replace(/=s\d+$/, "=s2400"), title: v.title, kind: v.kind.toUpperCase(), date: v.month, place: h.place, href: v.href, onClick: link(v.href) };
+  }).filter(Boolean);
+  const stats = [
+    { value: String(EVENTS.length), label: h.stats.events },
+    { value: String(SEASON_TOTAL.reg), label: h.stats.reg },
+    { value: String(SEASON_TOTAL.acc), label: h.stats.acc },
+    { value: "100%", label: h.stats.verified },
+  ];
+  const browse = (ev) => { ev.preventDefault(); document.getElementById("all-events")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); };
   return (
     <>
       <ChapterNav />
       <main id="main">
-        <PageHead kicker={c.events.kicker} title={e.title} lead={e.lead} />
-        <div className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8"><Events events={EVENTS} /></div>
+        <EventsHeroCarousel slides={slides} kicker={h.kicker} title={h.title} emphasis={h.emphasis} after={h.after} lead={h.lead}
+          primary={{ label: h.browse, href: "#all-events", onClick: browse }}
+          secondary={{ label: h.verify, href: "/verify", onClick: link("/verify") }}
+          stats={stats} labels={{ region: h.region, prev: h.prev, next: h.next, show: h.show }} />
+        <div id="all-events" className="mx-auto max-w-[1240px] scroll-mt-24 px-5 pb-24 pt-14 sm:px-8">
+          <h2 className="display mb-8 text-[clamp(28px,3.4vw,42px)] leading-tight text-ink">{e.title}</h2>
+          <Events events={EVENTS} />
+        </div>
       </main>
       <Footer />
     </>

@@ -22,7 +22,7 @@ function publicOrigin() {
   const h = location.hostname;
   if (h === new URL(DEFAULT_SITE).hostname) return location.origin;
   if (h.endsWith(".vercel.app") || h === "localhost" || /^[\d.]+$/.test(h)) return ""; /* preview links, local runs */
-  return location.origin; /* e.g. https://imeche-asoiu.is-a.dev */
+  return location.origin; /* e.g. the chapter's own .org or .com domain */
 }
 export const SITE = String(envSite || publicOrigin() || DEFAULT_SITE).replace(/\/+$/, "");
 export const verifyUrl = (id) => `${SITE}/c/${id}`;

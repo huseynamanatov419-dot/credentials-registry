@@ -3,7 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { memoryRedis } from "./_store.mjs";
-import { driveConfig, slugOf, toItem } from "../api/_media.js";
+import { driveConfig, slugOf, toItem, isEventFolder } from "../api/_media.js";
+import { mediaFor } from "../src/lib/useEventMedia.js";
 import handler from "../api/media.js";
 
 const res = () => { const r = { headers: {}, code: 0, body: null }; r.setHeader = (k, v) => { r.headers[k] = v; }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; };
@@ -49,7 +50,7 @@ test("folders become events, files become thumbnails, and the store answers the 
 
 test("when Drive fails the last good answer is kept", async () => {
   const store = memoryRedis();
-  await store.set("cv:media:v2:last", { configured: true, media: { robotics: [toItem({ id: "x_123456789012", name: "a.png", mimeType: "image/png" })] } });
+  await store.set("cv:media:v3:last", { configured: true, media: { robotics: [toItem({ id: "x_123456789012", name: "a.png", mimeType: "image/png" })] } });
   const r = res();
   await handler(req, r, { config: () => ({ key: "k", root: ROOT }), redis: store, fetch: async () => ({ ok: false, status: 403 }) });
   assert.equal(r.code, 200);
@@ -68,4 +69,20 @@ test("Drive's own thumbnail link is used when it is a googleusercontent.com addr
   assert.equal(a.smallUrl, "https://lh3.googleusercontent.com/drive-storage/AbC123=s480");
   const b = toItem({ id: "imgB_1234567890", name: "b.jpg", mimeType: "image/jpeg", thumbnailLink: "https://evil.example/x=s220" });
   assert.match(b.thumbnailUrl, /^https:\/\/drive\.google\.com\/thumbnail/);
+});
+
+test("board meetings, member photos, info sessions and careers are never events", () => {
+  for (const n of ["IMechE new board member meeting photo", "IMechE new board member meeting video", "2026-2027 member photos", "Info session", "Career"])
+    assert.equal(isEventFolder(slugOf(n)), false, n);
+  for (const n of ["GeoStrike", "geostrike day 3", "f1 watch party", "Mechanical engineering bootcamp", "Robotics & Mechatronics", "Wellops: Subsurface to Surface"])
+    assert.equal(isEventFolder(slugOf(n)), true, n);
+});
+
+test("an event finds its folder by exact name, or by a shortened name that only one folder starts with", () => {
+  const media = { "robotics-&-mechatronics": [1], "geostrike": [2], "geostrike-day-5": [3], "ansys-software-engineering": [4] };
+  assert.deepEqual(mediaFor(media, { id: "x", driveFolder: "Robotics &..." }), [1]);
+  assert.deepEqual(mediaFor(media, { id: "x", driveFolder: "Ansys Software" }), [4]);
+  assert.deepEqual(mediaFor(media, { id: "geostrike" }), [2]);
+  assert.deepEqual(mediaFor(media, { id: "geostrike-day-5" }), [3]);
+  assert.deepEqual(mediaFor(media, { id: "geo" }), []);
 });

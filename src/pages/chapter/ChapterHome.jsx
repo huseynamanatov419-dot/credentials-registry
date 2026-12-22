@@ -4,7 +4,7 @@ import Mechanism from "../../components/ui/Mechanism.jsx";
 import OrbitCardsHero from "../../components/ui/OrbitCardsHero.jsx";
 import { Footer } from "../../ui.jsx";
 import VerifyForm from "../../components/VerifyForm.jsx";
-import { EVENTS, ORBIT } from "../../data/chapterContent.js";
+import { EVENTS, FEATURED_IDS, ORBIT } from "../../data/chapterContent.js";
 import { ChapterNav, Head, More, Events, SW, useChapter, link } from "./parts.jsx";
 
 function StatCard({ item, lang }) {
@@ -64,7 +64,7 @@ function OrbitHero() {
 }
 
 /* six cards in a 3 x 2 grid: the next two events, then the four most recent trainings */
-const FEATURED = EVENTS.slice(0, 6);
+const FEATURED = FEATURED_IDS.map((id) => EVENTS.find((e) => e.id === id)).filter(Boolean);
 
 export default function ChapterHome() {
   const { c } = useChapter();

@@ -31,6 +31,11 @@ export function toItem(f) {
   };
 }
 
+/* folders in the media root that are not events (board meetings, member portraits, info sessions, careers):
+   left out of the answer, so they can never show up as an event on the site */
+export const NOT_EVENTS = [/^imeche-new-board/, /^\d{4}-\d{4}-member/, /^info-session/, /^career$/];
+export const isEventFolder = (slug) => !NOT_EVENTS.some((re) => re.test(slug));
+
 /* a subfolder name as an event key: "Robotics", " robotics " and "ROBOTICS" all match /events/robotics */
 export const slugOf = (name) => String(name || "").trim().toLowerCase().replace(/\s+/g, "-").slice(0, 80);
 
@@ -59,7 +64,7 @@ async function list(cfg, q, fields, fetchImpl) {
 export async function readDrive(cfg, fetchImpl = fetch) {
   const folders = await list(cfg, `'${cfg.root}' in parents and mimeType='${FOLDER}' and trashed=false`, "id,name", fetchImpl);
   const media = {};
-  await Promise.all(folders.filter((f) => ID_OK.test(f.id)).map(async (f) => {
+  await Promise.all(folders.filter((f) => ID_OK.test(f.id) && isEventFolder(slugOf(f.name))).map(async (f) => {
     const files = await list(cfg, `'${f.id}' in parents and trashed=false and (mimeType contains 'image/' or mimeType contains 'video/')`, "id,name,mimeType,thumbnailLink", fetchImpl);
     const items = files.filter((x) => ID_OK.test(x.id)).map(toItem);
     if (items.length) media[slugOf(f.name)] = [...(media[slugOf(f.name)] || []), ...items];

@@ -102,6 +102,15 @@ export function eventView(e, lang, c, media = {}) {
   let stats;
   if (e.when === "upcoming") {
     stats = [{ value: month, label: st.date }, { value: st.soon, label: st.reg }, { value: st.baku, label: st.where }, { value: kind, label: st.format, restOnly: true }];
+  } else if (e.apps == null) {
+    /* an event without a registration count (a competition day, a social): date, photos, format, field */
+    const pics = mediaFor(media, e).filter((m) => !(PHOTO_PLAN[e.id]?.hide || []).includes(m.id)).length;
+    stats = [
+      { value: month, label: st.date },
+      { value: pics ? String(pics) : "—", label: st.photos },
+      { value: kind, label: st.format },
+      { value: (FIELDS[e.field] || {})[lang] || e.field, label: st.field, restOnly: true },
+    ];
   } else {
     const certs = e.grads ? Object.values(e.grads).reduce((x, y) => x + y, 0) : null;
     stats = [
@@ -136,17 +145,18 @@ export function Events({ events, limit, chips = true }) {
   const { c, lang } = useChapter();
   const media = useEventMedia();
   const [show, setShow] = useState("all");
-  /* the All / Upcoming / Past chips only appear once both kinds exist */
-  const both = events.some((e) => e.when === "upcoming") && events.some((e) => e.when === "past");
-  const list = events.filter((e) => show === "all" || e.when === show);
+  /* one chip per kind of event in the list (Training, Competition, Social, ...), shown once there are two kinds */
+  const kinds = [...new Set(events.map((e) => e.kind))];
+  const both = kinds.length > 1;
+  const list = events.filter((e) => show === "all" || e.kind === show);
   const shown = limit ? list.slice(0, limit) : list;
   const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}`, play: c.events.play };
   return (
     <>
-      {chips && both && <div role="group" aria-label={c.events.filter} className="inline-flex rounded-full border border-line bg-white/60 p-1">
-        {["all", "upcoming", "past"].map((k) => (
+      {chips && both && <div role="group" aria-label={c.events.filter} className="inline-flex max-w-full flex-wrap gap-0.5 rounded-[22px] border border-line bg-white/60 p-1">
+        {["all", ...kinds].map((k) => (
           <button key={k} type="button" aria-pressed={show === k} onClick={() => setShow(k)}
-            className={`h-9 rounded-full px-4 text-[13.5px] transition-colors ${show === k ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>{c.events[k]}</button>
+            className={`h-9 rounded-full px-4 text-[13.5px] transition-colors ${show === k ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>{k === "all" ? c.events.all : (KINDS[k] || {})[lang] || k}</button>
         ))}
       </div>}
       {!shown.length ? <p className="mt-8 text-[15px] text-muted">{c.events.empty}</p> : (

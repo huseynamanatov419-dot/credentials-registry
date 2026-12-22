@@ -124,7 +124,7 @@ export function EventDetail({ id }) {
             <div className="mt-8">
               {e.registry ? <a href="/verify" onClick={link("/verify")} className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[14.5px] font-semibold text-white transition-colors hover:bg-seal">
                   {d.registry}<ArrowRight size={17} strokeWidth={SW} aria-hidden /></a>
-                : <p className="text-[15px] text-muted">{d.noCert}</p>}
+                : e.kind === "training" ? <p className="text-[15px] text-muted">{d.noCert}</p> : null}
             </div>
           </div>
           <div>

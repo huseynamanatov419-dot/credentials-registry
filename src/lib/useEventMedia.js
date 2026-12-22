@@ -20,4 +20,10 @@ export function useEventMedia() {
 }
 
 /* the items for one event: its folder is named like its address (/events/<id>), or like its driveFolder */
-export const mediaFor = (media, e) => media[(e.driveFolder || e.id).toLowerCase()] || [];
+export function mediaFor(media, e) {
+  const want = String(e.driveFolder || e.id).trim().toLowerCase().replace(/\s+/g, "-").replace(/(\.\.\.|…)$/, "");
+  if (media[want]) return media[want];
+  /* a shortened name ("robotics-&", "ansys-software") still finds its folder, if only one folder starts with it */
+  const hits = Object.keys(media).filter((k) => k.startsWith(want));
+  return hits.length === 1 ? media[hits[0]] : [];
+}

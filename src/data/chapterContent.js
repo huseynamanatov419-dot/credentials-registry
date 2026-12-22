@@ -26,17 +26,35 @@ const SEASON = CATALOGUE.map((p) => ({
   field: p.field, apps: p.apps, grads: p.grads, accepted: p.accepted, cert: p.cert !== false,
   en: { title: p.title, text: p.summary }, az: { title: p.title, text: p.summary },
 }));
-export const EVENTS = [
-  ...SEASON,
+/* the chapter's other events, each with its own Drive folder. Text in [square brackets] is a stand-in:
+   replace it with the real date, speaker or partner when the PR team confirms it. */
+const OTHER = [
+  { id: "f1-watch-party", driveFolder: "f1-watch-party", when: "past", kind: "social", field: "community", date: "2026-12",
+    en: { title: "F1 Watch Party", text: "Members watched the race together on the big screen, with a quick talk on the engineering behind the cars. [Add the race and venue.]" },
+    az: { title: "F1 izləmə gecəsi", text: "Üzvlər yarışı böyük ekranda birlikdə izlədi, maşınların arxasındakı mühəndislik barədə qısa söhbət oldu. [Yarışı və məkanı əlavə edin.]" } },
+  { id: "geostrike-day-5", driveFolder: "geostrike-day-5", when: "past", kind: "competition", field: "energy", date: "2026-11",
+    en: { title: "GeoStrike · Day 5", text: "The final day of GeoStrike: teams presented their solutions to the jury. [Add the winners and jury.]" },
+    az: { title: "GeoStrike · 5-ci gün", text: "GeoStrike-ın son günü: komandalar həllərini münsiflərə təqdim etdi. [Qalibləri və münsifləri əlavə edin.]" } },
+  { id: "geostrike-day-3", driveFolder: "geostrike-day-3", when: "past", kind: "competition", field: "energy", date: "2026-11",
+    en: { title: "GeoStrike · Day 3", text: "Day three of GeoStrike: team work sessions with mentors. [Add the day's programme.]" },
+    az: { title: "GeoStrike · 3-cü gün", text: "GeoStrike-ın üçüncü günü: mentorlarla komanda işi. [Günün proqramını əlavə edin.]" } },
+  { id: "geostrike", driveFolder: "geostrike", when: "past", kind: "competition", field: "energy", date: "2026-11",
+    en: { title: "GeoStrike", text: "A multi-day geoscience and energy case competition run by the chapter. [Add the format, partner and prize.]" },
+    az: { title: "GeoStrike", text: "Bölmənin keçirdiyi çoxgünlük geoelm və enerji keys yarışı. [Formatı, tərəfdaşı və mükafatı əlavə edin.]" } },
 ];
+export const EVENTS = [...OTHER, ...SEASON];
+/* the six cards on the home page */
+export const FEATURED_IDS = ["wellops", "robotics", "drillnova", "agentic", "geostrike", "f1-watch-party"];
 export const FIELDS = {
   energy: { en: "Energy", az: "Enerji" }, mechatronics: { en: "Mechatronics", az: "Mexatronika" }, simulation: { en: "Simulation", az: "Simulyasiya" },
   materials: { en: "Materials", az: "Materiallar" }, ai: { en: "AI", az: "Süni intellekt" }, careers: { en: "Careers", az: "Karyera" },
   visit: { en: "Industry", az: "Sənaye" }, competition: { en: "Design", az: "Dizayn" }, workshop: { en: "Hands-on", az: "Praktika" },
+  community: { en: "Community", az: "İcma" },
 };
 export const KINDS = {
-  workshop: { en: "Workshop", az: "Seminar" }, visit: { en: "Site visit", az: "Sahə səfəri" },
+  workshop: { en: "Workshop", az: "Praktik məşğələ" }, visit: { en: "Site visit", az: "Sahə səfəri" },
   competition: { en: "Competition", az: "Yarış" }, training: { en: "Training", az: "Təlim" },
+  seminar: { en: "Seminar", az: "Seminar" }, social: { en: "Social", az: "Sosial" },
 };
 
 /* --- the board: photo = path under /public, or null for the monochrome placeholder --- */
@@ -111,7 +129,7 @@ export const CHAPTER = {
       kicker: "Events & projects", title: "What we run.", all: "All", upcoming: "Upcoming", past: "Past", seeAll: "All events",
       placeholder: "Placeholder", cert: "Certificates in the registry", empty: "No events in this list yet.", filter: "Show events",
       more: "Know more", prev: "Previous picture", next: "Next picture", picture: "Picture", play: "Play video",
-      stat: { apps: "Registrations", certs: "Certificates", rate: "Completed", field: "Field", accepted: "Accepted", date: "Date", format: "Format", reg: "Registration", soon: "Soon", where: "Where", baku: "Baku", pending: "Pending" },
+      stat: { apps: "Registrations", certs: "Certificates", rate: "Completed", field: "Field", accepted: "Accepted", photos: "Photos", date: "Date", format: "Format", reg: "Registration", soon: "Soon", where: "Where", baku: "Baku", pending: "Pending" },
       detail: { back: "All events", figures: "Figures", gallery: "Photographs", registry: "Find a certificate from this programme", noCert: "This programme gives no certificate.", soon: "Date, place and registration link will appear here.", drawn: "Event photographs will be added here." },
     },
     registry: {
@@ -172,7 +190,7 @@ export const CHAPTER = {
     events: {
       kicker: "Tədbirlər və layihələr", title: "Nə edirik.", all: "Hamısı", upcoming: "Qarşıdakı", past: "Keçmiş", seeAll: "Bütün tədbirlər",
       more: "Ətraflı", prev: "Əvvəlki şəkil", next: "Növbəti şəkil", picture: "Şəkil", play: "Videonu aç",
-      stat: { apps: "Qeydiyyat", certs: "Sertifikat", rate: "Tamamlama", field: "Sahə", accepted: "Qəbul", date: "Tarix", format: "Format", reg: "Qeydiyyat", soon: "Tezliklə", where: "Yer", baku: "Bakı", pending: "Gözlənilir" },
+      stat: { apps: "Qeydiyyat", certs: "Sertifikat", rate: "Tamamlama", field: "Sahə", accepted: "Qəbul", photos: "Foto", date: "Tarix", format: "Format", reg: "Qeydiyyat", soon: "Tezliklə", where: "Yer", baku: "Bakı", pending: "Gözlənilir" },
       detail: { back: "Bütün tədbirlər", figures: "Rəqəmlər", gallery: "Fotoşəkillər", registry: "Bu proqramın sertifikatını tap", noCert: "Bu proqram sertifikat vermir.", soon: "Tarix, yer və qeydiyyat linki burada görünəcək.", drawn: "Tədbir fotoşəkilləri bura əlavə olunacaq." },
       placeholder: "Yer tutucu", cert: "Sertifikatları reyestrdədir", empty: "Bu siyahıda hələ tədbir yoxdur.", filter: "Tədbirləri göstər",
     },

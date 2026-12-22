@@ -4,9 +4,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Factory, Menu, Trophy, UserRound, Wrench, X } from "lucide-react";
 import { useApp, go } from "../../store.jsx";
-import { Logo, LangSwitch, LinkedInIcon, InstagramIcon, openContact } from "../../ui.jsx";
-import FeedbackDialog from "../../components/FeedbackDialog.jsx";
-import { BRAND } from "../../core/brand.js";
+import { Logo, LangSwitch } from "../../ui.jsx";
 import { CHAPTER, KINDS } from "../../data/chapterContent.js";
 
 export const SW = 1.5; /* Lucide stroke width across the chapter site */
@@ -64,57 +62,6 @@ export function ChapterNav() {
       )}
     </header>
   );
-}
-
-/* the chapter's own footer: address, contact, pages, and what the registry and the museum show */
-export function ChapterFooter() {
-  const { c } = useChapter();
-  const f = c.home.foot;
-  const pages = [["/about", c.nav.about], ["/events", c.nav.events], ["/board", c.nav.board], ["/verify", c.foot.registry], ["/museum", f.museum]];
-  const socials = [["LinkedIn", BRAND.links.linkedin, LinkedInIcon], ["Instagram", BRAND.links.instagram, InstagramIcon]].filter(([, u]) => u);
-  return (
-    <footer className="no-print border-t border-line">
-      <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
-        <div>
-          <Logo />
-          <p className="mt-5 max-w-[300px] text-[14px] leading-relaxed text-muted">{c.home.trust}</p>
-        </div>
-        <div>
-          <h2 className="font-mono text-[11.5px] tracking-[0.12em] text-faint">{f.address}</h2>
-          <address className="mt-4 text-[14.5px] not-italic leading-relaxed text-ink">{f.addr.map((l) => <span key={l} className="block">{l}</span>)}</address>
-        </div>
-        <div>
-          <h2 className="font-mono text-[11.5px] tracking-[0.12em] text-faint">{f.contact}</h2>
-          {BRAND.email ? <a href={`mailto:${BRAND.email}`} className="link-u mt-4 inline-block text-[14.5px]">{BRAND.email}</a>
-            : <p className="mt-4 text-[14.5px] text-faint">{f.email}</p>}
-          <ul className="mt-4 flex gap-2">
-            {socials.map(([n, u, Icon]) => (
-              <li key={n}><a href={u} target="_blank" rel="noreferrer" aria-label={n} className="grid h-10 w-10 place-items-center rounded-full border border-line bg-raised text-ink transition-colors hover:border-ink"><Icon /></a></li>
-            ))}
-          </ul>
-          <button type="button" onClick={openContact} className="link-u mt-4 text-[14px] text-ink">{f.write}</button>
-        </div>
-        <nav aria-label={f.pages}>
-          <h2 className="font-mono text-[11.5px] tracking-[0.12em] text-faint">{f.pages}</h2>
-          <ul className="mt-4 space-y-2 text-[14.5px]">
-            {pages.map(([to, label]) => <li key={to}><a href={to} onClick={link(to)} className="link-u text-ink">{label}</a></li>)}
-          </ul>
-        </nav>
-      </div>
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-3 border-t border-line px-5 py-6 text-[12.5px] text-muted sm:px-8 md:flex-row md:items-start md:justify-between">
-        <span>© 2026 {c.title}</span>
-        <p className="max-w-[620px] leading-relaxed">{f.notice}</p>
-      </div>
-      <FeedbackMount />
-    </footer>
-  );
-}
-
-/* the contact dialog lives in the registry footer; the chapter footer mounts its own copy */
-function FeedbackMount() {
-  const [open, setOpen] = useState(false);
-  useEffect(() => { const h = () => setOpen(true); addEventListener("cv:contact", h); return () => removeEventListener("cv:contact", h); }, []);
-  return <FeedbackDialog open={open} onClose={() => setOpen(false)} />;
 }
 
 /* a section opening: a short mono kicker, then the Lora heading */

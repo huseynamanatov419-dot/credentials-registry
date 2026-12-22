@@ -58,8 +58,6 @@ const css =
   ".emc-div{background:rgba(255,255,255,.26)}" +
   ".emc-frame{position:absolute;left:0;top:0;overflow:hidden;background:#141413;z-index:0}" +
   ".emc-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;user-select:none;-webkit-user-drag:none}" +
-  ".emc-rot{overflow:hidden;container-type:size}" +
-  ".emc-rot img{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;max-width:none;object-fit:cover;object-position:22% 50%;transform:translate(-50%,-50%) rotate(90deg);user-select:none;-webkit-user-drag:none}" +
   ".emc-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(14,14,13,.6) 0%,rgba(14,14,13,0) 32%,rgba(14,14,13,0) 56%,rgba(14,14,13,.78) 100%)}" +
   ".emc-ctl{position:absolute;inset:0;pointer-events:none}" +
   ".emc-arrow{position:absolute;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(20,20,19,.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;transition:background-color .2s}" +
@@ -295,17 +293,9 @@ export default function EventMorphCard({
       {/* live layers */}
       <div className="emc-frame" ref={(el) => { L.frame = el; }}>
         {scenes.map((sc, j) => (
-          sc.rot ? (
-            /* a photo whose Drive preview is sideways: the wrapper slides, the picture inside is turned upright */
-            <span key={j} ref={(el) => { L.slides[j] = el; }} className="emc-slide emc-rot" aria-hidden={j === current ? undefined : true}>
-              <img src={sc.src} alt={j === current ? sc.alt : ""} referrerPolicy={sc.remote ? "no-referrer" : undefined}
-                width={1536} height={1024} loading="lazy" decoding="async" draggable={false} />
-            </span>
-          ) : (
           <img key={j} ref={(el) => { L.slides[j] = el; }} className="emc-slide" src={sc.src} alt={j === current ? sc.alt : ""} referrerPolicy={sc.remote ? "no-referrer" : undefined}
             aria-hidden={j === current ? undefined : true} width={1536} height={1024} loading="lazy" decoding="async" draggable={false}
             style={{ maxWidth: "none", width: "100%", height: "100%" }} />
-          )
         ))}
         <div className="emc-scrim" ref={(el) => { L.scrim = el; }} />
         <div className="emc-ctl" ref={(el) => { L.ctl = el; }} style={{ opacity: 0 }}>

@@ -34,7 +34,7 @@ export default function EventSlider({ scenes, labels, playLabel, showCount = tru
   };
   const s = scenes[Math.min(shown, n - 1)];
   if (!s) return null;
-  const portrait = tall[shown] || s.rot;
+  const portrait = tall[shown];
   const pad = (x) => String(x).padStart(2, "0");
 
   return (
@@ -42,19 +42,11 @@ export default function EventSlider({ scenes, labels, playLabel, showCount = tru
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { const d = e.changedTouches[0].clientX - (touch.current ?? 0); touch.current = null; if (Math.abs(d) > 40) show(idx + (d < 0 ? 1 : -1)); }}>
       <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] border border-line bg-[#141413]">
-        {portrait && <img src={s.small || s.src} alt="" aria-hidden referrerPolicy="no-referrer"
+        {portrait && <img src={s.src} alt="" aria-hidden referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl" />}
-        {s.rot ? (
-          /* a photo whose Drive preview is sideways, turned upright and shown whole */
-          <span className="absolute inset-0 [container-type:size]">
-            <img key={shown} src={s.src} alt={s.alt} width="1600" height="1200" referrerPolicy="no-referrer" decoding="async"
-              className={`absolute left-1/2 top-1/2 h-[100cqw] w-[100cqh] max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90 object-contain transition-opacity duration-200 ease-out ${fading ? "opacity-0" : "opacity-100"}`} />
-          </span>
-        ) : (
         <img key={shown} src={s.src} alt={s.alt} width="1600" height="1200" referrerPolicy="no-referrer" decoding="async"
           onLoad={(e) => { const im = e.currentTarget; if (im.naturalHeight > im.naturalWidth * 1.02) setTall((m) => (m[shown] ? m : { ...m, [shown]: true })); }}
           className={`relative block h-full w-full transition-opacity duration-200 ease-out ${fading ? "opacity-0" : "opacity-100"} ${portrait ? "object-contain" : "object-cover object-[50%_22%]"}`} />
-        )}
         {s.video && s.view && (
           <a href={s.view} target="_blank" rel="noopener noreferrer" aria-label={playLabel}
             className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-seal text-white shadow-lg transition-transform hover:scale-105">

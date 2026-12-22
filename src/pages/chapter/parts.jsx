@@ -113,13 +113,13 @@ export function eventView(e, lang, c, media = {}) {
   }
   /* Drive photos and videos first, then photos written into the content, then the empty slots */
   const plan = PHOTO_PLAN[e.id] || {};
-  const hidden = new Set(plan.hide || []), rotated = new Set(plan.rot || []);
+  const hidden = new Set(plan.hide || []);
   const drive = mediaFor(media, e).filter((m) => !hidden.has(m.id));
   /* the group photo always closes the gallery */
   const gi = plan.group ? drive.findIndex((m) => m.id === plan.group) : -1;
   if (gi >= 0) drive.push(drive.splice(gi, 1)[0]);
   const scenes = drive.length
-    ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.smallUrl || m.thumbnailUrl, rot: rotated.has(m.id), alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
+    ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.smallUrl || m.thumbnailUrl, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
     : (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
   /* a card shows at most CARD_MAX pictures, photos before videos; the event page shows them all */
   let cardScenes = scenes;

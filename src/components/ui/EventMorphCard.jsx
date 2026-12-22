@@ -66,6 +66,9 @@ const css =
   ".emc-dot{width:18px;height:18px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}" +
   ".emc-dot::before{content:'';width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.45);transition:background-color .3s,width .3s}" +
   ".emc-dot[aria-current=true]::before{background:#e30613;width:14px}" +
+  ".emc-count{position:absolute;right:10px;top:10px;padding:4px 9px;border-radius:999px;background:rgba(20,20,19,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em}" +
+  ".emc-play{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:999px;background:rgba(227,6,19,.92);display:grid;place-items:center;color:#fff;box-shadow:0 10px 24px -10px rgba(20,20,19,.6);transition:transform .2s}" +
+  ".emc-play:hover{transform:scale(1.06)}.emc-play svg{width:20px;height:20px;margin-left:3px}" +
   ".emc-btn{position:absolute;left:0;top:0;border:0;padding:0;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;display:grid;place-items:center;overflow:hidden;background:none;z-index:3;text-decoration:none}" +
   ".emc-btn>.emc-glass{position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 0 1px 0 rgba(255,255,255,.3);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}" +
   ".emc-btn>.emc-solid{position:absolute;inset:0;border-radius:inherit;background:#141413;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}" +
@@ -81,7 +84,7 @@ const ArrowUR = () => <svg viewBox="0 0 12 12" fill="none" stroke="currentColor"
 export default function EventMorphCard({
   title, kicker, synopsis, stats = [], scenes = [], moreLabel, href, onMore,
   labels = { prev: "Previous picture", next: "Next picture", show: (i, n) => `Picture ${i} of ${n}` },
-  open, width = "100%", height = "500px", className,
+  open, width = "100%", height = "500px", className, showCount = false,
 }) {
   const cardRef = useRef(null), ghostA = useRef(null), ghostB = useRef(null);
   const live = useRef({ frame: null, scrim: null, ctl: null, title: null, author: null, btn: null, btnShadow: null, glass: null, solid: null, labelL: null, labelD: null, syn: null, slides: [], stats: [], dividers: [] });
@@ -290,7 +293,7 @@ export default function EventMorphCard({
       {/* live layers */}
       <div className="emc-frame" ref={(el) => { L.frame = el; }}>
         {scenes.map((sc, j) => (
-          <img key={j} ref={(el) => { L.slides[j] = el; }} className="emc-slide" src={sc.src} alt={j === current ? sc.alt : ""}
+          <img key={j} ref={(el) => { L.slides[j] = el; }} className="emc-slide" src={sc.src} alt={j === current ? sc.alt : ""} referrerPolicy={sc.remote ? "no-referrer" : undefined}
             aria-hidden={j === current ? undefined : true} width={1536} height={1024} loading="lazy" decoding="async" draggable={false}
             style={{ maxWidth: "none", width: "100%", height: "100%" }} />
         ))}
@@ -302,9 +305,15 @@ export default function EventMorphCard({
           <button type="button" className="emc-arrow" style={{ right: 10 }} aria-label={labels.next} onClick={() => go(1)} onPointerUp={stop}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
           </button>
-          <div className="emc-dots">
+          {showCount && n > 1 ? <span className="emc-count" aria-hidden="true">{current + 1} / {n}</span> : null}
+          {scenes[current] && scenes[current].video && scenes[current].view ? (
+            <a className="emc-play" href={scenes[current].view} target="_blank" rel="noopener noreferrer" aria-label={labels.play || "Play video"} onPointerUp={stop}>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
+            </a>
+          ) : null}
+          {n <= 10 && <div className="emc-dots">
             {scenes.map((_, j) => <button key={j} type="button" className="emc-dot" aria-label={labels.show(j + 1, n)} aria-current={j === current ? "true" : "false"} onClick={() => goTo(j)} onPointerUp={stop} />)}
-          </div>
+          </div>}
         </div>
       </div>
 

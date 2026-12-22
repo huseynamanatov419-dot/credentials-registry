@@ -111,7 +111,7 @@ export const CHAPTER = {
     events: {
       kicker: "Events & projects", title: "What we run.", all: "All", upcoming: "Upcoming", past: "Past", seeAll: "All events",
       placeholder: "Placeholder", cert: "Certificates in the registry", empty: "No events in this list yet.", filter: "Show events",
-      more: "Know more", prev: "Previous picture", next: "Next picture", picture: "Picture",
+      more: "Know more", prev: "Previous picture", next: "Next picture", picture: "Picture", play: "Play video",
       stat: { apps: "Registrations", certs: "Certificates", rate: "Completed", field: "Field", accepted: "Accepted", date: "Date", format: "Format", reg: "Registration", soon: "Soon", where: "Where", baku: "Baku", pending: "Pending" },
       detail: { back: "All events", figures: "Figures", gallery: "Drawings", registry: "Find a certificate from this programme", noCert: "This programme gives no certificate.", soon: "Date, place and registration link will appear here.", drawn: "Event photographs will be added here." },
     },
@@ -172,7 +172,7 @@ export const CHAPTER = {
     },
     events: {
       kicker: "Tədbirlər və layihələr", title: "Nə edirik.", all: "Hamısı", upcoming: "Qarşıdakı", past: "Keçmiş", seeAll: "Bütün tədbirlər",
-      more: "Ətraflı", prev: "Əvvəlki şəkil", next: "Növbəti şəkil", picture: "Şəkil",
+      more: "Ətraflı", prev: "Əvvəlki şəkil", next: "Növbəti şəkil", picture: "Şəkil", play: "Videonu aç",
       stat: { apps: "Qeydiyyat", certs: "Sertifikat", rate: "Tamamlama", field: "Sahə", accepted: "Qəbul", date: "Tarix", format: "Format", reg: "Qeydiyyat", soon: "Tezliklə", where: "Yer", baku: "Bakı", pending: "Gözlənilir" },
       detail: { back: "Bütün tədbirlər", figures: "Rəqəmlər", gallery: "Çertyojlar", registry: "Bu proqramın sertifikatını tap", noCert: "Bu proqram sertifikat vermir.", soon: "Tarix, yer və qeydiyyat linki burada görünəcək.", drawn: "Tədbir fotoşəkilləri bura əlavə olunacaq." },
       placeholder: "Yer tutucu", cert: "Sertifikatları reyestrdədir", empty: "Bu siyahıda hələ tədbir yoxdur.", filter: "Tədbirləri göstər",

@@ -254,7 +254,5 @@ body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), 
 @keyframes orbit-rev { to { transform: rotate(-360deg); } }
 .orbit-ring { animation: orbit 46s linear infinite; }
 .orbit-card { animation: orbit-rev 46s linear infinite; }
-.gear-spin { animation: orbit 90s linear infinite; transform-origin: 50% 50%; transform-box: view-box; }
 .seal-spin { animation: orbit 30s linear infinite; transform-origin: 50% 50%; }
 .orbit-stage:hover .orbit-ring, .orbit-stage:hover .orbit-card, .orbit-stage:focus-within .orbit-ring, .orbit-stage:focus-within .orbit-card { animation-play-state: paused; }
-.mech-spin { animation: orbit linear infinite; transform-box: fill-box; transform-origin: center; }

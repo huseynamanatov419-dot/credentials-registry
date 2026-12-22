@@ -1,7 +1,7 @@
 import { useId } from "react";
 /* The centre of the home hero: a gear train over a camshaft, drawn as a technical sheet in the site's
-   colours (white parts, carbon lines, red centre lines and call-outs). The gears share one module, so their
-   teeth mesh; each turns at the speed its tooth count gives it, in the right direction. */
+   colours (white parts, carbon lines, red centre lines and call-outs). The gears share one module and are
+   turned so their teeth mesh; the drawing stands still. */
 
 const M = 5; /* module: one value for every gear, so the teeth mesh */
 const pitchR = (z) => (M * z) / 2;
@@ -36,15 +36,14 @@ function build() {
   return g;
 }
 const GEARS = build();
-const BASE_TURN = 70; /* seconds for one turn of the 44-tooth gear */
 
-function GearPart({ z, x, y, off, dir, uid }) {
+function GearPart({ z, x, y, off, uid }) {
   const R = pitchR(z), ri = R - 1.25 * M, rim = ri - 7, hub = Math.max(14, R * 0.26), holes = z >= 30 ? 6 : z >= 18 ? 5 : 0;
   const hr = (rim - hub) * 0.32, hc = (rim + hub) / 2;
   return (
     <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
       <circle r={R} fill="none" stroke="#e30613" strokeWidth="0.7" strokeDasharray="6 3 1.5 3" opacity="0.7" />
-      <g className="mech-spin" style={{ animationDuration: `${(BASE_TURN * z) / 44}s`, animationDirection: dir > 0 ? "normal" : "reverse" }}>
+      <g>
         <g transform={`rotate(${off.toFixed(2)})`}>
           <path d={teeth(z)} fill={`url(#${uid}metal)`} stroke="#141413" strokeWidth="1.2" strokeLinejoin="round" />
           <circle r={rim} fill="none" stroke="#141413" strokeWidth="1" />

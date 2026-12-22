@@ -27,31 +27,15 @@ const CSS = `
 .oh .ver i svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .oh :focus-visible{outline:2px solid #b8050f;outline-offset:3px}
 
-/* centre: the gear in its ring of panels */
-.oh .scene{left:0;top:0;width:${STAGE_W}px;height:${STAGE_H}px;perspective:1980px;perspective-origin:907px 690px;pointer-events:none}
-.oh .world{position:absolute;inset:0;transform-style:preserve-3d}
-.oh .mech{position:absolute;left:359px;top:422px;width:720px;transform:translateZ(0)}
-.oh .ringwrap{position:absolute;left:724px;top:632px;width:0;height:0;transform-style:preserve-3d}
-.oh .orb{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(15.7deg) rotateZ(-2.8deg)}
-.oh .spin,.oh .pnl{position:absolute;left:0;top:0;transform-style:preserve-3d}
-.oh .path{position:absolute;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(20,20,19,.18);clip-path:inset(0 0 50% 0)}
-.oh .st{position:absolute;overflow:hidden;transition:opacity .5s}
-.oh .pn{position:absolute;left:0;top:0;border-radius:14px;overflow:hidden}
-.oh .pn.card,.oh .pn.glass{background:linear-gradient(100deg,#f4f4f2,#ffffff 42%,#ececea);box-shadow:inset 0 0 0 1px #fff,inset 0 -14px 24px rgba(0,0,0,.04)}
-.oh .pn.grid{background-color:#fff;background-image:linear-gradient(rgba(20,20,19,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,19,.09) 1px,transparent 1px);background-size:14px 14px;box-shadow:inset 0 0 0 1px rgba(20,20,19,.12)}
-.oh .pn.grid::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:1.5px solid #e30613}
-.oh .pn.carbon{background:linear-gradient(90deg,#141413,#4a4a48 65%,#8f8f8b)}
-.oh .pn.carbon::after{content:"";position:absolute;left:14px;right:14px;top:50%;height:1px;background:repeating-linear-gradient(90deg,#e30613 0 10px,transparent 10px 14px,#e30613 14px 16px,transparent 16px 20px)}
-.oh .pn .ct{position:absolute;inset:0;transition:opacity .35s}
-.oh .bk .pn .ct{opacity:0}
-.oh .bk .pn,.oh .bk .pn.grid,.oh .bk .pn.carbon{background:#cfcfcc!important;box-shadow:none}
-.oh .bk .pn::after{display:none}
-.oh .pn i{position:absolute;left:18px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:8px;display:grid;place-items:center}
-.oh .pn i svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.oh .pn i.r{background:#e30613}.oh .pn i.k{background:#141413}
-.oh .pn b{position:absolute;left:56px;font-family:var(--font-mono);font-size:18px;font-weight:500;letter-spacing:-.02em;color:#141413;line-height:20px;white-space:nowrap}
-.oh .pn small{position:absolute;left:56px;font-size:10.6px;color:#4a4a48;white-space:nowrap}
-
+/* centre: the gear train, with the figure cards travelling round it on a flat ellipse */
+.oh .mech{left:359px;top:422px;width:720px;z-index:2}
+.oh .orbit-line{left:0;top:0;width:${STAGE_W}px;height:${STAGE_H}px;pointer-events:none;z-index:1}
+.oh .ocard{left:0;top:0;width:176px;height:64px;margin:-32px 0 0 -88px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(20,20,19,.07),0 18px 34px -20px rgba(20,20,19,.45);will-change:transform}
+.oh .ocard i{position:absolute;left:14px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:9px;display:grid;place-items:center}
+.oh .ocard i svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.oh .ocard i.r{background:#e30613}.oh .ocard i.k{background:#141413}
+.oh .ocard b{position:absolute;left:54px;top:12px;font-family:var(--font-mono);font-size:17px;font-weight:500;letter-spacing:-.02em;color:#141413;line-height:20px;white-space:nowrap}
+.oh .ocard small{position:absolute;left:54px;top:35px;font-size:11px;color:#4a4a48;white-space:nowrap}
 .oh .lines{left:0;top:0;width:${STAGE_W}px;height:${STAGE_H}px;pointer-events:none;overflow:visible}
 .oh .lines path{fill:none;stroke:#b3b3ae;stroke-width:1.1}
 .oh .lines .pulse{stroke:#e30613;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:26 600;animation:oh-pulse 5.5s cubic-bezier(.45,0,.3,1) 2.6s infinite both}
@@ -90,7 +74,6 @@ const CSS = `
 @keyframes oh-twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.78) rotate(45deg)}}
 @keyframes oh-eq{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
 @keyframes oh-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-@keyframes oh-ringin{from{transform:translateY(60px) scale(.72)}to{transform:none}}
 @keyframes oh-facein{from{opacity:0}to{opacity:1}}
 
 .oh .h1 .l1{animation:oh-rise 1s cubic-bezier(.2,.8,.2,1) .15s both}
@@ -99,8 +82,7 @@ const CSS = `
 .oh .go{animation:oh-rise .8s cubic-bezier(.2,.8,.2,1) .68s both}
 .oh .ver{animation:oh-rise .8s cubic-bezier(.2,.8,.2,1) .76s both}
 .oh .mech{animation:oh-gear 1.5s cubic-bezier(.2,.8,.2,1) .4s both}
-.oh .ringwrap{animation:oh-ringin 1.8s cubic-bezier(.2,.8,.2,1) .7s both}
-.oh .st,.oh .path{animation:oh-facein 1.2s ease .9s both}
+.oh .orbit-line,.oh .ocards{animation:oh-facein 1.2s ease .9s both}
 .oh .cardL{animation:oh-popL 1.1s cubic-bezier(.2,1.25,.35,1) 1.05s both}
 .oh .cardR{animation:oh-popR 1.1s cubic-bezier(.2,1.25,.35,1) 1.2s both}
 .oh .cardL .float{animation:oh-floatA 6s ease-in-out 2.2s infinite}
@@ -123,24 +105,10 @@ const ICON = {
   globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
 };
-const svg = (body) => `<svg viewBox="0 0 24 24">${body}</svg>`;
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-
-/* [angle, arc, y, height, kind, stat index] — the six figures sit on cards, the rest are drawing sheets */
-const PANELS = [
-  [-18.1, 33.5, -34.3, 84.2, "card", 0], [-4.9, 29.2, 102, 74.5, "card", 1], [47.3, 38.9, 43.6, 74.1, "card", 3],
-  [-41.5, 29.6, 86.4, 89.7, "grid"], [44.3, 29, 157.6, 75.6, "carbon"],
-  [-103.8, 26, -30, 92, "card", 2], [112.6, 20.8, -22, 90, "carbon"], [-105.2, 21, 90.9, 73, "grid"],
-  [-127.3, 16, 72.5, 78, "glass"], [115.5, 31, 120, 70, "card", 4], [150, 28, -30, 92, "card", 5],
-  [178, 26, 70, 84, "grid"], [-150, 22, -25, 100, "glass"], [-175, 18, 150, 50, "glass"],
-];
+/* the six figures: which colour and icon each one gets */
 const STAT_LOOK = [["r", "users"], ["k", "wrench"], ["k", "factory"], ["r", "shield"], ["k", "globe"], ["r", "pin"]];
-
-function panelHtml(kind, stat, W, H) {
-  if (kind !== "card" || !stat) return `<div class="pn ${kind}" style="width:${W}px;height:${H}px"></div>`;
-  return `<div class="pn card" style="width:${W}px;height:${H}px"><div class="ct"><i class="${stat.tone}">${svg(ICON[stat.icon])}</i>`
-    + `<b style="top:${H / 2 - 21}px">${esc(stat.value)}</b><small style="top:${H / 2 + 4}px">${esc(stat.label)}</small></div></div>`;
-}
+/* the ellipse the cards travel on, in stage pixels */
+const OX = 724, OY = 604, RX = 400, RY = 132;
 
 const Arrow = ({ d }) => (
   <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -149,11 +117,10 @@ const lucide = (body) => <svg viewBox="0 0 24 24" aria-hidden="true" dangerously
 
 export default function OrbitCardsHero({
   line1, line2, lead, primary, secondary, onNavigate,
-  stats = [], cardLeft, cardRight, trust, mark, gearLabel, ringSeconds = 46,
+  stats = [], cardLeft, cardRight, trust, mark, gearLabel, ringSeconds = 90,
 }) {
   const root = useRef(null);
-  const spinRef = useRef(null);
-  const statKey = stats.map((s) => s.value + s.label).join("|");
+  const cardRefs = useRef([]);
 
   // scale the stage to the section's width
   useLayoutEffect(() => {
@@ -163,47 +130,29 @@ export default function OrbitCardsHero({
     return () => ro.disconnect();
   }, []);
 
-  // the ring: each panel is cut into thin vertical strips set on a cylinder of radius R, so it bends;
-  // panels turned away from the viewer go grey and hide their content
+  // the cards travel slowly round the gear train; every card stays upright and readable, the far side of the
+  // ellipse goes a little smaller and lighter, but never under the drawing; pointing at a card stops the turn
   useLayoutEffect(() => {
-    const rootEl = root.current, spin = spinRef.current;
+    const rootEl = root.current;
     const still = navigator.webdriver || /[?&]still/.test(location.search) || matchMedia("(prefers-reduced-motion: reduce)").matches;
     rootEl.classList.toggle("still", still);
-    const R = 339, MAXSTEP = 3.4, SPEED = 360 / ringSeconds, rad = Math.PI / 180;
-    spin.innerHTML = "";
-    spin.parentNode.querySelector(".path")?.remove();
-    const path = document.createElement("div");
-    path.className = "path";
-    path.style.cssText = `width:${2 * (R + 3)}px;height:${2 * (R + 3)}px;left:${-(R + 3)}px;top:${-(R + 3)}px;transform:translateY(-52px) rotateX(90deg)`;
-    spin.parentNode.insertBefore(path, spin);
-    const panels = PANELS.map(([phi, arc, y, H, kind, si]) => {
-      const n = Math.ceil(arc / MAXSTEP), d = arc / n, W = R * arc * rad, slice = W / n, chord = 2 * R * Math.sin((d * rad) / 2) + 1.2;
-      const st = si == null ? null : stats[si] && { ...stats[si], tone: STAT_LOOK[si][0], icon: STAT_LOOK[si][1] };
-      const inner = panelHtml(kind, st, W.toFixed(1), H);
-      const el = document.createElement("div");
-      el.className = "pnl";
-      let html = "";
-      for (let i = 0; i < n; i++) {
-        const a = phi - arc / 2 + d * (i + 0.5);
-        html += `<div class="st" style="width:${chord.toFixed(2)}px;height:${H}px;left:${(-chord / 2).toFixed(2)}px;top:${y - H / 2}px;transform:rotateY(${a.toFixed(3)}deg) translateZ(${(R * Math.cos((d * rad) / 2)).toFixed(2)}px)">`
-          + `<div style="position:absolute;top:0;left:${(-(i * slice) - (chord - slice) / 2).toFixed(2)}px">${inner}</div></div>`;
-      }
-      el.innerHTML = html;
-      spin.appendChild(el);
-      return { el, phi, back: null };
+    const cards = cardRefs.current.filter(Boolean), n = cards.length, speed = 360 / ringSeconds;
+    const place = (deg) => cards.forEach((el, i) => {
+      const a = ((deg + (i * 360) / n + 90) * Math.PI) / 180, depth = Math.sin(a); /* 1 = nearest */
+      const k = (depth + 1) / 2, sc = 0.84 + 0.16 * k;
+      el.style.transform = `translate(${(OX + RX * Math.cos(a)).toFixed(1)}px,${(OY + RY * depth).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+      el.style.zIndex = String(depth > 0 ? 4 : 3); /* always above the drawing, nearer ones on top */
+      el.style.opacity = (0.82 + 0.18 * k).toFixed(3);
     });
-    const place = (a) => {
-      spin.style.transform = `rotateY(${a.toFixed(2)}deg)`;
-      panels.forEach((p) => { const b = Math.cos(((p.phi + a) * Math.PI) / 180) < 0.02; if (b !== p.back) { p.back = b; p.el.classList.toggle("bk", b); } });
-    };
     place(0);
-    if (still) return () => path.remove();
-    let raf = 0;
-    const t0 = performance.now();
-    const f = (now) => { place(((now - t0) / 1000) * SPEED); raf = requestAnimationFrame(f); };
-    f(t0);
-    return () => { cancelAnimationFrame(raf); path.remove(); };
-  }, [ringSeconds, statKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (still) return undefined;
+    let raf = 0, angle = 0, last = performance.now(), paused = false;
+    const over = () => { paused = true; }, out = () => { paused = false; };
+    cards.forEach((el) => { el.addEventListener("pointerenter", over); el.addEventListener("pointerleave", out); });
+    const f = (now) => { const dt = Math.min((now - last) / 1000, 0.1); last = now; if (!paused) { angle += dt * speed; place(angle); } raf = requestAnimationFrame(f); };
+    raf = requestAnimationFrame(f);
+    return () => { cancelAnimationFrame(raf); cards.forEach((el) => { el.removeEventListener("pointerenter", over); el.removeEventListener("pointerleave", out); }); };
+  }, [ringSeconds, stats.length]);
 
   const nav = (to) => (e) => { e.preventDefault(); onNavigate?.(to); };
   return (
@@ -221,11 +170,18 @@ export default function OrbitCardsHero({
           <path className="pulse" d="M219 400C219 474 262 552 420 566" />
           <path className="pulse r" d="M1216 498C1214 554 1176 596 1016 612" />
         </svg>
-        <div className="abs scene"><div className="world">
-          <Mechanism label={gearLabel} className="mech" />
-          <div className="ringwrap" aria-hidden="true"><div className="orb"><div className="spin" ref={spinRef} /></div></div>
-        </div></div>
-        {/* the ring repeats these figures; screen readers get them once, here */}
+        <svg className="abs orbit-line" viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} aria-hidden="true">
+          <ellipse cx={OX} cy={OY} rx={RX} ry={RY} fill="none" stroke="rgba(20,20,19,.18)" strokeWidth="1" strokeDasharray="3 6" />
+        </svg>
+        <Mechanism label={gearLabel} className="abs mech" />
+        <div className="ocards" aria-hidden="true">
+          {stats.map((st, i) => (
+            <div key={st.value} ref={(el) => { cardRefs.current[i] = el; }} className="abs ocard">
+              <i className={STAT_LOOK[i % 6][0]}>{lucide(ICON[STAT_LOOK[i % 6][1]])}</i><b>{st.value}</b><small>{st.label}</small>
+            </div>
+          ))}
+        </div>
+        {/* the moving cards are hidden from screen readers; they get the figures once, here */}
         <ul className="sr-only">{stats.map((s) => <li key={s.value}>{s.value} {s.label}</li>)}</ul>
 
         <div className="card cardL"><div className="float">

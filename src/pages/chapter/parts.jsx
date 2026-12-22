@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Factory, Menu, Trophy, UserRound, Wrench, X } from "lucide-react";
 import { useApp, go } from "../../store.jsx";
 import { Logo, LangSwitch } from "../../ui.jsx";
-import { CHAPTER, KINDS } from "../../data/chapterContent.js";
+import { CHAPTER, KINDS, FIELDS } from "../../data/chapterContent.js";
+import { eventScenes } from "../../data/eventScenes.js";
+import EventMorphCard from "../../components/ui/EventMorphCard.jsx";
 
 export const SW = 1.5; /* Lucide stroke width across the chapter site */
 export const useChapter = () => { const { lang } = useApp(); return { lang, c: CHAPTER[lang] || CHAPTER.en }; };
@@ -87,13 +89,36 @@ export function More({ to, children }) {
 
 export const PILLAR_ICONS = { wrench: Wrench, factory: Factory, trophy: Trophy };
 
-/* events: filter chips (All / Upcoming / Past) over a grid of white cards */
+/* what an event card shows: words in the current language, four figures, three pictures, its page */
+export function eventView(e, lang, c) {
+  const t = e[lang] || e.en, st = c.events.stat;
+  const kind = (KINDS[e.kind] || {})[lang] || e.kind;
+  const month = /^\d{4}-\d{2}$/.test(e.date)
+    ? new Date(e.date + "-01T00:00:00").toLocaleDateString(lang === "az" ? "az-AZ" : "en-GB", { month: "short", year: "numeric" })
+    : e.date;
+  let stats;
+  if (e.when === "upcoming") {
+    stats = [{ value: month, label: st.date }, { value: st.soon, label: st.reg }, { value: st.baku, label: st.where }, { value: kind, label: st.format, restOnly: true }];
+  } else {
+    const certs = e.grads ? Object.values(e.grads).reduce((x, y) => x + y, 0) : null;
+    stats = [
+      { value: String(e.apps), label: st.apps },
+      certs != null ? { value: String(certs), label: st.certs } : e.accepted ? { value: String(e.accepted), label: st.accepted } : { value: "—", label: st.certs },
+      { value: certs != null ? Math.round((certs / e.apps) * 100) + "%" : "—", label: st.rate },
+      { value: (FIELDS[e.field] || {})[lang] || e.field, label: st.field, restOnly: true },
+    ];
+  }
+  const scenes = (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
+  return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, href: `/events/${e.id}`, month, kind };
+}
+
+/* events: filter chips (All / Upcoming / Past) over morph cards */
 export function Events({ events, limit, chips = true }) {
   const { c, lang } = useChapter();
   const [show, setShow] = useState("all");
   const list = events.filter((e) => show === "all" || e.when === show);
   const shown = limit ? list.slice(0, limit) : list;
-  const fmt = (d) => (/^\d{4}-\d{2}$/.test(d) ? d.replace("-", " · ") : d);
+  const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}` };
   return (
     <>
       {chips && <div role="group" aria-label={c.events.filter} className="inline-flex rounded-full border border-line bg-white/60 p-1">
@@ -103,21 +128,13 @@ export function Events({ events, limit, chips = true }) {
         ))}
       </div>}
       {!shown.length ? <p className="mt-8 text-[15px] text-muted">{c.events.empty}</p> : (
-        <ul className={`${chips ? "mt-8" : ""} grid gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3`}>
+        <ul className={`${chips ? "mt-8" : ""} grid gap-5 sm:grid-cols-2 lg:grid-cols-3`}>
           {shown.map((e) => {
-            const t = e[lang] || e.en;
+            const v = eventView(e, lang, c);
             return (
-              <li key={e.id} className="flex flex-col bg-raised p-6">
-                <div className="flex items-center justify-between gap-3 font-mono text-[11.5px] tracking-[0.08em] text-faint">
-                  <span>{fmt(e.date)}</span>
-                  <span className={e.when === "upcoming" ? "text-seal" : ""}>{(KINDS[e.kind] || {})[lang] || e.kind}</span>
-                </div>
-                <h3 className="display mt-4 text-[21px] leading-snug text-ink">{t.title}</h3>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{t.text}</p>
-                <div className="mt-auto flex flex-wrap gap-2 pt-5 text-[12px]">
-                  {e.placeholder && <span className="rounded-full border border-dashed border-line-strong px-2.5 py-0.5 text-faint">{c.events.placeholder}</span>}
-                  {e.registry && <span className="rounded-full bg-sunk px-2.5 py-0.5 font-mono text-[11px] text-muted">{e.registry} · {c.events.cert}</span>}
-                </div>
+              <li key={e.id} className="min-w-0">
+                <EventMorphCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats} scenes={v.scenes}
+                  moreLabel={c.events.more} href={v.href} onMore={() => link(v.href)({ preventDefault() {} })} labels={labels} height="480px" />
               </li>
             );
           })}

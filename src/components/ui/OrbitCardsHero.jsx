@@ -33,7 +33,7 @@ const CSS = `
 .oh .mech{position:absolute;left:359px;top:422px;width:720px;transform:translateZ(0)}
 .oh .ringwrap{position:absolute;left:724px;top:632px;width:0;height:0;transform-style:preserve-3d}
 .oh .orb{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(15.7deg) rotateZ(-2.8deg)}
-.oh .spin,.oh .pnl{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.oh .oh-turn,.oh .pnl{position:absolute;left:0;top:0;transform-style:preserve-3d}
 .oh .path{position:absolute;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(20,20,19,.18);clip-path:inset(0 0 50% 0)}
 .oh .st{position:absolute;transform-style:preserve-3d}
 .oh .pn{position:absolute;left:0;top:0;border-radius:14px;overflow:hidden}
@@ -213,10 +213,11 @@ export default function OrbitCardsHero({
     };
     place(0);
     if (still) return () => path.remove();
-    let raf = 0;
-    const t0 = performance.now();
-    const f = (now) => { place(((now - t0) / 1000) * SPEED); raf = requestAnimationFrame(f); };
-    f(t0);
+    /* the angle grows by each frame's time, capped at 1/30 s: a slow or dropped frame slows the ring for a
+       moment instead of making it jump ahead */
+    let raf = 0, angle = 0, last = performance.now();
+    const f = (now) => { angle += Math.min((now - last) / 1000, 1 / 30) * SPEED; last = now; place(angle); raf = requestAnimationFrame(f); };
+    raf = requestAnimationFrame(f);
     return () => { cancelAnimationFrame(raf); path.remove(); };
   }, [ringSeconds, statKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -238,7 +239,7 @@ export default function OrbitCardsHero({
         </svg>
         <div className="abs scene"><div className="world">
           <Mechanism label={gearLabel} className="mech" />
-          <div className="ringwrap" aria-hidden="true"><div className="orb"><div className="spin" ref={spinRef} /></div></div>
+          <div className="ringwrap" aria-hidden="true"><div className="orb"><div className="oh-turn" ref={spinRef} /></div></div>
         </div></div>
         {/* the ring repeats these figures; screen readers get them once, here */}
         <ul className="sr-only">{stats.map((s) => <li key={s.value}>{s.value} {s.label}</li>)}</ul>

@@ -12,9 +12,17 @@ export const METRICS = [
   { value: "100%", en: "Verified credentials", az: "Doğrulanan sertifikat", placeholder: true },
 ];
 
+/* --- the Google Drive folder (under the PR team's media folder) that holds each training's photos and videos;
+   /api/media lowercases folder names and turns spaces into dashes --- */
+const DRIVE = {
+  WELLOPS: "wellops:-subsurface-to-surface", ROBOTICS: "robotics-&-mechatronics", ANSYS: "ansys-software-engineering",
+  POLYMER: "polymer-technology", AGENTIC: "agentic-ai", W2R: "from-well-to-refinery",
+  MECAREERS: "mechanical-engineering-bootcamp", DRILLNOVA: "drill-nova", SHAPE: "shape-your-future",
+};
+
 /* --- events: kind = workshop | visit | competition | training; when = upcoming | past --- */
 const SEASON = CATALOGUE.map((p) => ({
-  id: p.id.toLowerCase(), when: "past", kind: "training", date: "2026/27", registry: p.cert !== false ? p.id : null,
+  id: p.id.toLowerCase(), driveFolder: DRIVE[p.id], when: "past", kind: "training", date: "2026/27", registry: p.cert !== false ? p.id : null,
   field: p.field, apps: p.apps, grads: p.grads, accepted: p.accepted, cert: p.cert !== false,
   en: { title: p.title, text: p.summary }, az: { title: p.title, text: p.summary },
 }));

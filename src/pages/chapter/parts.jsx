@@ -91,6 +91,7 @@ export function More({ to, children }) {
 export const PILLAR_ICONS = { wrench: Wrench, factory: Factory, trophy: Trophy };
 
 /* what an event card shows: words in the current language, four figures, three pictures, its page */
+const CARD_MAX = 12;
 export function eventView(e, lang, c, media = {}) {
   const t = e[lang] || e.en, st = c.events.stat;
   const kind = (KINDS[e.kind] || {})[lang] || e.kind;
@@ -112,9 +113,11 @@ export function eventView(e, lang, c, media = {}) {
   /* Drive photos and videos first, then photos written into the content, then the empty slots */
   const drive = mediaFor(media, e);
   const scenes = drive.length
-    ? drive.map((m, i) => ({ src: m.thumbnailUrl, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
+    ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.thumbnailUrl.replace(/sz=w\d+/, "sz=w480"), alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
     : (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
-  return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, real: drive.length > 0 || !!e.photos, href: `/events/${e.id}`, month, kind };
+  /* a card shows at most CARD_MAX pictures, photos before videos; the event page shows them all */
+  const cardScenes = drive.length > CARD_MAX ? [...scenes.filter((x) => !x.video), ...scenes.filter((x) => x.video)].slice(0, CARD_MAX) : scenes;
+  return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, cardScenes, total: scenes.length, real: drive.length > 0 || !!e.photos, href: `/events/${e.id}`, month, kind };
 }
 
 /* events: filter chips (All / Upcoming / Past) over morph cards */
@@ -139,7 +142,7 @@ export function Events({ events, limit, chips = true }) {
             const v = eventView(e, lang, c, media);
             return (
               <li key={e.id} className="min-w-0">
-                <EventMorphCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats} scenes={v.scenes} showCount={v.real}
+                <EventMorphCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats} scenes={v.cardScenes} showCount={v.real}
                   moreLabel={c.events.more} href={v.href} onMore={() => link(v.href)({ preventDefault() {} })} labels={labels} height="480px" />
               </li>
             );

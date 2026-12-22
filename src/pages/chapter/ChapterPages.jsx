@@ -148,7 +148,7 @@ export function EventDetail({ id }) {
                 <li key={i}>
                   <button type="button" onClick={() => setPic(i)} aria-pressed={pic === i} aria-label={`${c.events.picture} ${i + 1}`}
                     className={`block w-full overflow-hidden rounded-[10px] border-2 transition-colors ${pic === i ? "border-seal" : "border-transparent hover:border-line-strong"}`}>
-                    <img src={s.src} alt="" width="1536" height="1024" loading="lazy" referrerPolicy="no-referrer" className="block aspect-[3/2] w-full object-cover" />
+                    <img src={s.small || s.src} alt="" width="480" height="320" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="block aspect-[3/2] w-full object-cover" />
                   </button>
                 </li>
               ))}

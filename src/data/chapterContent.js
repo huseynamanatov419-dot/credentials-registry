@@ -27,15 +27,6 @@ const SEASON = CATALOGUE.map((p) => ({
   en: { title: p.title, text: p.summary }, az: { title: p.title, text: p.summary },
 }));
 export const EVENTS = [
-  { id: "plant-visit", when: "upcoming", kind: "visit", field: "visit", date: "2027-02", placeholder: true,
-    en: { title: "[Site visit: power plant]", text: "[A guided visit to an industrial site in Baku: name, date and registration link to come.]" },
-    az: { title: "[Sahə səfəri: elektrik stansiyası]", text: "[Bakıda sənaye obyektinə bələdçili səfər: ad, tarix və qeydiyyat linki sonra.]" } },
-  { id: "cad-sprint", when: "upcoming", kind: "competition", field: "competition", date: "2027-03", placeholder: true,
-    en: { title: "[CAD design sprint]", text: "[A one-day team design challenge judged by industry engineers.]" },
-    az: { title: "[CAD dizayn yarışı]", text: "[Sənaye mühəndislərinin qiymətləndirdiyi birgünlük komanda yarışı.]" } },
-  { id: "spring-workshop", when: "upcoming", kind: "workshop", field: "workshop", date: "2027-04", placeholder: true,
-    en: { title: "[Spring technical workshop]", text: "[Hands-on session; topic and speaker to be announced.]" },
-    az: { title: "[Yaz texniki seminarı]", text: "[Praktik məşğələ; mövzu və spiker sonra elan olunacaq.]" } },
   ...SEASON,
 ];
 export const FIELDS = {
@@ -121,7 +112,7 @@ export const CHAPTER = {
       placeholder: "Placeholder", cert: "Certificates in the registry", empty: "No events in this list yet.", filter: "Show events",
       more: "Know more", prev: "Previous picture", next: "Next picture", picture: "Picture", play: "Play video",
       stat: { apps: "Registrations", certs: "Certificates", rate: "Completed", field: "Field", accepted: "Accepted", date: "Date", format: "Format", reg: "Registration", soon: "Soon", where: "Where", baku: "Baku", pending: "Pending" },
-      detail: { back: "All events", figures: "Figures", gallery: "Drawings", registry: "Find a certificate from this programme", noCert: "This programme gives no certificate.", soon: "Date, place and registration link will appear here.", drawn: "Event photographs will be added here." },
+      detail: { back: "All events", figures: "Figures", gallery: "Photographs", registry: "Find a certificate from this programme", noCert: "This programme gives no certificate.", soon: "Date, place and registration link will appear here.", drawn: "Event photographs will be added here." },
     },
     registry: {
       kicker: "Official credential registry", title: "Every certificate we issue can be checked.",
@@ -141,7 +132,7 @@ export const CHAPTER = {
         vision: { h: "Vision", p: "[A sentence on where the chapter wants to be in five years.]" },
         network: { h: "Part of a global network", p: "IMechE (the Institution of Mechanical Engineers, London) has more than 110,000 members in over 140 countries. Its student chapters give members access to its events, competitions and professional development routes, including the path towards Chartered Engineer status." },
       },
-      events: { title: "Events & projects", lead: "Trainings, workshops, site visits and competitions, past and upcoming." },
+      events: { title: "Events & projects", lead: "Trainings, workshops, site visits and competitions the chapter has run." },
       board: { title: "Executive board", lead: "The 2026/27 board, team leads and the alumni who built the chapter." },
     },
   },
@@ -182,7 +173,7 @@ export const CHAPTER = {
       kicker: "Tədbirlər və layihələr", title: "Nə edirik.", all: "Hamısı", upcoming: "Qarşıdakı", past: "Keçmiş", seeAll: "Bütün tədbirlər",
       more: "Ətraflı", prev: "Əvvəlki şəkil", next: "Növbəti şəkil", picture: "Şəkil", play: "Videonu aç",
       stat: { apps: "Qeydiyyat", certs: "Sertifikat", rate: "Tamamlama", field: "Sahə", accepted: "Qəbul", date: "Tarix", format: "Format", reg: "Qeydiyyat", soon: "Tezliklə", where: "Yer", baku: "Bakı", pending: "Gözlənilir" },
-      detail: { back: "Bütün tədbirlər", figures: "Rəqəmlər", gallery: "Çertyojlar", registry: "Bu proqramın sertifikatını tap", noCert: "Bu proqram sertifikat vermir.", soon: "Tarix, yer və qeydiyyat linki burada görünəcək.", drawn: "Tədbir fotoşəkilləri bura əlavə olunacaq." },
+      detail: { back: "Bütün tədbirlər", figures: "Rəqəmlər", gallery: "Fotoşəkillər", registry: "Bu proqramın sertifikatını tap", noCert: "Bu proqram sertifikat vermir.", soon: "Tarix, yer və qeydiyyat linki burada görünəcək.", drawn: "Tədbir fotoşəkilləri bura əlavə olunacaq." },
       placeholder: "Yer tutucu", cert: "Sertifikatları reyestrdədir", empty: "Bu siyahıda hələ tədbir yoxdur.", filter: "Tədbirləri göstər",
     },
     registry: {
@@ -203,7 +194,7 @@ export const CHAPTER = {
         vision: { h: "Vizyon", p: "[Bölmənin beş ildən sonra harada olmaq istədiyi barədə bir cümlə.]" },
         network: { h: "Qlobal şəbəkənin bir hissəsi", p: "IMechE (London, Mexanika Mühəndisləri İnstitutu) 140-dan çox ölkədə 110 000-dən artıq üzvü birləşdirir. Tələbə bölmələri üzvlərə İnstitutun tədbirlərinə, yarışlarına və peşəkar inkişaf yollarına, o cümlədən Chartered Engineer statusuna gedən yola çıxış verir." },
       },
-      events: { title: "Tədbirlər və layihələr", lead: "Keçmiş və qarşıdakı təlimlər, seminarlar, sahə səfərləri və yarışlar." },
+      events: { title: "Tədbirlər və layihələr", lead: "Bölmənin keçirdiyi təlimlər, seminarlar, sahə səfərləri və yarışlar." },
       board: { title: "İdarə heyəti", lead: "2026/27 idarə heyəti, komanda rəhbərləri və bölməni quran məzunlar." },
     },
   },

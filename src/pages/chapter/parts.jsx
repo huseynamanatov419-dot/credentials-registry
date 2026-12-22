@@ -9,6 +9,7 @@ import { CHAPTER, KINDS, FIELDS } from "../../data/chapterContent.js";
 import { eventScenes } from "../../data/eventScenes.js";
 import EventMorphCard from "../../components/ui/EventMorphCard.jsx";
 import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
+import { PHOTO_PLAN } from "../../data/eventPhotos.js";
 
 export const SW = 1.5; /* Lucide stroke width across the chapter site */
 export const useChapter = () => { const { lang } = useApp(); return { lang, c: CHAPTER[lang] || CHAPTER.en }; };
@@ -111,12 +112,22 @@ export function eventView(e, lang, c, media = {}) {
     ];
   }
   /* Drive photos and videos first, then photos written into the content, then the empty slots */
-  const drive = mediaFor(media, e);
+  const plan = PHOTO_PLAN[e.id] || {};
+  const hidden = new Set(plan.hide || []), rotated = new Set(plan.rot || []);
+  const drive = mediaFor(media, e).filter((m) => !hidden.has(m.id));
+  /* the group photo always closes the gallery */
+  const gi = plan.group ? drive.findIndex((m) => m.id === plan.group) : -1;
+  if (gi >= 0) drive.push(drive.splice(gi, 1)[0]);
   const scenes = drive.length
-    ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.smallUrl || m.thumbnailUrl, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
+    ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.smallUrl || m.thumbnailUrl, rot: rotated.has(m.id), alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
     : (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
   /* a card shows at most CARD_MAX pictures, photos before videos; the event page shows them all */
-  const cardScenes = drive.length > CARD_MAX ? [...scenes.filter((x) => !x.video), ...scenes.filter((x) => x.video)].slice(0, CARD_MAX) : scenes;
+  let cardScenes = scenes;
+  if (drive.length > CARD_MAX) {
+    const last = gi >= 0 ? scenes[scenes.length - 1] : null, rest = last ? scenes.slice(0, -1) : scenes;
+    const pick = [...rest.filter((x) => !x.video), ...rest.filter((x) => x.video)].slice(0, last ? CARD_MAX - 1 : CARD_MAX);
+    cardScenes = last ? [...pick, last] : pick;
+  }
   return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, cardScenes, total: scenes.length, real: drive.length > 0 || !!e.photos, href: `/events/${e.id}`, month, kind };
 }
 
@@ -125,19 +136,21 @@ export function Events({ events, limit, chips = true }) {
   const { c, lang } = useChapter();
   const media = useEventMedia();
   const [show, setShow] = useState("all");
+  /* the All / Upcoming / Past chips only appear once both kinds exist */
+  const both = events.some((e) => e.when === "upcoming") && events.some((e) => e.when === "past");
   const list = events.filter((e) => show === "all" || e.when === show);
   const shown = limit ? list.slice(0, limit) : list;
   const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}`, play: c.events.play };
   return (
     <>
-      {chips && <div role="group" aria-label={c.events.filter} className="inline-flex rounded-full border border-line bg-white/60 p-1">
+      {chips && both && <div role="group" aria-label={c.events.filter} className="inline-flex rounded-full border border-line bg-white/60 p-1">
         {["all", "upcoming", "past"].map((k) => (
           <button key={k} type="button" aria-pressed={show === k} onClick={() => setShow(k)}
             className={`h-9 rounded-full px-4 text-[13.5px] transition-colors ${show === k ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>{c.events[k]}</button>
         ))}
       </div>}
       {!shown.length ? <p className="mt-8 text-[15px] text-muted">{c.events.empty}</p> : (
-        <ul className={`${chips ? "mt-8" : ""} grid gap-5 sm:grid-cols-2 lg:grid-cols-3`}>
+        <ul className={`${chips && both ? "mt-8" : ""} grid gap-5 sm:grid-cols-2 lg:grid-cols-3`}>
           {shown.map((e) => {
             const v = eventView(e, lang, c, media);
             return (

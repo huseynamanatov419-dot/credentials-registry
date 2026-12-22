@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import EventSlider from "../../components/ui/EventSlider.jsx";
 import Lost from "../Lost.jsx";
 import { useEventMedia } from "../../lib/useEventMedia.js";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -97,7 +98,6 @@ export function EventDetail({ id }) {
   const e = EVENTS.find((x) => x.id === id);
   const media = useEventMedia();
   const v = e ? eventView(e, lang, c, media) : null;
-  const [pic, setPic] = useState(0);
   useEffect(() => { if (v) document.title = `${v.title} · ${c.title}`; }, [v?.title, c.title]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!e) return <Lost />;
   const d = c.events.detail;
@@ -122,37 +122,15 @@ export function EventDetail({ id }) {
               ))}
             </dl>
             <div className="mt-8">
-              {e.when === "upcoming" ? <p className="text-[15px] text-muted">{d.soon}</p>
-                : e.registry ? <a href="/verify" onClick={link("/verify")} className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[14.5px] font-semibold text-white transition-colors hover:bg-seal">
+              {e.registry ? <a href="/verify" onClick={link("/verify")} className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[14.5px] font-semibold text-white transition-colors hover:bg-seal">
                   {d.registry}<ArrowRight size={17} strokeWidth={SW} aria-hidden /></a>
                 : <p className="text-[15px] text-muted">{d.noCert}</p>}
             </div>
           </div>
           <div>
             <h2 className="sr-only">{d.gallery}</h2>
-            <div className="overflow-hidden rounded-[18px] border border-line bg-ink">
-              <div className="relative">
-                <img src={v.scenes[Math.min(pic, v.scenes.length - 1)].src} alt={v.scenes[Math.min(pic, v.scenes.length - 1)].alt} width="1536" height="1024"
-                  referrerPolicy="no-referrer" className="block aspect-[3/2] w-full object-cover" />
-                {v.scenes[Math.min(pic, v.scenes.length - 1)].video && (
-                  <a href={v.scenes[Math.min(pic, v.scenes.length - 1)].view} target="_blank" rel="noopener noreferrer" aria-label={c.events.play}
-                    className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-seal text-white shadow-lg">
-                    <svg viewBox="0 0 24 24" fill="currentColor" className="ml-1 h-6 w-6" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
-                  </a>
-                )}
-                {v.real && v.scenes.length > 1 && <span className="absolute right-3 top-3 rounded-full bg-ink/60 px-2.5 py-1 font-mono text-[11px] text-white">{Math.min(pic, v.scenes.length - 1) + 1} / {v.scenes.length}</span>}
-              </div>
-            </div>
-            <ul className={`mt-3 grid gap-3 ${v.scenes.length > 3 ? "grid-cols-4 sm:grid-cols-6" : "grid-cols-3"}`}>
-              {v.scenes.map((s, i) => (
-                <li key={i}>
-                  <button type="button" onClick={() => setPic(i)} aria-pressed={pic === i} aria-label={`${c.events.picture} ${i + 1}`}
-                    className={`block w-full overflow-hidden rounded-[10px] border-2 transition-colors ${pic === i ? "border-seal" : "border-transparent hover:border-line-strong"}`}>
-                    <img src={s.small || s.src} alt="" width="480" height="320" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="block aspect-[3/2] w-full object-cover" />
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <EventSlider scenes={v.scenes} showCount={v.real} playLabel={c.events.play}
+              labels={{ gallery: d.gallery, prev: c.events.prev, next: c.events.next }} />
             {!v.real && <p className="mt-3 text-[12.5px] text-faint">{d.drawn}</p>}
           </div>
         </div>

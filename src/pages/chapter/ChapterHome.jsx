@@ -64,7 +64,7 @@ function OrbitHero() {
 }
 
 /* six cards in a 3 x 2 grid: the next two events, then the four most recent trainings */
-const FEATURED = [...EVENTS.filter((e) => e.when === "upcoming").slice(0, 2), ...EVENTS.filter((e) => e.when === "past").slice(0, 4)];
+const FEATURED = EVENTS.slice(0, 6);
 
 export default function ChapterHome() {
   const { c } = useChapter();

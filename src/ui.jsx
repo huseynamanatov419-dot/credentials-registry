@@ -1,3 +1,4 @@
+import { CHAPTER } from "./data/chapterContent.js";
 import { useEffect, useRef, useState } from "react";
 import { Search, UserRound, Globe, ChevronDown } from "lucide-react";
 import FeedbackDialog from "./components/FeedbackDialog.jsx";
@@ -5,6 +6,9 @@ import { useApp, go } from "./store.jsx";
 import { BRAND } from "./core/brand.js";
 
 /* the IMechE ASOIU Student Chapter mark (transparent PNG); on dark ground it sits on a small white plate */
+/* the credential registry lives at /verify; the chapter's own site is / */
+export const REG = "/verify";
+
 export function Logo({ dark = false, className = "" }) {
   return (
     <a href="/" onClick={(e) => { e.preventDefault(); go("/"); scrollTo(0, 0); }} aria-label="IMechE ASOIU Student Chapter · Credentials" className={`group inline-flex items-center ${className}`}>
@@ -92,6 +96,7 @@ const InstagramIcon = () => (
 /* The footer, editorial and wide: four columns (mission, channels, where we are, a one-line message),
    then the chapter's name set across the full width in Lora, then the small print. */
 export function Footer() {
+  const ch = CHAPTER[useApp().lang] || CHAPTER.en;
   const { t } = useApp();
   const f = t.foot;
   const [fb, setFb] = useState(false);
@@ -142,14 +147,27 @@ export function Footer() {
         <p aria-hidden className="display select-none whitespace-nowrap text-[#141413]" style={{ fontSize: "clamp(3.2rem, 11.5vw, 11rem)", letterSpacing: "-0.03em", lineHeight: 0.95, fontWeight: 500 }}>IMechE ASOIU</p>
       </div>
 
-      <div className="mx-auto mt-8 flex max-w-[1240px] flex-col gap-4 border-t border-[#c6c6c2] px-5 py-6 text-[12.5px] text-[#4a4a48] sm:px-8 md:flex-row md:items-center md:justify-between">
+      {/* the chapter's pages, and what the museum samples are */}
+      <div className="mx-auto mt-8 flex max-w-[1240px] flex-col gap-3 border-t border-[#c6c6c2] px-5 pt-6 text-[13px] text-[#4a4a48] sm:px-8 md:flex-row md:items-start md:justify-between">
+        <nav aria-label={ch.title}>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            <li><a href="/" onClick={(e) => nav(e, "/")} className="link-u hover:text-[#141413]">{ch.title}</a></li>
+            <li><a href="/about" onClick={(e) => nav(e, "/about")} className="link-u hover:text-[#141413]">{ch.nav.about}</a></li>
+            <li><a href="/events" onClick={(e) => nav(e, "/events")} className="link-u hover:text-[#141413]">{ch.nav.events}</a></li>
+            <li><a href="/board" onClick={(e) => nav(e, "/board")} className="link-u hover:text-[#141413]">{ch.nav.board}</a></li>
+            <li><a href={REG} onClick={(e) => nav(e, REG)} className="link-u hover:text-[#141413]">{ch.foot.registry}</a></li>
+          </ul>
+        </nav>
+        <p className="max-w-[460px] text-[12px] leading-relaxed text-[#5c5c59]">{ch.foot.notice}</p>
+      </div>
+      <div className="mx-auto mt-4 flex max-w-[1240px] flex-col gap-4 border-t border-[#c6c6c2] px-5 py-6 text-[12.5px] text-[#4a4a48] sm:px-8 md:flex-row md:items-center md:justify-between">
         <span>© 2026 IMechE ASOIU Student Chapter · Official Credentials Registry</span>
         <nav aria-label={f.links}>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            <li><a href="/" onClick={(e) => nav(e, "/")} className="link-u hover:text-[#141413]">{f.overview}</a></li>
+            <li><a href={REG} onClick={(e) => nav(e, REG)} className="link-u hover:text-[#141413]">{f.overview}</a></li>
             <li><a href="/museum" onClick={(e) => nav(e, "/museum")} className="link-u hover:text-[#141413]">{f.museum}</a></li>
-            <li><a href="/#programs" onClick={(e) => nav(e, "/", "programs")} className="link-u hover:text-[#141413]">{t.nav.programs}</a></li>
-            <li><a href="/#faq" onClick={(e) => nav(e, "/", "faq")} className="link-u hover:text-[#141413]">{t.nav.faq}</a></li>
+            <li><a href={`${REG}#programs`} onClick={(e) => nav(e, REG, "programs")} className="link-u hover:text-[#141413]">{t.nav.programs}</a></li>
+            <li><a href={`${REG}#faq`} onClick={(e) => nav(e, REG, "faq")} className="link-u hover:text-[#141413]">{t.nav.faq}</a></li>
             <li><a href="/admin" onClick={(e) => nav(e, "/admin")} className="link-u hover:text-[#141413]">{f.admin}</a></li>
           </ul>
         </nav>
@@ -205,7 +223,7 @@ export function TopNav() {
   useEffect(() => { const f = () => setCompact(scrollY > 24); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
   /* on the overview, the section in view decides which word is underlined */
   useEffect(() => {
-    if (path !== "/") { setHere(""); return; }
+    if (path !== REG) { setHere(""); return; }
     const ids = ["programs", "faq"];
     const f = () => {
       let cur = "";
@@ -223,10 +241,10 @@ export function TopNav() {
   };
   const search = () => {
     const focus = () => { document.getElementById("verify")?.scrollIntoView({ behavior: "smooth" }); setTimeout(() => document.getElementById("cid")?.focus(), 450); };
-    if (path !== "/") { go("/"); setTimeout(focus, 200); } else focus();
+    if (path !== REG) { go(REG); setTimeout(focus, 200); } else focus();
   };
-  const links = [["/", "", t.nav.overview], ["/museum", "", t.museum.nav], ["/", "programs", t.nav.programs], ["/", "faq", t.nav.faq]];
-  const on = (pg, h) => (h ? path === "/" && here === h : pg === "/" ? path === "/" && !here : path.startsWith(pg));
+  const links = [[REG, "", t.nav.overview], ["/museum", "", t.museum.nav], [REG, "programs", t.nav.programs], [REG, "faq", t.nav.faq]];
+  const on = (pg, h) => (h ? path === REG && here === h : pg === REG ? path === REG && !here : path.startsWith(pg));
   const active = links.findIndex(([pg, h]) => on(pg, h));
   const icon = "grid h-9 w-9 place-items-center rounded-full text-[#141413] transition-colors hover:bg-white/60";
   return (
@@ -254,8 +272,8 @@ export function TopNav() {
 /* the two pages of the site, as tabs: the registry overview and the season's certificate museum */
 export function PageTabs({ className = "" }) {
   const { t, path } = useApp();
-  const tabs = [["/", t.nav.overview], ["/museum", t.museum.nav]];
-  const on = (h) => (h === "/" ? path === "/" : path.startsWith(h));
+  const tabs = [[REG, t.nav.overview], ["/museum", t.museum.nav]];
+  const on = (h) => (h === REG ? path === REG : path.startsWith(h));
   return (
     <span className={`inline-flex rounded-full border border-line bg-white/60 p-0.5 ${className}`}>
       {tabs.map(([h, l]) => (

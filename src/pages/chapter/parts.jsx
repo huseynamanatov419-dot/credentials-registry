@@ -1,0 +1,177 @@
+/* Shared pieces of the chapter site: header, section heads, event cards, board cards, partner strip.
+   Same tokens as the registry (DESIGN.md): grey ground, white sheets, carbon text, IMechE red, Lora / Onest /
+   JetBrains Mono, hairlines and Lucide icons at stroke 1.5. Content comes from src/data/chapterContent.js. */
+import { useEffect, useState } from "react";
+import { ArrowRight, Factory, Menu, Trophy, UserRound, Wrench, X } from "lucide-react";
+import { useApp, go } from "../../store.jsx";
+import { Logo, LangSwitch } from "../../ui.jsx";
+import { CHAPTER, KINDS } from "../../data/chapterContent.js";
+
+export const SW = 1.5; /* Lucide stroke width across the chapter site */
+export const useChapter = () => { const { lang } = useApp(); return { lang, c: CHAPTER[lang] || CHAPTER.en }; };
+
+/* in-app navigation: path (and optional #section) without a page reload */
+export const link = (to) => (e) => {
+  e.preventDefault();
+  const [page, hash] = to.split("#");
+  if (location.pathname !== (page || "/")) go(page || "/");
+  setTimeout(() => (hash ? document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }) : scrollTo(0, 0)), 120);
+};
+
+export function ChapterNav() {
+  const { c } = useChapter();
+  const { path } = useApp();
+  const [compact, setCompact] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { const f = () => setCompact(scrollY > 24); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
+  useEffect(() => setOpen(false), [path]);
+  const items = [["/about", c.nav.about], ["/events", c.nav.events], ["/board", c.nav.board], ["/#partners", c.nav.partners]];
+  const here = (to) => !to.includes("#") && path.startsWith(to);
+  return (
+    <header className={`no-print sticky top-0 z-40 transition-[background-color,border-color] duration-500 ease-out-expo ${compact || open ? "border-b border-line bg-[#dcdcd9]/80 backdrop-blur-[14px]" : "border-b border-transparent"}`}>
+      <div className={`mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 transition-[height] duration-500 ease-out-expo sm:px-8 ${compact ? "h-16" : "h-[84px]"}`}>
+        <Logo />
+        <nav aria-label="Chapter" className="hidden md:block">
+          <ul className="flex items-center gap-1">
+            {items.map(([to, label]) => (
+              <li key={to}><a href={to} onClick={link(to)} aria-current={here(to) ? "page" : undefined}
+                className={`inline-flex h-10 items-center rounded-full px-4 text-[14px] transition-colors ${here(to) ? "bg-ink text-white" : "text-ink hover:bg-white/70"}`}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex items-center gap-2">
+          <LangSwitch />
+          <a href="/verify" onClick={link("/verify")} className="hidden h-10 items-center gap-2 rounded-[3px] bg-seal px-4 text-[13px] font-semibold text-white transition-colors hover:bg-seal-2 sm:inline-flex">{c.nav.verify}</a>
+          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="chapter-menu" aria-label={open ? c.nav.close : c.nav.menu}
+            className="grid h-11 w-11 place-items-center rounded-full text-ink hover:bg-white/70 md:hidden">{open ? <X size={20} strokeWidth={SW} /> : <Menu size={20} strokeWidth={SW} />}</button>
+        </div>
+      </div>
+      {open && (
+        <nav id="chapter-menu" aria-label="Chapter" className="border-t border-line px-5 pb-5 md:hidden">
+          <ul className="divide-y divide-line-soft">
+            {items.map(([to, label]) => <li key={to}><a href={to} onClick={link(to)} className="flex h-12 items-center text-[16px] text-ink">{label}</a></li>)}
+          </ul>
+          <a href="/verify" onClick={link("/verify")} className="mt-3 flex h-12 items-center justify-center rounded-[3px] bg-seal text-[14px] font-semibold text-white">{c.nav.verify}</a>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+/* a section opening: a short mono kicker, then the Lora heading */
+export function Head({ kicker, title, id, action }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p className="font-mono text-[11.5px] tracking-[0.14em] text-faint">{kicker}</p>
+        <h2 id={id} className="display mt-3 max-w-[720px] text-[clamp(28px,3.4vw,44px)] leading-[1.08] text-ink">{title}</h2>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function More({ to, children }) {
+  return (
+    <a href={to} onClick={link(to)} className="group inline-flex items-center gap-2 text-[14px] font-medium text-ink">
+      <span className="link-u">{children}</span><ArrowRight size={16} strokeWidth={SW} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+    </a>
+  );
+}
+
+export const PILLAR_ICONS = { wrench: Wrench, factory: Factory, trophy: Trophy };
+
+/* events: filter chips (All / Upcoming / Past) over a grid of white cards */
+export function Events({ events, limit }) {
+  const { c, lang } = useChapter();
+  const [show, setShow] = useState("all");
+  const list = events.filter((e) => show === "all" || e.when === show);
+  const shown = limit ? list.slice(0, limit) : list;
+  const fmt = (d) => (/^\d{4}-\d{2}$/.test(d) ? d.replace("-", " · ") : d);
+  return (
+    <>
+      <div role="group" aria-label={c.events.filter} className="inline-flex rounded-full border border-line bg-white/60 p-1">
+        {["all", "upcoming", "past"].map((k) => (
+          <button key={k} type="button" aria-pressed={show === k} onClick={() => setShow(k)}
+            className={`h-9 rounded-full px-4 text-[13.5px] transition-colors ${show === k ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>{c.events[k]}</button>
+        ))}
+      </div>
+      {!shown.length ? <p className="mt-8 text-[15px] text-muted">{c.events.empty}</p> : (
+        <ul className="mt-8 grid gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((e) => {
+            const t = e[lang] || e.en;
+            return (
+              <li key={e.id} className="flex flex-col bg-raised p-6">
+                <div className="flex items-center justify-between gap-3 font-mono text-[11.5px] tracking-[0.08em] text-faint">
+                  <span>{fmt(e.date)}</span>
+                  <span className={e.when === "upcoming" ? "text-seal" : ""}>{(KINDS[e.kind] || {})[lang] || e.kind}</span>
+                </div>
+                <h3 className="display mt-4 text-[21px] leading-snug text-ink">{t.title}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{t.text}</p>
+                <div className="mt-auto flex flex-wrap gap-2 pt-5 text-[12px]">
+                  {e.placeholder && <span className="rounded-full border border-dashed border-line-strong px-2.5 py-0.5 text-faint">{c.events.placeholder}</span>}
+                  {e.registry && <span className="rounded-full bg-sunk px-2.5 py-0.5 font-mono text-[11px] text-muted">{e.registry} · {c.events.cert}</span>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+const LinkedIn = (p) => (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={SW} strokeLinejoin="round" {...p}>
+    <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" />
+  </svg>
+);
+
+/* people: a monochrome portrait (or its placeholder), name, role, LinkedIn */
+export function People({ people }) {
+  const { c, lang } = useChapter();
+  return (
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {people.map((p, i) => (
+        <li key={i} className="overflow-hidden rounded-[14px] border border-line bg-raised">
+          <div className="relative aspect-[4/5] bg-sunk">
+            {p.photo ? <img src={p.photo} alt="" className="h-full w-full object-cover grayscale" loading="lazy" />
+              : <div role="img" aria-label={c.board.photo} className="grid h-full place-items-center text-line-strong"><UserRound size={56} strokeWidth={1} /></div>}
+          </div>
+          <div className="flex items-start justify-between gap-3 p-5">
+            <div>
+              <div className="display text-[19px] leading-tight text-ink">{p.name}</div>
+              <div className="mt-1 font-mono text-[11.5px] tracking-[0.08em] text-faint">{p.role[lang] || p.role.en}</div>
+            </div>
+            {p.linkedin ? <a href={p.linkedin} target="_blank" rel="noreferrer" aria-label={`${c.board.linkedin} ${p.name}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-muted hover:border-ink hover:text-ink"><LinkedIn /></a>
+              : <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-dashed border-line text-line-strong"><LinkedIn /></span>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Partners({ partners }) {
+  return (
+    <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
+      {partners.map((p) => (
+        <li key={p.name} className="grid h-24 place-items-center bg-raised px-4 text-center">
+          {p.logo ? <img src={p.logo} alt={p.name} className="max-h-10 max-w-full object-contain opacity-70 grayscale" loading="lazy" />
+            : <span className="font-mono text-[12.5px] tracking-[0.06em] text-faint">{p.name}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* the top of the inner pages */
+export function PageHead({ kicker, title, lead }) {
+  return (
+    <div className="mx-auto max-w-[1240px] px-5 pb-10 pt-10 sm:px-8 sm:pt-16">
+      <p className="font-mono text-[11.5px] tracking-[0.14em] text-faint">{kicker}</p>
+      <h1 className="display mt-4 max-w-[860px] text-[clamp(36px,5vw,64px)] leading-[1.04] text-ink">{title}</h1>
+      {lead && <p className="mt-5 max-w-[640px] text-[17px] leading-relaxed text-muted">{lead}</p>}
+    </div>
+  );
+}

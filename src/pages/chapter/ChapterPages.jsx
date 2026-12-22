@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { ArrowRight } from "lucide-react";
-import { openContact } from "../../ui.jsx";
+import { Footer, openContact } from "../../ui.jsx";
 import { EVENTS, BOARD, LEADS, ALUMNI, PARTNERS } from "../../data/chapterContent.js";
-import { ChapterNav, ChapterFooter, Events, People, Partners, PageHead, Head, More, SW, useChapter } from "./parts.jsx";
+import { ChapterNav, Events, People, Partners, PageHead, Head, More, SW, useChapter } from "./parts.jsx";
 
 const useTitle = (t, c) => useEffect(() => { document.title = `${t} · ${c.title}`; }, [t, c.title]);
 
@@ -34,7 +34,7 @@ export function About() {
           </section>
         </div>
       </main>
-      <ChapterFooter />
+      <Footer />
     </>
   );
 }
@@ -50,7 +50,7 @@ export function EventsPage() {
         <PageHead kicker={c.events.kicker} title={e.title} lead={e.lead} />
         <div className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8"><Events events={EVENTS} /></div>
       </main>
-      <ChapterFooter />
+      <Footer />
     </>
   );
 }
@@ -84,7 +84,7 @@ export function Board() {
           </section>
         </div>
       </main>
-      <ChapterFooter />
+      <Footer />
     </>
   );
 }

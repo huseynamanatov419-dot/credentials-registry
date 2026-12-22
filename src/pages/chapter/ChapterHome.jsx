@@ -2,9 +2,10 @@ import { useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import Mechanism from "../../components/ui/Mechanism.jsx";
 import OrbitCardsHero from "../../components/ui/OrbitCardsHero.jsx";
+import { Footer } from "../../ui.jsx";
 import VerifyForm from "../../components/VerifyForm.jsx";
 import { EVENTS, ORBIT } from "../../data/chapterContent.js";
-import { ChapterNav, ChapterFooter, Head, More, Events, SW, useChapter, link } from "./parts.jsx";
+import { ChapterNav, Head, More, Events, SW, useChapter, link } from "./parts.jsx";
 
 function StatCard({ item, lang }) {
   return (
@@ -92,7 +93,7 @@ export default function ChapterHome() {
           </div>
         </section>
       </main>
-      <ChapterFooter />
+      <Footer />
     </>
   );
 }

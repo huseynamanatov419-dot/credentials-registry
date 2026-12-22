@@ -83,7 +83,6 @@ export const CHAPTER = {
       gear: "Technical drawing of a gear train over a camshaft",
       featured: { kicker: "Featured events & highlights", title: "What's on at the chapter.", all: "View all events" },
       bar: { kicker: "Credential registry", title: "Check a certificate ID.", open: "Open the registry" },
-      foot: { address: "Address", addr: ["Azerbaijan State Oil and Industry University", "Azadlıq Ave 20, AZ1010 Baku"], contact: "Contact", email: "[chapter e-mail]", pages: "Pages", write: "Write to us", museum: "Sample certificates", notice: "Privacy: the registry shows names, programmes and dates, never e-mail addresses. Museum certificates are SPECIMEN templates, not valid without a Credential ID." },
     },
     foot: { registry: "Credential Registry", notice: "Certificates in the museum are SPECIMEN templates, not valid without a Credential ID. The registry shows no e-mail addresses; grades are public only where the chapter allows it." },
     hero: {
@@ -143,7 +142,6 @@ export const CHAPTER = {
       gear: "Paylayıcı val üzərində dişli ötürmənin texniki çertyoju",
       featured: { kicker: "Seçilmiş tədbirlər", title: "Bölmədə nələr var.", all: "Bütün tədbirlər" },
       bar: { kicker: "Sertifikat reyestri", title: "Sertifikat ID-ni yoxlayın.", open: "Reyestri aç" },
-      foot: { address: "Ünvan", addr: ["Azərbaycan Dövlət Neft və Sənaye Universiteti", "Azadlıq prospekti 20, AZ1010 Bakı"], contact: "Əlaqə", email: "[bölmənin e-poçtu]", pages: "Səhifələr", write: "Bizə yazın", museum: "Nümunə sertifikatlar", notice: "Məxfilik: reyestr ad, proqram və tarixləri göstərir, e-poçt ünvanlarını heç vaxt. Muzeydəki sertifikatlar SPECIMEN şablonlarıdır, Credential ID olmadan etibarlı deyil." },
     },
     foot: { registry: "Sertifikat reyestri", notice: "Muzeydəki sertifikatlar SPECIMEN nümunə şablonlarıdır, Credential ID olmadan etibarlı deyil. Reyestr e-poçt ünvanlarını göstərmir; ballar yalnız bölmə icazə verdikdə ictimaidir." },
     hero: {

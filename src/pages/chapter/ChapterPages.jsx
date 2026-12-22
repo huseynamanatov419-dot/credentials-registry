@@ -1,8 +1,9 @@
-import { useEffect } from "react";
-import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import Lost from "../Lost.jsx";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Footer, openContact } from "../../ui.jsx";
 import { EVENTS, BOARD, LEADS, ALUMNI, PARTNERS } from "../../data/chapterContent.js";
-import { ChapterNav, Events, People, Partners, PageHead, Head, More, SW, useChapter } from "./parts.jsx";
+import { ChapterNav, Events, eventView, link, People, Partners, PageHead, Head, More, SW, useChapter } from "./parts.jsx";
 
 const useTitle = (t, c) => useEffect(() => { document.title = `${t} · ${c.title}`; }, [t, c.title]);
 
@@ -82,6 +83,66 @@ export function Board() {
               ))}
             </ul>
           </section>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+/* one event: its words, figures, pictures and, for a training, the way to its certificates */
+export function EventDetail({ id }) {
+  const { c, lang } = useChapter();
+  const e = EVENTS.find((x) => x.id === id);
+  const v = e ? eventView(e, lang, c) : null;
+  const [pic, setPic] = useState(0);
+  useEffect(() => { if (v) document.title = `${v.title} · ${c.title}`; }, [v?.title, c.title]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!e) return <Lost />;
+  const d = c.events.detail;
+  return (
+    <>
+      <ChapterNav />
+      <main id="main" className="mx-auto max-w-[1240px] px-5 pb-24 pt-8 sm:px-8 sm:pt-12">
+        <a href="/events" onClick={link("/events")} className="group inline-flex items-center gap-2 text-[14px] text-muted hover:text-ink">
+          <ArrowLeft size={16} strokeWidth={SW} aria-hidden className="transition-transform group-hover:-translate-x-0.5" /><span className="link-u">{d.back}</span></a>
+        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
+          <div>
+            <p className="font-mono text-[11.5px] tracking-[0.14em] text-seal">{v.kicker}</p>
+            <h1 className="display mt-4 text-[clamp(34px,4.4vw,56px)] leading-[1.04] text-ink [text-wrap:balance]">{v.title}</h1>
+            <p className="mt-5 max-w-[560px] text-[17px] leading-relaxed text-muted">{v.text}</p>
+            <h2 className="mt-10 font-mono text-[11.5px] tracking-[0.12em] text-faint">{d.figures}</h2>
+            <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-line bg-line">
+              {v.stats.map((s) => (
+                <div key={s.label} className="flex flex-col bg-raised px-5 py-4">
+                  <dt className="order-2 mt-1 text-[13px] text-muted">{s.label}</dt>
+                  <dd className="m-0 font-mono text-[22px] font-medium text-ink">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-8">
+              {e.when === "upcoming" ? <p className="text-[15px] text-muted">{d.soon}</p>
+                : e.registry ? <a href="/verify" onClick={link("/verify")} className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[14.5px] font-semibold text-white transition-colors hover:bg-seal">
+                  {d.registry}<ArrowRight size={17} strokeWidth={SW} aria-hidden /></a>
+                : <p className="text-[15px] text-muted">{d.noCert}</p>}
+            </div>
+          </div>
+          <div>
+            <h2 className="sr-only">{d.gallery}</h2>
+            <div className="overflow-hidden rounded-[18px] border border-line bg-ink">
+              <img src={v.scenes[pic].src} alt={v.scenes[pic].alt} width="1536" height="1024" className="block aspect-[3/2] w-full object-cover" />
+            </div>
+            <ul className="mt-3 grid grid-cols-3 gap-3">
+              {v.scenes.map((s, i) => (
+                <li key={i}>
+                  <button type="button" onClick={() => setPic(i)} aria-pressed={pic === i} aria-label={`${c.events.picture} ${i + 1}`}
+                    className={`block w-full overflow-hidden rounded-[10px] border-2 transition-colors ${pic === i ? "border-seal" : "border-transparent hover:border-line-strong"}`}>
+                    <img src={s.src} alt="" width="1536" height="1024" loading="lazy" className="block aspect-[3/2] w-full object-cover" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {!e.photos && <p className="mt-3 text-[12.5px] text-faint">{d.drawn}</p>}
+          </div>
         </div>
       </main>
       <Footer />

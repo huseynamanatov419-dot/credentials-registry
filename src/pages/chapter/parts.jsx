@@ -7,7 +7,7 @@ import { useApp, go } from "../../store.jsx";
 import { Logo, LangSwitch } from "../../ui.jsx";
 import { CHAPTER, KINDS, FIELDS } from "../../data/chapterContent.js";
 import { eventScenes } from "../../data/eventScenes.js";
-import EventMorphCard from "../../components/ui/EventMorphCard.jsx";
+import EventCard from "../../components/ui/EventCard.jsx";
 import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
 import { PHOTO_PLAN, eventPhotos } from "../../data/eventPhotos.js";
 
@@ -153,9 +153,9 @@ export function Events({ events, limit, chips = true }) {
           {shown.map((e) => {
             const v = eventView(e, lang, c, media);
             return (
-              <li key={e.id} className="min-w-0">
-                <EventMorphCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats} scenes={v.cardScenes} showCount={v.real}
-                  moreLabel={c.events.more} href={v.href} onMore={() => link(v.href)({ preventDefault() {} })} labels={labels} height="480px" />
+              <li key={e.id} className="min-w-0 h-full">
+                <EventCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats} scenes={v.cardScenes} showCount={v.real} focal={e.focal}
+                  moreLabel={c.events.more} href={v.href} onMore={() => link(v.href)({ preventDefault() {} })} labels={labels} />
               </li>
             );
           })}

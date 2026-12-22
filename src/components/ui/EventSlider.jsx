@@ -46,7 +46,7 @@ export default function EventSlider({ scenes, labels, playLabel, showCount = tru
           className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl" />}
         <img key={shown} src={s.src} alt={s.alt} width="1600" height="1200" referrerPolicy="no-referrer" decoding="async"
           onLoad={(e) => { const im = e.currentTarget; if (im.naturalHeight > im.naturalWidth * 1.02) setTall((m) => (m[shown] ? m : { ...m, [shown]: true })); }}
-          className={`relative block h-full w-full transition-opacity duration-200 ease-out ${fading ? "opacity-0" : "opacity-100"} ${portrait ? "object-contain" : "object-cover object-[50%_22%]"}`} />
+          className={`relative block h-full w-full transition-opacity duration-200 ease-out ${fading ? "opacity-0" : "opacity-100"} ${portrait ? "object-contain" : "object-cover object-[50%_40%]"}`} />
         {s.video && s.view && (
           <a href={s.view} target="_blank" rel="noopener noreferrer" aria-label={playLabel}
             className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-seal text-white shadow-lg transition-transform hover:scale-105">

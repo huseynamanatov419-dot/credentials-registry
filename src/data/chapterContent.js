@@ -20,6 +20,7 @@ const DRIVE = {
   MECAREERS: "mechanical-engineering-bootcamp", DRILLNOVA: "drill-nova", SHAPE: "shape-your-future",
 };
 
+/* --- events: kind = … ; focal (optional) = where a card frames its photos, e.g. "50% 25%" (default "50% 40%") --- */
 /* --- events: kind = workshop | visit | competition | training; when = upcoming | past --- */
 const SEASON = CATALOGUE.map((p) => ({
   id: p.id.toLowerCase(), driveFolder: DRIVE[p.id], when: "past", kind: "training", date: "2026/27", registry: p.cert !== false ? p.id : null,

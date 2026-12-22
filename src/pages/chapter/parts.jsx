@@ -8,6 +8,7 @@ import { Logo, LangSwitch } from "../../ui.jsx";
 import { CHAPTER, KINDS, FIELDS } from "../../data/chapterContent.js";
 import { eventScenes } from "../../data/eventScenes.js";
 import EventMorphCard from "../../components/ui/EventMorphCard.jsx";
+import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
 
 export const SW = 1.5; /* Lucide stroke width across the chapter site */
 export const useChapter = () => { const { lang } = useApp(); return { lang, c: CHAPTER[lang] || CHAPTER.en }; };
@@ -90,7 +91,7 @@ export function More({ to, children }) {
 export const PILLAR_ICONS = { wrench: Wrench, factory: Factory, trophy: Trophy };
 
 /* what an event card shows: words in the current language, four figures, three pictures, its page */
-export function eventView(e, lang, c) {
+export function eventView(e, lang, c, media = {}) {
   const t = e[lang] || e.en, st = c.events.stat;
   const kind = (KINDS[e.kind] || {})[lang] || e.kind;
   const month = /^\d{4}-\d{2}$/.test(e.date)
@@ -108,17 +109,22 @@ export function eventView(e, lang, c) {
       { value: (FIELDS[e.field] || {})[lang] || e.field, label: st.field, restOnly: true },
     ];
   }
-  const scenes = (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
-  return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, href: `/events/${e.id}`, month, kind };
+  /* Drive photos and videos first, then photos written into the content, then the empty slots */
+  const drive = mediaFor(media, e);
+  const scenes = drive.length
+    ? drive.map((m, i) => ({ src: m.thumbnailUrl, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
+    : (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
+  return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, real: drive.length > 0 || !!e.photos, href: `/events/${e.id}`, month, kind };
 }
 
 /* events: filter chips (All / Upcoming / Past) over morph cards */
 export function Events({ events, limit, chips = true }) {
   const { c, lang } = useChapter();
+  const media = useEventMedia();
   const [show, setShow] = useState("all");
   const list = events.filter((e) => show === "all" || e.when === show);
   const shown = limit ? list.slice(0, limit) : list;
-  const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}` };
+  const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}`, play: c.events.play };
   return (
     <>
       {chips && <div role="group" aria-label={c.events.filter} className="inline-flex rounded-full border border-line bg-white/60 p-1">
@@ -130,10 +136,10 @@ export function Events({ events, limit, chips = true }) {
       {!shown.length ? <p className="mt-8 text-[15px] text-muted">{c.events.empty}</p> : (
         <ul className={`${chips ? "mt-8" : ""} grid gap-5 sm:grid-cols-2 lg:grid-cols-3`}>
           {shown.map((e) => {
-            const v = eventView(e, lang, c);
+            const v = eventView(e, lang, c, media);
             return (
               <li key={e.id} className="min-w-0">
-                <EventMorphCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats} scenes={v.scenes}
+                <EventMorphCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats} scenes={v.scenes} showCount={v.real}
                   moreLabel={c.events.more} href={v.href} onMore={() => link(v.href)({ preventDefault() {} })} labels={labels} height="480px" />
               </li>
             );

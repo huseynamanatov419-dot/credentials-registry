@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Lost from "../Lost.jsx";
+import { useEventMedia } from "../../lib/useEventMedia.js";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Footer, openContact } from "../../ui.jsx";
 import { EVENTS, BOARD, LEADS, ALUMNI, PARTNERS } from "../../data/chapterContent.js";
@@ -94,7 +95,8 @@ export function Board() {
 export function EventDetail({ id }) {
   const { c, lang } = useChapter();
   const e = EVENTS.find((x) => x.id === id);
-  const v = e ? eventView(e, lang, c) : null;
+  const media = useEventMedia();
+  const v = e ? eventView(e, lang, c, media) : null;
   const [pic, setPic] = useState(0);
   useEffect(() => { if (v) document.title = `${v.title} · ${c.title}`; }, [v?.title, c.title]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!e) return <Lost />;
@@ -129,19 +131,29 @@ export function EventDetail({ id }) {
           <div>
             <h2 className="sr-only">{d.gallery}</h2>
             <div className="overflow-hidden rounded-[18px] border border-line bg-ink">
-              <img src={v.scenes[pic].src} alt={v.scenes[pic].alt} width="1536" height="1024" className="block aspect-[3/2] w-full object-cover" />
+              <div className="relative">
+                <img src={v.scenes[Math.min(pic, v.scenes.length - 1)].src} alt={v.scenes[Math.min(pic, v.scenes.length - 1)].alt} width="1536" height="1024"
+                  referrerPolicy="no-referrer" className="block aspect-[3/2] w-full object-cover" />
+                {v.scenes[Math.min(pic, v.scenes.length - 1)].video && (
+                  <a href={v.scenes[Math.min(pic, v.scenes.length - 1)].view} target="_blank" rel="noopener noreferrer" aria-label={c.events.play}
+                    className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-seal text-white shadow-lg">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="ml-1 h-6 w-6" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
+                  </a>
+                )}
+                {v.real && v.scenes.length > 1 && <span className="absolute right-3 top-3 rounded-full bg-ink/60 px-2.5 py-1 font-mono text-[11px] text-white">{Math.min(pic, v.scenes.length - 1) + 1} / {v.scenes.length}</span>}
+              </div>
             </div>
-            <ul className="mt-3 grid grid-cols-3 gap-3">
+            <ul className={`mt-3 grid gap-3 ${v.scenes.length > 3 ? "grid-cols-4 sm:grid-cols-6" : "grid-cols-3"}`}>
               {v.scenes.map((s, i) => (
                 <li key={i}>
                   <button type="button" onClick={() => setPic(i)} aria-pressed={pic === i} aria-label={`${c.events.picture} ${i + 1}`}
                     className={`block w-full overflow-hidden rounded-[10px] border-2 transition-colors ${pic === i ? "border-seal" : "border-transparent hover:border-line-strong"}`}>
-                    <img src={s.src} alt="" width="1536" height="1024" loading="lazy" className="block aspect-[3/2] w-full object-cover" />
+                    <img src={s.src} alt="" width="1536" height="1024" loading="lazy" referrerPolicy="no-referrer" className="block aspect-[3/2] w-full object-cover" />
                   </button>
                 </li>
               ))}
             </ul>
-            {!e.photos && <p className="mt-3 text-[12.5px] text-faint">{d.drawn}</p>}
+            {!v.real && <p className="mt-3 text-[12.5px] text-faint">{d.drawn}</p>}
           </div>
         </div>
       </main>

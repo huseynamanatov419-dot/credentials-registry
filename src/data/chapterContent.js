@@ -30,17 +30,17 @@ const SEASON = CATALOGUE.map((p) => ({
    replace it with the real date, speaker or partner when the PR team confirms it. */
 const OTHER = [
   { id: "f1-watch-party", driveFolder: "f1-watch-party", when: "past", kind: "social", field: "community", date: "2026-12",
-    en: { title: "F1 Watch Party", text: "Members watched the race together on the big screen, with a quick talk on the engineering behind the cars. [Add the race and venue.]" },
-    az: { title: "F1 izləmə gecəsi", text: "Üzvlər yarışı böyük ekranda birlikdə izlədi, maşınların arxasındakı mühəndislik barədə qısa söhbət oldu. [Yarışı və məkanı əlavə edin.]" } },
-  { id: "geostrike-day-5", driveFolder: "geostrike-day-5", when: "past", kind: "competition", field: "energy", date: "2026-11",
-    en: { title: "GeoStrike · Day 5", text: "The final day of GeoStrike: teams presented their solutions to the jury. [Add the winners and jury.]" },
-    az: { title: "GeoStrike · 5-ci gün", text: "GeoStrike-ın son günü: komandalar həllərini münsiflərə təqdim etdi. [Qalibləri və münsifləri əlavə edin.]" } },
-  { id: "geostrike-day-3", driveFolder: "geostrike-day-3", when: "past", kind: "competition", field: "energy", date: "2026-11",
-    en: { title: "GeoStrike · Day 3", text: "Day three of GeoStrike: team work sessions with mentors. [Add the day's programme.]" },
-    az: { title: "GeoStrike · 3-cü gün", text: "GeoStrike-ın üçüncü günü: mentorlarla komanda işi. [Günün proqramını əlavə edin.]" } },
-  { id: "geostrike", driveFolder: "geostrike", when: "past", kind: "competition", field: "energy", date: "2026-11",
-    en: { title: "GeoStrike", text: "A multi-day geoscience and energy case competition run by the chapter. [Add the format, partner and prize.]" },
-    az: { title: "GeoStrike", text: "Bölmənin keçirdiyi çoxgünlük geoelm və enerji keys yarışı. [Formatı, tərəfdaşı və mükafatı əlavə edin.]" } },
+    en: { title: "F1 Watch Party", text: "Members watched the race together on the big screen. [Add the race, date and venue.]" },
+    az: { title: "F1 izləmə gecəsi", text: "Üzvlər yarışı böyük ekranda birlikdə izlədi. [Yarışı, tarixi və məkanı əlavə edin.]" } },
+  { id: "geostrike-day-5", driveFolder: "geostrike-day-5", when: "past", kind: "seminar", field: "energy", date: "2026-11",
+    en: { title: "GeoStrike · Day 5", text: "The fifth day of GeoStrike: talks and team sessions. [Add the speaker and the day's programme.]" },
+    az: { title: "GeoStrike · 5-ci gün", text: "GeoStrike-ın beşinci günü: çıxışlar və komanda işi. [Spikeri və günün proqramını əlavə edin.]" } },
+  { id: "geostrike-day-3", driveFolder: "geostrike-day-3", when: "past", kind: "seminar", field: "energy", date: "2026-11",
+    en: { title: "GeoStrike · Day 3", text: "The third day of GeoStrike. Photos will appear here once they are uploaded. [Add the day's programme.]" },
+    az: { title: "GeoStrike · 3-cü gün", text: "GeoStrike-ın üçüncü günü. Şəkillər yükləndikdən sonra burada görünəcək. [Günün proqramını əlavə edin.]" } },
+  { id: "geostrike", driveFolder: "geostrike", when: "past", kind: "seminar", field: "energy", date: "2026-11",
+    en: { title: "GeoStrike", text: "A multi-day geoscience and energy programme run by the chapter. [Add the format, partner and dates.]" },
+    az: { title: "GeoStrike", text: "Bölmənin keçirdiyi çoxgünlük geoelm və enerji proqramı. [Formatı, tərəfdaşı və tarixləri əlavə edin.]" } },
 ];
 export const EVENTS = [...OTHER, ...SEASON];
 /* the six cards on the home page */

@@ -61,14 +61,14 @@ const CSS = `
 
 /* floating cards */
 .oh .card{position:absolute;border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(20,20,19,.06),0 22px 40px -22px rgba(20,20,19,.35)}
-.oh .cardL{left:110px;top:214px;width:206px;height:196px;transform:rotate(-6deg)}
-.oh .cardR{left:1132px;top:318px;width:196px;height:188px;transform:rotate(8deg)}
-.oh .card h4{position:absolute;left:28px;top:82px;margin:0;font-family:var(--font-display);font-size:19px;line-height:22px;font-weight:500;color:#141413}
-.oh .card p{position:absolute;left:28px;top:132px;margin:0;font-size:13px;line-height:17px;color:#4a4a48}
-.oh .gauge{position:absolute;left:28px;top:28px;width:34px;height:34px;border-radius:50%;background:#ecece9;display:flex;align-items:center;justify-content:center;gap:2.4px}
+.oh .cardL{left:100px;top:204px;width:226px;height:222px;transform:rotate(-6deg)}
+.oh .cardR{left:1114px;top:304px;width:226px;height:222px;transform:rotate(8deg)}
+.oh .card h4{margin:14px 0 0;font-family:var(--font-display);font-size:19px;line-height:22px;font-weight:500;color:#141413}
+.oh .card p{margin:8px 0 0;font-size:12.5px;line-height:17px;color:#4a4a48}
+.oh .gauge{flex:none;width:34px;height:34px;border-radius:50%;background:#ecece9;display:flex;align-items:center;justify-content:center;gap:2.4px}
 .oh .gauge b{width:2px;border-radius:2px;background:#e30613;animation:oh-eq 1.2s ease-in-out infinite}
 .oh .gauge b:nth-child(1){height:5px;animation-delay:-.2s}.oh .gauge b:nth-child(2){height:11px;animation-delay:-.5s}.oh .gauge b:nth-child(3){height:16px;animation-delay:-.1s}.oh .gauge b:nth-child(4){height:11px;animation-delay:-.7s}.oh .gauge b:nth-child(5){height:5px;animation-delay:-.35s}
-.oh .stack{position:absolute;left:28px;top:26px;display:flex}
+.oh .stack{flex:none;display:flex;padding-right:8px}
 .oh .stack i{width:32px;height:32px;border-radius:50%;background:#141413;display:grid;place-items:center;box-shadow:0 0 0 2px #fff;margin-right:-8px}
 .oh .stack i:nth-child(2){background:#4a4a48}.oh .stack i:nth-child(3){background:#e30613}
 .oh .stack i svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -107,7 +107,7 @@ const CSS = `
 .oh .cardR{animation:oh-popR 1.1s cubic-bezier(.2,1.25,.35,1) 1.2s both}
 .oh .cardL .float{animation:oh-floatA 6s ease-in-out 2.2s infinite}
 .oh .cardR .float{animation:oh-floatB 6.8s ease-in-out 2.6s infinite}
-.oh .float{position:absolute;inset:0;border-radius:inherit}
+.oh .float{position:absolute;inset:0;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 22px;text-align:center}
 .oh .lines .base{stroke-dasharray:var(--len);animation:oh-draw 1.3s cubic-bezier(.5,0,.2,1) 1.5s both}
 .oh .corner{animation:oh-rise 1s cubic-bezier(.2,.8,.2,1) 1.25s both}
 

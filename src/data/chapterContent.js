@@ -57,11 +57,32 @@ export const ALUMNI = [
 export const PARTNERS = ["[Partner One]", "[Partner Two]", "[Partner Three]", "[Partner Four]", "[Partner Five]", "[Partner Six]"]
   .map((name) => ({ name, logo: null, url: "", placeholder: true }));
 
+/* --- the cards that circle the gear in the home hero (figures are placeholders from the brief) --- */
+export const ORBIT = [
+  { value: "500+", en: "Active members", az: "Aktiv üzv" },
+  { value: "40+", en: "Workshops & visits", az: "Seminar və səfər" },
+  { value: "15+", en: "Industry partners", az: "Sənaye tərəfdaşı" },
+  { value: "100%", en: "Verified credentials", az: "Yoxlanan sertifikat" },
+  { value: "IMechE UK", en: "Student chapter", az: "Tələbə bölməsi" },
+  { value: "Baku, AZ", en: "ASOIU campus", az: "ADNSU kampusu" },
+];
+
 /* --- words --- */
 export const CHAPTER = {
   en: {
     title: "IMechE ASOIU Student Chapter",
     nav: { about: "About", events: "Events", board: "Board", partners: "Partners", verify: "Verify Credential", menu: "Menu", close: "Close menu" },
+    home: {
+      line1: "Engineering precision", line2: "for tomorrow's leaders.",
+      lead: "Advancing mechanical engineering at ASOIU through technical workshops, industry visits, and verified credentials.",
+      events: "Explore events", verify: "Verify certificate", verifyId: "Verify ID",
+      seal: "IMECHE ASOIU · EST. 20XX · ", trust: "Official chapter under the Institution of Mechanical Engineers (UK).",
+      mark: "PRECISION · IMPACT · INNOVATION", figures: "Chapter figures", placeholderNote: "Figures are placeholders until the chapter confirms them.",
+      gear: "Technical drawing of a gear and turbine rotor",
+      featured: { kicker: "Featured events & highlights", title: "What's on at the chapter.", all: "View all events" },
+      bar: { kicker: "Credential registry", title: "Check a certificate ID.", open: "Open the registry" },
+      foot: { address: "Address", addr: ["Azerbaijan State Oil and Industry University", "Azadlıq Ave 20, AZ1010 Baku"], contact: "Contact", email: "[chapter e-mail]", pages: "Pages", write: "Write to us", museum: "Sample certificates", notice: "Privacy: the registry shows names, programmes and dates, never e-mail addresses. Museum certificates are SPECIMEN templates, not valid without a Credential ID." },
+    },
     foot: { registry: "Credential Registry", notice: "Certificates in the museum are SPECIMEN templates, not valid without a Credential ID. The registry shows no e-mail addresses; grades are public only where the chapter allows it." },
     hero: {
       tag: "EST. [20XX] · BAKU, AZERBAIJAN · ASOIU",
@@ -109,6 +130,17 @@ export const CHAPTER = {
   az: {
     title: "IMechE ASOIU Tələbə Bölməsi",
     nav: { about: "Haqqımızda", events: "Tədbirlər", board: "İdarə heyəti", partners: "Tərəfdaşlar", verify: "Sertifikatı yoxla", menu: "Menyu", close: "Menyunu bağla" },
+    home: {
+      line1: "Mühəndislikdə dəqiqlik,", line2: "sabahın liderləri üçün.",
+      lead: "Texniki seminarlar, sənaye səfərləri və yoxlanıla bilən sertifikatlarla ADNSU-da mexanika mühəndisliyini irəli aparırıq.",
+      events: "Tədbirlərə bax", verify: "Sertifikatı yoxla", verifyId: "ID yoxla",
+      seal: "IMECHE ASOIU · EST. 20XX · ", trust: "Mexanika Mühəndisləri İnstitutunun (UK) rəsmi tələbə bölməsi.",
+      mark: "PRECISION · IMPACT · INNOVATION", figures: "Bölmənin rəqəmləri", placeholderNote: "Rəqəmlər bölmə təsdiqləyənə qədər nümunədir.",
+      gear: "Dişli çarx və turbin rotorunun texniki çertyoju",
+      featured: { kicker: "Seçilmiş tədbirlər", title: "Bölmədə nələr var.", all: "Bütün tədbirlər" },
+      bar: { kicker: "Sertifikat reyestri", title: "Sertifikat ID-ni yoxlayın.", open: "Reyestri aç" },
+      foot: { address: "Ünvan", addr: ["Azərbaycan Dövlət Neft və Sənaye Universiteti", "Azadlıq prospekti 20, AZ1010 Bakı"], contact: "Əlaqə", email: "[bölmənin e-poçtu]", pages: "Səhifələr", write: "Bizə yazın", museum: "Nümunə sertifikatlar", notice: "Məxfilik: reyestr ad, proqram və tarixləri göstərir, e-poçt ünvanlarını heç vaxt. Muzeydəki sertifikatlar SPECIMEN şablonlarıdır, Credential ID olmadan etibarlı deyil." },
+    },
     foot: { registry: "Sertifikat reyestri", notice: "Muzeydəki sertifikatlar SPECIMEN nümunə şablonlarıdır, Credential ID olmadan etibarlı deyil. Reyestr e-poçt ünvanlarını göstərmir; ballar yalnız bölmə icazə verdikdə ictimaidir." },
     hero: {
       tag: "EST. [20XX] · BAKU, AZERBAIJAN · ASOIU",

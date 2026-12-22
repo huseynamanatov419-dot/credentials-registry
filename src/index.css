@@ -248,3 +248,12 @@ body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), 
   .museum-page { display: none !important; }
   .specimen-print-note { display: block !important; padding: 48px; font: 15px/1.6 Onest, system-ui, sans-serif; color: #141413; }
 }
+
+/* home hero: cards circling the gear (46 s a turn), the gear itself and the seal badge */
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes orbit-rev { to { transform: rotate(-360deg); } }
+.orbit-ring { animation: orbit 46s linear infinite; }
+.orbit-card { animation: orbit-rev 46s linear infinite; }
+.gear-spin { animation: orbit 90s linear infinite; transform-origin: 50% 50%; transform-box: view-box; }
+.seal-spin { animation: orbit 30s linear infinite; transform-origin: 50% 50%; }
+.orbit-stage:hover .orbit-ring, .orbit-stage:hover .orbit-card, .orbit-stage:focus-within .orbit-ring, .orbit-stage:focus-within .orbit-card { animation-play-state: paused; }

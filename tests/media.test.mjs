@@ -37,6 +37,7 @@ test("folders become events, files become thumbnails, and the store answers the 
   const [a, b] = r.body.media.wellops;
   assert.equal(a.type, "image");
   assert.equal(a.thumbnailUrl, "https://drive.google.com/thumbnail?id=imgA_1234567890&sz=w1600");
+  assert.equal(a.smallUrl, "https://drive.google.com/thumbnail?id=imgA_1234567890&sz=w480");
   assert.equal(b.type, "video");
   assert.equal(b.viewUrl, "https://drive.google.com/file/d/vidB_1234567890/view");
   assert.match(r.headers["Cache-Control"], /s-maxage=600/);
@@ -48,7 +49,7 @@ test("folders become events, files become thumbnails, and the store answers the 
 
 test("when Drive fails the last good answer is kept", async () => {
   const store = memoryRedis();
-  await store.set("cv:media:last", { configured: true, media: { robotics: [toItem({ id: "x_123456789012", name: "a.png", mimeType: "image/png" })] } });
+  await store.set("cv:media:v2:last", { configured: true, media: { robotics: [toItem({ id: "x_123456789012", name: "a.png", mimeType: "image/png" })] } });
   const r = res();
   await handler(req, r, { config: () => ({ key: "k", root: ROOT }), redis: store, fetch: async () => ({ ok: false, status: 403 }) });
   assert.equal(r.code, 200);
@@ -58,4 +59,13 @@ test("when Drive fails the last good answer is kept", async () => {
 test("folder names match event addresses whatever their case or spacing", () => {
   assert.equal(slugOf(" Robotics "), "robotics");
   assert.equal(slugOf("Spring Workshop"), "spring-workshop");
+});
+
+test("Drive's own thumbnail link is used when it is a googleusercontent.com address, at the asked size", async () => {
+  const { toItem } = await import("../api/_media.js");
+  const a = toItem({ id: "imgA_1234567890", name: "a.jpg", mimeType: "image/jpeg", thumbnailLink: "https://lh3.googleusercontent.com/drive-storage/AbC123=s220" });
+  assert.equal(a.thumbnailUrl, "https://lh3.googleusercontent.com/drive-storage/AbC123=s1600");
+  assert.equal(a.smallUrl, "https://lh3.googleusercontent.com/drive-storage/AbC123=s480");
+  const b = toItem({ id: "imgB_1234567890", name: "b.jpg", mimeType: "image/jpeg", thumbnailLink: "https://evil.example/x=s220" });
+  assert.match(b.thumbnailUrl, /^https:\/\/drive\.google\.com\/thumbnail/);
 });

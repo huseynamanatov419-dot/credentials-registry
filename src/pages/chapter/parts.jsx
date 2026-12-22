@@ -113,7 +113,7 @@ export function eventView(e, lang, c, media = {}) {
   /* Drive photos and videos first, then photos written into the content, then the empty slots */
   const drive = mediaFor(media, e);
   const scenes = drive.length
-    ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.thumbnailUrl.replace(/sz=w\d+/, "sz=w480"), alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
+    ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.smallUrl || m.thumbnailUrl, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
     : (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
   /* a card shows at most CARD_MAX pictures, photos before videos; the event page shows them all */
   const cardScenes = drive.length > CARD_MAX ? [...scenes.filter((x) => !x.video), ...scenes.filter((x) => x.video)].slice(0, CARD_MAX) : scenes;

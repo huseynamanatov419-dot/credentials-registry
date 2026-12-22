@@ -1,6 +1,6 @@
 // Photos and videos for the event cards, read from a Google Drive folder the PR team keeps up to date.
-// Layout in Drive: one root folder (shared "Anyone with the link: Viewer"), and inside it one subfolder per
-// event, named exactly like the event's address on the site (/events/<name>), e.g. "wellops", "robotics".
+// Layout in Drive: one root folder (shared "Anyone with the link"), and inside it one subfolder per event.
+// A subfolder matches an event by its address (/events/<name>) or by the event's driveFolder in chapterContent.js.
 // Images and videos in a subfolder are shown on that event's card and page, sorted by file name.
 
 const API = "https://www.googleapis.com/drive/v3/files";
@@ -13,13 +13,21 @@ export function driveConfig(env = process.env) {
   return key && ID_OK.test(root) ? { key, root } : null;
 }
 
-/* one Drive file as the site uses it: a sharp thumbnail for the card, the Drive page for opening it */
+/* Drive's own thumbnail link (googleusercontent.com) needs no Google sign-in, unlike drive.google.com/thumbnail,
+   which sends a signed-in browser through accounts.google.com. Its size is the trailing =s<px>. */
+const LH = /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//;
+const sized = (link, px) => (/=s\d+(-[a-z0-9-]+)?$/i.test(link) ? link.replace(/=s\d+(-[a-z0-9-]+)?$/i, `=s${px}`) : `${link}=s${px}`);
+
+/* one Drive file as the site uses it: a sharp picture, a small one for grids, the Drive page for opening it */
 export function toItem(f) {
   const video = String(f.mimeType || "").startsWith("video/");
+  const link = typeof f.thumbnailLink === "string" && LH.test(f.thumbnailLink) ? f.thumbnailLink : null;
+  const id = encodeURIComponent(f.id);
   return {
     id: f.id, name: String(f.name || "").slice(0, 200), mimeType: f.mimeType, type: video ? "video" : "image",
-    thumbnailUrl: `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1600`,
-    viewUrl: `https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view`,
+    thumbnailUrl: link ? sized(link, 1600) : `https://drive.google.com/thumbnail?id=${id}&sz=w1600`,
+    smallUrl: link ? sized(link, 480) : `https://drive.google.com/thumbnail?id=${id}&sz=w480`,
+    viewUrl: `https://drive.google.com/file/d/${id}/view`,
   };
 }
 
@@ -52,7 +60,7 @@ export async function readDrive(cfg, fetchImpl = fetch) {
   const folders = await list(cfg, `'${cfg.root}' in parents and mimeType='${FOLDER}' and trashed=false`, "id,name", fetchImpl);
   const media = {};
   await Promise.all(folders.filter((f) => ID_OK.test(f.id)).map(async (f) => {
-    const files = await list(cfg, `'${f.id}' in parents and trashed=false and (mimeType contains 'image/' or mimeType contains 'video/')`, "id,name,mimeType", fetchImpl);
+    const files = await list(cfg, `'${f.id}' in parents and trashed=false and (mimeType contains 'image/' or mimeType contains 'video/')`, "id,name,mimeType,thumbnailLink", fetchImpl);
     const items = files.filter((x) => ID_OK.test(x.id)).map(toItem);
     if (items.length) media[slugOf(f.name)] = [...(media[slugOf(f.name)] || []), ...items];
   }));

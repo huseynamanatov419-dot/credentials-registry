@@ -5,7 +5,7 @@
 import { ipOf, limited, redis } from "./_lib.js";
 import { driveConfig, readDrive } from "./_media.js";
 
-const KEY = "cv:media", LAST = "cv:media:last", TTL = 600;
+const KEY = "cv:media:v2", LAST = "cv:media:v2:last", TTL = 600;
 
 export default async function handler(req, res, deps = {}) {
   const cfg = (deps.config ?? driveConfig)();

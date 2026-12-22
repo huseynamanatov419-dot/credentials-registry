@@ -3,13 +3,14 @@
    text. The past events are the real 2026/27 trainings from src/content/programs.js; everything else here is
    a stand-in. English first, Azerbaijani second; keep both in step. */
 import { CATALOGUE } from "../content/programs.js";
+import { SEASON_STATS, SEASON_TOTAL } from "./seasonStats.js";
 
 /* --- figures for the strip under the hero (placeholder values from the brief) --- */
 export const METRICS = [
-  { value: "500+", en: "Active members", az: "Aktiv üzv", placeholder: true },
-  { value: "40+", en: "Workshops & site visits", az: "Seminar və sahə səfəri", placeholder: true },
-  { value: "15+", en: "Industry partners", az: "Sənaye tərəfdaşı", placeholder: true },
-  { value: "100%", en: "Verified credentials", az: "Doğrulanan sertifikat", placeholder: true },
+  { value: String(SEASON_TOTAL.reg), en: "Registrations in 2026", az: "2026-da qeydiyyat" },
+  { value: String(SEASON_TOTAL.acc), en: "Participants accepted", az: "Qəbul olunan iştirakçı" },
+  { value: String(SEASON_TOTAL.projects), en: "Training programmes", az: "Təlim proqramı" },
+  { value: Math.round(SEASON_TOTAL.rate) + "%", en: "Acceptance rate", az: "Qəbul faizi" },
 ];
 
 /* --- the Google Drive folder (under the PR team's media folder) that holds each training's photos and videos;
@@ -24,7 +25,7 @@ const DRIVE = {
 /* --- events: kind = workshop | visit | competition | training; when = upcoming | past --- */
 const SEASON = CATALOGUE.map((p) => ({
   id: p.id.toLowerCase(), driveFolder: DRIVE[p.id], when: "past", kind: "training", date: "2026/27", registry: p.cert !== false ? p.id : null,
-  field: p.field, apps: p.apps, grads: p.grads, accepted: p.accepted, cert: p.cert !== false,
+  field: p.field, apps: SEASON_STATS[p.id]?.reg ?? p.apps, grads: p.grads, cert: p.cert !== false, season: SEASON_STATS[p.id] || null,
   en: { title: p.title, text: p.summary }, az: { title: p.title, text: p.summary },
 }));
 /* the chapter's other events, each with its own Drive folder. Text in [square brackets] is a stand-in:
@@ -83,12 +84,12 @@ export const PARTNERS = ["[Partner One]", "[Partner Two]", "[Partner Three]", "[
 
 /* --- the cards that circle the gear in the home hero (figures are placeholders from the brief) --- */
 export const ORBIT = [
-  { value: "500+", en: "Active members", az: "Aktiv üzv" },
-  { value: "40+", en: "Workshops & visits", az: "Seminar və səfər" },
-  { value: "15+", en: "Industry partners", az: "Sənaye tərəfdaşı" },
-  { value: "100%", en: "Verified credentials", az: "Yoxlanan sertifikat" },
+  { value: String(SEASON_TOTAL.reg), en: "Registrations in 2026", az: "2026-da qeydiyyat" },
+  { value: String(SEASON_TOTAL.acc), en: "Participants accepted", az: "Qəbul olunan iştirakçı" },
+  { value: String(SEASON_TOTAL.projects), en: "Training programmes", az: "Təlim proqramı" },
+  { value: Math.round(SEASON_TOTAL.rate) + "%", en: "Acceptance rate", az: "Qəbul faizi" },
+  { value: SEASON_TOTAL.asoiuShare + "%", en: "Applicants from ASOIU", az: "ADNSU-dan müraciət" },
   { value: "IMechE UK", en: "Student chapter", az: "Tələbə bölməsi" },
-  { value: "Baku, AZ", en: "ASOIU campus", az: "ADNSU kampusu" },
 ];
 
 /* --- words --- */
@@ -103,7 +104,7 @@ export const CHAPTER = {
       seal: "IMECHE ASOIU · EST. 20XX · ", trust: "Official chapter under the Institution of Mechanical Engineers (UK).",
       mark: "PRECISION · IMPACT · INNOVATION", figures: "Chapter figures",
       cardLeft: { title: "Trainings taught by engineers.", text: "Trainers with 5+ years at bp, SOCAR and other leading companies." },
-      cardRight: { title: "Industry visits, all year.", text: "SOCAR Polymer, SLB, Baker Hughes, Azerenerji, Baku Steel Company and more." }, placeholderNote: "Figures are placeholders until the chapter confirms them.",
+      cardRight: { title: "Industry visits, all year.", text: "SOCAR Polymer, SLB, Baker Hughes, Azerenerji, Baku Steel Company and more." }, placeholderNote: "Figures from the chapter's 2026 activity database: 9 programmes, registrations 26.09–13.12.2026.",
       gear: "Technical drawing of a gear train over a camshaft",
       featured: { kicker: "Featured events & highlights", title: "What's on at the chapter.", all: "View all events" },
       bar: { kicker: "Credential registry", title: "Check a certificate ID.", open: "Open the registry" },
@@ -115,7 +116,7 @@ export const CHAPTER = {
       lead: "The student chapter of the Institution of Mechanical Engineers at Azerbaijan State Oil and Industry University: workshops, site visits and trainings that take engineering students from the lecture hall to industry.",
       events: "Explore events", verify: "Verify certificate", photo: "Chapter photograph · placeholder",
     },
-    metricsNote: "Figures are placeholders until the chapter confirms them.",
+    metricsNote: "Figures from the chapter's 2026 activity database.",
     about: {
       kicker: "About the chapter", title: "Engineers in training, working with industry.",
       body: "We are a student-run chapter affiliated with IMechE, the Institution of Mechanical Engineers in the UK, founded in 1847. We connect ASOIU students with practising engineers, give them hands-on skills the curriculum leaves out, and issue certificates anyone can verify online.",
@@ -130,7 +131,7 @@ export const CHAPTER = {
       kicker: "Events & projects", title: "What we run.", all: "All", upcoming: "Upcoming", past: "Past", seeAll: "All events",
       placeholder: "Placeholder", cert: "Certificates in the registry", empty: "No events in this list yet.", filter: "Show events",
       more: "Know more", prev: "Previous picture", next: "Next picture", picture: "Picture", play: "Play video",
-      stat: { apps: "Registrations", certs: "Certificates", rate: "Completed", field: "Field", accepted: "Accepted", photos: "Photos", date: "Date", format: "Format", reg: "Registration", soon: "Soon", where: "Where", baku: "Baku", pending: "Pending" },
+      stat: { apps: "Registrations", certs: "Certificates", rate: "Completed", field: "Field", accepted: "Accepted", rate2: "Acceptance", asoiu: "From ASOIU", photos: "Photos", date: "Date", format: "Format", reg: "Registration", soon: "Soon", where: "Where", baku: "Baku", pending: "Pending" },
       detail: { back: "All events", figures: "Figures", gallery: "Photographs", registry: "Find a certificate from this programme", noCert: "This programme gives no certificate.", soon: "Date, place and registration link will appear here.", drawn: "Event photographs will be added here." },
     },
     registry: {
@@ -165,7 +166,7 @@ export const CHAPTER = {
       seal: "IMECHE ASOIU · EST. 20XX · ", trust: "Mexanika Mühəndisləri İnstitutunun (UK) rəsmi tələbə bölməsi.",
       mark: "PRECISION · IMPACT · INNOVATION", figures: "Bölmənin rəqəmləri",
       cardLeft: { title: "Mühəndislərin keçdiyi təlimlər.", text: "bp, SOCAR və digər aparıcı şirkətlərdə 5+ il təcrübəli təlimçilər." },
-      cardRight: { title: "İl boyu sənaye səfərləri.", text: "SOCAR Polymer, SLB, Baker Hughes, Azərenerji, Baku Steel Company və digərləri." }, placeholderNote: "Rəqəmlər bölmə təsdiqləyənə qədər nümunədir.",
+      cardRight: { title: "İl boyu sənaye səfərləri.", text: "SOCAR Polymer, SLB, Baker Hughes, Azərenerji, Baku Steel Company və digərləri." }, placeholderNote: "Rəqəmlər bölmənin 2026 fəaliyyət bazasındandır: 9 proqram, qeydiyyat 26.09–13.12.2026.",
       gear: "Paylayıcı val üzərində dişli ötürmənin texniki çertyoju",
       featured: { kicker: "Seçilmiş tədbirlər", title: "Bölmədə nələr var.", all: "Bütün tədbirlər" },
       bar: { kicker: "Sertifikat reyestri", title: "Sertifikat ID-ni yoxlayın.", open: "Reyestri aç" },
@@ -177,7 +178,7 @@ export const CHAPTER = {
       lead: "Azərbaycan Dövlət Neft və Sənaye Universitetində Mexanika Mühəndisləri İnstitutunun (IMechE) tələbə bölməsi: mühəndislik tələbələrini auditoriyadan sənayeyə aparan seminarlar, sahə səfərləri və təlimlər.",
       events: "Tədbirlərə bax", verify: "Sertifikatı yoxla", photo: "Bölmənin fotosu · yer tutucu",
     },
-    metricsNote: "Rəqəmlər bölmə təsdiqləyənə qədər yer tutucudur.",
+    metricsNote: "Rəqəmlər bölmənin 2026 fəaliyyət bazasındandır.",
     about: {
       kicker: "Bölmə haqqında", title: "Sənaye ilə birlikdə yetişən mühəndislər.",
       body: "Biz Böyük Britaniyadakı Mexanika Mühəndisləri İnstitutuna (IMechE, 1847-ci ildə qurulub) bağlı, tələbələrin idarə etdiyi bölməyik. ADNSU tələbələrini işləyən mühəndislərlə tanış edir, tədris planında olmayan praktik bacarıqları öyrədir və hər kəsin onlayn yoxlaya biləcəyi sertifikatlar veririk.",
@@ -191,7 +192,7 @@ export const CHAPTER = {
     events: {
       kicker: "Tədbirlər və layihələr", title: "Nə edirik.", all: "Hamısı", upcoming: "Qarşıdakı", past: "Keçmiş", seeAll: "Bütün tədbirlər",
       more: "Ətraflı", prev: "Əvvəlki şəkil", next: "Növbəti şəkil", picture: "Şəkil", play: "Videonu aç",
-      stat: { apps: "Qeydiyyat", certs: "Sertifikat", rate: "Tamamlama", field: "Sahə", accepted: "Qəbul", photos: "Foto", date: "Tarix", format: "Format", reg: "Qeydiyyat", soon: "Tezliklə", where: "Yer", baku: "Bakı", pending: "Gözlənilir" },
+      stat: { apps: "Qeydiyyat", certs: "Sertifikat", rate: "Tamamlama", field: "Sahə", accepted: "Qəbul", rate2: "Qəbul faizi", asoiu: "ADNSU-dan", photos: "Foto", date: "Tarix", format: "Format", reg: "Qeydiyyat", soon: "Tezliklə", where: "Yer", baku: "Bakı", pending: "Gözlənilir" },
       detail: { back: "Bütün tədbirlər", figures: "Rəqəmlər", gallery: "Fotoşəkillər", registry: "Bu proqramın sertifikatını tap", noCert: "Bu proqram sertifikat vermir.", soon: "Tarix, yer və qeydiyyat linki burada görünəcək.", drawn: "Tədbir fotoşəkilləri bura əlavə olunacaq." },
       placeholder: "Yer tutucu", cert: "Sertifikatları reyestrdədir", empty: "Bu siyahıda hələ tədbir yoxdur.", filter: "Tədbirləri göstər",
     },

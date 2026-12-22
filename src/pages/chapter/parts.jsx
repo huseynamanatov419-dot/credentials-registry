@@ -111,12 +111,17 @@ export function eventView(e, lang, c, media = {}) {
       { value: (FIELDS[e.field] || {})[lang] || e.field, label: st.field, restOnly: true },
     ];
   } else {
+    /* figures from the 2026 activity database (seasonStats.js); certificates from the registry's issued sets */
     const certs = e.grads ? Object.values(e.grads).reduce((x, y) => x + y, 0) : null;
+    const ss = e.season || { reg: e.apps };
+    const pct = (v) => (v == null ? "—" : (Number.isInteger(v) ? String(v) : String(v).replace(".", lang === "az" ? "," : ".")) + "%");
     stats = [
-      { value: String(e.apps), label: st.apps },
-      certs != null ? { value: String(certs), label: st.certs } : e.accepted ? { value: String(e.accepted), label: st.accepted } : { value: "—", label: st.certs },
-      { value: certs != null ? Math.round((certs / e.apps) * 100) + "%" : "—", label: st.rate },
-      { value: (FIELDS[e.field] || {})[lang] || e.field, label: st.field, restOnly: true },
+      { value: String(ss.reg ?? "—"), label: st.apps },
+      { value: ss.acc != null ? String(ss.acc) : "—", label: st.accepted },
+      { value: pct(ss.rate), label: st.rate2 },
+      { value: !e.cert ? "—" : certs != null ? String(certs) : "—", label: st.certs, restOnly: true },
+      { value: ss.asoiu != null ? `${ss.asoiu} / ${ss.reg}` : "—", label: st.asoiu, detailOnly: true },
+      { value: (FIELDS[e.field] || {})[lang] || e.field, label: st.field, detailOnly: true },
     ];
   }
   /* Drive photos and videos first, then photos written into the content, then the empty slots */
@@ -154,7 +159,7 @@ export function Events({ events, limit, chips = true }) {
             const v = eventView(e, lang, c, media);
             return (
               <li key={e.id} className="min-w-0">
-                <EventMorphCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats} scenes={v.cardScenes} showCount={v.real}
+                <EventMorphCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats.filter((x) => !x.detailOnly)} scenes={v.cardScenes} showCount={v.real}
                   moreLabel={c.events.more} href={v.href} onMore={() => link(v.href)({ preventDefault() {} })} labels={labels} height="570px" />
               </li>
             );

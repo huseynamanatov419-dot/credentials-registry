@@ -155,7 +155,7 @@ export function Events({ events, limit, chips = true }) {
             return (
               <li key={e.id} className="min-w-0">
                 <EventMorphCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats} scenes={v.cardScenes} showCount={v.real}
-                  moreLabel={c.events.more} href={v.href} onMore={() => link(v.href)({ preventDefault() {} })} labels={labels} height="540px" />
+                  moreLabel={c.events.more} href={v.href} onMore={() => link(v.href)({ preventDefault() {} })} labels={labels} height="570px" />
               </li>
             );
           })}

@@ -32,7 +32,7 @@ function OrbitHero() {
           primary={{ label: h.events, to: "/events" }} secondary={{ label: h.verify, to: "/verify" }}
           onNavigate={(to) => link(to)({ preventDefault() {} })}
           stats={ORBIT.map((o) => ({ value: o.value, label: o[lang] || o.en }))}
-          cardLeft={h.cardLeft} cardRight={h.cardRight} trust={h.trust} mark={h.mark} gearLabel={h.gear} ringSeconds={90} />
+          cardLeft={h.cardLeft} cardRight={h.cardRight} trust={h.trust} mark={h.mark} gearLabel={h.gear} ringSeconds={45} />
         <p className="mx-auto max-w-[1240px] px-8 pb-2 font-mono text-[10.5px] tracking-[0.06em] text-faint">{h.placeholderNote}</p>
       </div>
 

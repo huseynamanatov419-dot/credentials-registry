@@ -154,7 +154,7 @@ const lucide = (body) => <svg viewBox="0 0 24 24" aria-hidden="true" dangerously
 
 export default function OrbitCardsHero({
   line1, line2, lead, primary, secondary, onNavigate,
-  stats = [], cardLeft, cardRight, trust, mark, gearLabel, ringSeconds = 90,
+  stats = [], cardLeft, cardRight, trust, mark, gearLabel, ringSeconds = 45,
 }) {
   const root = useRef(null);
   const spinRef = useRef(null);

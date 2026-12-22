@@ -113,7 +113,7 @@ export const CHAPTER = {
       placeholder: "Placeholder", cert: "Certificates in the registry", empty: "No events in this list yet.", filter: "Show events",
       more: "Know more", prev: "Previous picture", next: "Next picture", picture: "Picture",
       stat: { apps: "Registrations", certs: "Certificates", rate: "Completed", field: "Field", accepted: "Accepted", date: "Date", format: "Format", reg: "Registration", soon: "Soon", where: "Where", baku: "Baku", pending: "Pending" },
-      detail: { back: "All events", figures: "Figures", gallery: "Drawings", registry: "Find a certificate from this programme", noCert: "This programme gives no certificate.", soon: "Date, place and registration link will appear here.", drawn: "Pictures are technical drawings until event photographs are added." },
+      detail: { back: "All events", figures: "Figures", gallery: "Drawings", registry: "Find a certificate from this programme", noCert: "This programme gives no certificate.", soon: "Date, place and registration link will appear here.", drawn: "Event photographs will be added here." },
     },
     registry: {
       kicker: "Official credential registry", title: "Every certificate we issue can be checked.",
@@ -174,7 +174,7 @@ export const CHAPTER = {
       kicker: "Tədbirlər və layihələr", title: "Nə edirik.", all: "Hamısı", upcoming: "Qarşıdakı", past: "Keçmiş", seeAll: "Bütün tədbirlər",
       more: "Ətraflı", prev: "Əvvəlki şəkil", next: "Növbəti şəkil", picture: "Şəkil",
       stat: { apps: "Qeydiyyat", certs: "Sertifikat", rate: "Tamamlama", field: "Sahə", accepted: "Qəbul", date: "Tarix", format: "Format", reg: "Qeydiyyat", soon: "Tezliklə", where: "Yer", baku: "Bakı", pending: "Gözlənilir" },
-      detail: { back: "Bütün tədbirlər", figures: "Rəqəmlər", gallery: "Çertyojlar", registry: "Bu proqramın sertifikatını tap", noCert: "Bu proqram sertifikat vermir.", soon: "Tarix, yer və qeydiyyat linki burada görünəcək.", drawn: "Tədbir fotoşəkilləri əlavə olunana qədər şəkillər texniki çertyojlardır." },
+      detail: { back: "Bütün tədbirlər", figures: "Rəqəmlər", gallery: "Çertyojlar", registry: "Bu proqramın sertifikatını tap", noCert: "Bu proqram sertifikat vermir.", soon: "Tarix, yer və qeydiyyat linki burada görünəcək.", drawn: "Tədbir fotoşəkilləri bura əlavə olunacaq." },
       placeholder: "Yer tutucu", cert: "Sertifikatları reyestrdədir", empty: "Bu siyahıda hələ tədbir yoxdur.", filter: "Tədbirləri göstər",
     },
     registry: {

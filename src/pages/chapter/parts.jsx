@@ -9,7 +9,7 @@ import { CHAPTER, KINDS, FIELDS } from "../../data/chapterContent.js";
 import { eventScenes } from "../../data/eventScenes.js";
 import EventMorphCard from "../../components/ui/EventMorphCard.jsx";
 import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
-import { PHOTO_PLAN } from "../../data/eventPhotos.js";
+import { PHOTO_PLAN, eventPhotos } from "../../data/eventPhotos.js";
 
 export const SW = 1.5; /* Lucide stroke width across the chapter site */
 export const useChapter = () => { const { lang } = useApp(); return { lang, c: CHAPTER[lang] || CHAPTER.en }; };
@@ -92,7 +92,6 @@ export function More({ to, children }) {
 export const PILLAR_ICONS = { wrench: Wrench, factory: Factory, trophy: Trophy };
 
 /* what an event card shows: words in the current language, four figures, three pictures, its page */
-const CARD_MAX = 12;
 export function eventView(e, lang, c, media = {}) {
   const t = e[lang] || e.en, st = c.events.stat;
   const kind = (KINDS[e.kind] || {})[lang] || e.kind;
@@ -104,7 +103,7 @@ export function eventView(e, lang, c, media = {}) {
     stats = [{ value: month, label: st.date }, { value: st.soon, label: st.reg }, { value: st.baku, label: st.where }, { value: kind, label: st.format, restOnly: true }];
   } else if (e.apps == null) {
     /* an event without a registration count (a competition day, a social): date, photos, format, field */
-    const pics = mediaFor(media, e).filter((m) => !(PHOTO_PLAN[e.id]?.hide || []).includes(m.id)).length;
+    const pics = eventPhotos(mediaFor(media, e), PHOTO_PLAN[e.id]).length;
     stats = [
       { value: month, label: st.date },
       { value: pics ? String(pics) : "—", label: st.photos },
@@ -121,22 +120,12 @@ export function eventView(e, lang, c, media = {}) {
     ];
   }
   /* Drive photos and videos first, then photos written into the content, then the empty slots */
-  const plan = PHOTO_PLAN[e.id] || {};
-  const hidden = new Set(plan.hide || []);
-  const drive = mediaFor(media, e).filter((m) => !hidden.has(m.id));
-  /* the group photo always closes the gallery */
-  const gi = plan.group ? drive.findIndex((m) => m.id === plan.group) : -1;
-  if (gi >= 0) drive.push(drive.splice(gi, 1)[0]);
+  const drive = eventPhotos(mediaFor(media, e), PHOTO_PLAN[e.id]);
   const scenes = drive.length
     ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.smallUrl || m.thumbnailUrl, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
     : (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
-  /* a card shows at most CARD_MAX pictures, photos before videos; the event page shows them all */
-  let cardScenes = scenes;
-  if (drive.length > CARD_MAX) {
-    const last = gi >= 0 ? scenes[scenes.length - 1] : null, rest = last ? scenes.slice(0, -1) : scenes;
-    const pick = [...rest.filter((x) => !x.video), ...rest.filter((x) => x.video)].slice(0, last ? CARD_MAX - 1 : CARD_MAX);
-    cardScenes = last ? [...pick, last] : pick;
-  }
+  /* the card and the event page show the same curated photos (at most ten, the group photo last) */
+  const cardScenes = scenes;
   return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, cardScenes, total: scenes.length, real: drive.length > 0 || !!e.photos, href: `/events/${e.id}`, month, kind };
 }
 

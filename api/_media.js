@@ -1,7 +1,9 @@
-// Photos and videos for the event cards, read from a Google Drive folder the PR team keeps up to date.
+// Photos for the event cards, read from a Google Drive folder the PR team keeps up to date. Photos only:
+// videos in the folders are never listed, fetched or shown.
 // Layout in Drive: one root folder (shared "Anyone with the link"), and inside it one subfolder per event.
 // A subfolder matches an event by its address (/events/<name>) or by the event's driveFolder in chapterContent.js.
-// Images and videos in a subfolder are shown on that event's card and page, sorted by file name.
+// Images in a subfolder are offered to that event's card and page, sorted by file name; src/data/eventPhotos.json
+// then picks at most ten of them per event.
 
 const API = "https://www.googleapis.com/drive/v3/files";
 const FOLDER = "application/vnd.google-apps.folder";
@@ -60,13 +62,13 @@ async function list(cfg, q, fields, fetchImpl) {
   return out;
 }
 
-/* { [eventSlug]: [items] } for every subfolder of the root that holds images or videos */
+/* { [eventSlug]: [items] } for every subfolder of the root that holds images */
 export async function readDrive(cfg, fetchImpl = fetch) {
   const folders = await list(cfg, `'${cfg.root}' in parents and mimeType='${FOLDER}' and trashed=false`, "id,name", fetchImpl);
   const media = {};
   await Promise.all(folders.filter((f) => ID_OK.test(f.id) && isEventFolder(slugOf(f.name))).map(async (f) => {
-    const files = await list(cfg, `'${f.id}' in parents and trashed=false and (mimeType contains 'image/' or mimeType contains 'video/')`, "id,name,mimeType,thumbnailLink", fetchImpl);
-    const items = files.filter((x) => ID_OK.test(x.id)).map(toItem);
+    const files = await list(cfg, `'${f.id}' in parents and trashed=false and mimeType contains 'image/'`, "id,name,mimeType,thumbnailLink", fetchImpl);
+    const items = files.filter((x) => ID_OK.test(x.id) && String(x.mimeType || "").startsWith("image/")).map(toItem);
     if (items.length) media[slugOf(f.name)] = [...(media[slugOf(f.name)] || []), ...items];
   }));
   return media;

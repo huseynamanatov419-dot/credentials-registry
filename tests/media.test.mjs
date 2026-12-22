@@ -35,12 +35,13 @@ test("folders become events, files become thumbnails, and the store answers the 
   await handler(req, r, deps);
   assert.equal(r.code, 200);
   assert.deepEqual(Object.keys(r.body.media), ["wellops"]);
-  const [a, b] = r.body.media.wellops;
+  const [a, ...rest] = r.body.media.wellops;
+  assert.equal(rest.length, 0, "videos are never listed");
+  assert.ok(calls.every((u) => !/video/.test(new URL(u).searchParams.get("q"))), "Drive is asked for images only");
   assert.equal(a.type, "image");
   assert.equal(a.thumbnailUrl, "https://drive.google.com/thumbnail?id=imgA_1234567890&sz=w1600");
   assert.equal(a.smallUrl, "https://drive.google.com/thumbnail?id=imgA_1234567890&sz=w480");
-  assert.equal(b.type, "video");
-  assert.equal(b.viewUrl, "https://drive.google.com/file/d/vidB_1234567890/view");
+  assert.equal(a.viewUrl, "https://drive.google.com/file/d/imgA_1234567890/view");
   assert.match(r.headers["Cache-Control"], /s-maxage=600/);
   const n = calls.length, r2 = res();
   await handler(req, r2, deps);
@@ -50,7 +51,7 @@ test("folders become events, files become thumbnails, and the store answers the 
 
 test("when Drive fails the last good answer is kept", async () => {
   const store = memoryRedis();
-  await store.set("cv:media:v3:last", { configured: true, media: { robotics: [toItem({ id: "x_123456789012", name: "a.png", mimeType: "image/png" })] } });
+  await store.set("cv:media:v4:last", { configured: true, media: { robotics: [toItem({ id: "x_123456789012", name: "a.png", mimeType: "image/png" })] } });
   const r = res();
   await handler(req, r, { config: () => ({ key: "k", root: ROOT }), redis: store, fetch: async () => ({ ok: false, status: 403 }) });
   assert.equal(r.code, 200);
@@ -85,4 +86,18 @@ test("an event finds its folder by exact name, or by a shortened name that only 
   assert.deepEqual(mediaFor(media, { id: "geostrike" }), [2]);
   assert.deepEqual(mediaFor(media, { id: "geostrike-day-5" }), [3]);
   assert.deepEqual(mediaFor(media, { id: "geo" }), []);
+});
+
+test("an event shows images only, its curated order, never more than ten, the group photo last", async () => {
+  const { eventPhotos } = await import("../src/data/eventPhotos.js");
+  const img = (i) => ({ id: "p" + i, type: "image" }), vid = { id: "v1", type: "video" };
+  const many = [vid, ...Array.from({ length: 30 }, (_, i) => img(i))];
+  const free = eventPhotos(many, { group: "p3", hide: ["p0"] });
+  assert.equal(free.length, 10);
+  assert.ok(free.every((m) => m.type === "image"));
+  assert.equal(free.at(-1).id, "p3");
+  assert.ok(!free.some((m) => m.id === "p0"));
+  const picked = eventPhotos(many, { pick: ["p5", "v1", "p2", ...Array.from({ length: 20 }, (_, i) => "p" + (i + 6))] });
+  assert.equal(picked.length, 10);
+  assert.deepEqual(picked.slice(0, 2).map((m) => m.id), ["p5", "p2"]);
 });

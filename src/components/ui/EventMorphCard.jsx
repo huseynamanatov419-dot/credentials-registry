@@ -1,8 +1,9 @@
 /* Event morph card: one card with two faces.
-   At rest it is a dark, full-bleed picture: title and kind top left, a frosted "Know more" pill top right,
-   four figures along the bottom. Hover it (or tab to it, or tap it) and the same card turns light: the
-   picture insets into a rounded frame that becomes a carousel, the title moves under it and grows, the pill
-   drops to the bottom right as a raised button, three figures sit beside it and a short text appears.
+   At rest it is a dark, full-bleed picture: title and kind top left, four figures along the bottom.
+   Hover it (or tab to it, or tap it) and the same card turns light: the picture insets into a rounded frame
+   that becomes a carousel, the title moves under it and grows, a short text appears, three figures settle
+   at the bottom and a "Know more" button fades in beside them (it is not on the dark face, so it never
+   moves away from the pointer).
    Both faces are laid out for real as hidden "ghost" layouts and measured; every live layer is driven
    between its two boxes by one critically damped spring. Text carries two inks clipped at the frame's
    bottom edge, so it stays legible over the picture and over the card. Reduced motion switches instantly.
@@ -124,8 +125,13 @@ export default function EventMorphCard({
     const a = at(g.author, mt);
     if (L.author) { place(L.author, a); L.author.style.width = a.w + 1 + "px"; ink(L.author, a, fb); }
     const b = at(g.btn, mb), cut = inkCut(b.y, b.h, fb);
-    if (L.btn) { place(L.btn, b); L.btn.style.width = b.w + "px"; L.btn.style.height = b.h + "px"; }
-    if (L.btnShadow) { place(L.btnShadow, b); L.btnShadow.style.width = b.w + "px"; L.btnShadow.style.height = b.h + "px"; L.btnShadow.style.opacity = String(cut[1] / Math.max(b.h, 1)); }
+    const bo = seg(m, 0.62, 1); /* the button fades in where it stays, once the card has opened */
+    if (L.btn) {
+      place(L.btn, b); L.btn.style.width = b.w + "px"; L.btn.style.height = b.h + "px";
+      L.btn.style.opacity = String(bo); L.btn.style.pointerEvents = bo > 0.5 ? "auto" : "none";
+      L.btn.tabIndex = bo > 0.5 ? 0 : -1;
+    }
+    if (L.btnShadow) { place(L.btnShadow, b); L.btnShadow.style.width = b.w + "px"; L.btnShadow.style.height = b.h + "px"; L.btnShadow.style.opacity = String(bo); }
     const top = `inset(0 0 ${cut[0]}px 0)`, bottom = `inset(${cut[1]}px 0 0 0)`;
     if (L.glass) L.glass.style.clipPath = top;
     if (L.labelL) L.labelL.style.clipPath = top;
@@ -168,7 +174,7 @@ export default function EventMorphCard({
       frame: [{ x: -1, y: -1, w: cr.width + 2, h: cr.height + 2 }, r(q(B, ".emc-gframe"))],
       title: [r(q(A, ".emc-t")), r(q(B, ".emc-t"))],
       author: [r(q(A, ".emc-a")), r(q(B, ".emc-a"))],
-      btn: [r(q(A, ".emc-gbtn")), r(q(B, ".emc-gbtn"))],
+      btn: [r(q(B, ".emc-gbtn")), r(q(B, ".emc-gbtn"))], /* the button lives on the light face only */
       stats: pairs,
       dividers: qa(A, ".emc-gdiv").map(r),
       synopsis: r(q(B, ".emc-syn")),
@@ -258,7 +264,6 @@ export default function EventMorphCard({
       <div ref={ghostA} className="emc-ghost emc-ghost-a" aria-hidden="true">
         <div className="emc-head">
           <div className="emc-headtxt"><span className="emc-t" style={{ fontSize: T_REST }}>{title}</span><span className="emc-a">{kicker}</span></div>
-          <span className="emc-gbtn">{moreLabel}<ArrowUR /></span>
         </div>
         <div className="emc-gstats">
           {stats.map((s, i) => (

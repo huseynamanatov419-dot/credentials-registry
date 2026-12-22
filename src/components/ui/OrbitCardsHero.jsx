@@ -129,11 +129,17 @@ const svg = (body) => `<svg viewBox="0 0 24 24">${body}</svg>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /* [angle, arc, y, height, kind, stat index] — the six figures sit on cards, the rest are drawing sheets */
+/* places on the ring for up to fourteen figures (angle, arc, height on the ring, panel height). Only as many
+   capsules are drawn as there are figures: add a figure to ORBIT in chapterContent.js and the next place
+   fills, in this order; no capsule is ever left empty. */
 const PANELS = [
-  [-18, 34, -34, 84, "card", 0], [44, 36, 46, 76, "card", 3], [108, 32, -24, 80, "card", 1],
-  [176, 34, 70, 80, "card", 5], [-112, 32, -28, 84, "card", 2], [-58, 34, 104, 76, "card", 4],
+  [-18, 34, -34, 84], [44, 36, 46, 76], [108, 32, -24, 80], [176, 34, 70, 80], [-112, 32, -28, 84], [-58, 34, 104, 76],
+  [-150, 26, -30, 80], [140, 26, 120, 72], [75, 26, -40, 76], [-85, 24, 92, 72], [10, 26, 140, 70], [-130, 22, 140, 66],
+  [-178, 22, -40, 72], [128, 22, -50, 70],
 ];
 const STAT_LOOK = [["r", "users"], ["k", "wrench"], ["k", "factory"], ["r", "shield"], ["k", "globe"], ["r", "pin"]];
+/* ring order of the first six figures, so the layout stays as it is today */
+const SLOT_OF = [0, 2, 4, 1, 5, 3];
 
 function panelHtml(kind, stat, W, H) {
   if (kind !== "card" || !stat) return `<div class="pn ${kind}" style="width:${W}px;height:${H}px"></div>`;
@@ -175,9 +181,11 @@ export default function OrbitCardsHero({
     path.className = "path";
     path.style.cssText = `width:${2 * (R + 3)}px;height:${2 * (R + 3)}px;left:${-(R + 3)}px;top:${-(R + 3)}px;transform:translateY(-52px) rotateX(90deg)`;
     spin.parentNode.insertBefore(path, spin);
-    const strips = PANELS.flatMap(([phi, arc, y, H, kind, si]) => {
+    const slotFor = (i) => (i < 6 ? SLOT_OF[i] : i);
+    const strips = stats.slice(0, PANELS.length).flatMap((_, si) => {
+      const [phi, arc, y, H] = PANELS[slotFor(si)], kind = "card";
       const n = Math.ceil(arc / MAXSTEP), d = arc / n, W = R * arc * rad, slice = W / n, chord = 2 * R * Math.sin((d * rad) / 2) + 1.2;
-      const st = si == null ? null : stats[si] && { ...stats[si], tone: STAT_LOOK[si][0], icon: STAT_LOOK[si][1] };
+      const st = { ...stats[si], tone: STAT_LOOK[si % 6][0], icon: STAT_LOOK[si % 6][1] };
       const inner = panelHtml(kind, st, W.toFixed(1), H);
       const el = document.createElement("div");
       el.className = "pnl";

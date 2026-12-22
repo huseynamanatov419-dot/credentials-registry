@@ -138,7 +138,7 @@ export default function Museum() {
           </div>
 
           <p className="mt-10 text-center">
-            <a href="/" onClick={(e) => { e.preventDefault(); go("/"); setTimeout(() => document.getElementById("cid")?.focus(), 300); }}
+            <a href="/verify" onClick={(e) => { e.preventDefault(); go("/verify"); setTimeout(() => document.getElementById("cid")?.focus(), 300); }}
               className="link-u inline-flex items-center gap-2 text-[14px] text-[#d9c189] hover:text-[#f0d996]">
               <ShieldCheck className="h-4 w-4" aria-hidden /> {m.verifyCta}
             </a>

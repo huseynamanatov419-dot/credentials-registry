@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { AppProvider, useApp } from "./store.jsx";
 import Home from "./pages/Home.jsx";
+import ChapterHome from "./pages/chapter/ChapterHome.jsx";
 import { Spinner } from "./components/StateBlock.jsx";
 
 /* the credential page and the admin are loaded only when visited */
@@ -8,6 +9,9 @@ const Credential = lazy(() => import("./pages/Credential.jsx"));
 const Admin = lazy(() => import("./pages/admin/Admin.jsx"));
 const Lost = lazy(() => import("./pages/Lost.jsx"));
 const Museum = lazy(() => import("./pages/museum/Museum.jsx"));
+const About = lazy(() => import("./pages/chapter/ChapterPages.jsx").then((m) => ({ default: m.About })));
+const EventsPage = lazy(() => import("./pages/chapter/ChapterPages.jsx").then((m) => ({ default: m.EventsPage })));
+const Board = lazy(() => import("./pages/chapter/ChapterPages.jsx").then((m) => ({ default: m.Board })));
 
 function Routes() {
   const { path } = useApp();
@@ -15,7 +19,11 @@ function Routes() {
   const page = m ? <Credential id={decodeURIComponent(m[1])} />
     : /^\/admin\/?$/.test(path) ? <Admin />
     : /^\/museum\/?$/.test(path) ? <Museum />
-    : path === "/" || path === "/index.html" ? <Home />
+    : /^\/verify\/?$/.test(path) ? <Home />
+    : /^\/about\/?$/.test(path) ? <About />
+    : /^\/events\/?$/.test(path) ? <EventsPage />
+    : /^\/board\/?$/.test(path) ? <Board />
+    : path === "/" || path === "/index.html" ? <ChapterHome />
     : <Lost />;
   return <Suspense fallback={<Spinner />}>{page}</Suspense>;
 }

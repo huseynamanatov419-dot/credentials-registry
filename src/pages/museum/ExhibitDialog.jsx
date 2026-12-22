@@ -105,7 +105,7 @@ export default function ExhibitDialog({ m, open, idx, onClose, onStep, onPick })
           )}
 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-7">
-            <a href="/" onClick={(e) => { e.preventDefault(); onClose(); go("/"); setTimeout(() => document.getElementById("cid")?.focus(), 300); }}
+            <a href="/verify" onClick={(e) => { e.preventDefault(); onClose(); go("/verify"); setTimeout(() => document.getElementById("cid")?.focus(), 300); }}
               className="inline-flex items-center gap-2 text-[13.5px] text-[#d9c189] hover:text-[#f0d996]"><ShieldCheck size={16} aria-hidden />{m.verifyCta}</a>
             <div className="flex gap-2">
               <button type="button" onClick={() => onStep(-1)} aria-label={m.prev} className="grid h-10 w-10 place-items-center rounded-full border border-[#b8964e]/50 text-[#e3c77f] hover:bg-[#b8964e]/10"><ChevronLeft size={18} aria-hidden /></button>

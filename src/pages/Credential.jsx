@@ -32,7 +32,7 @@ export default function Credential({ id: raw }) {
     <div className="grain">
       <TopNav sections={false} />
       <main className="mx-auto max-w-[1240px] px-5 pb-24 pt-8 sm:px-8 lg:pt-12">
-        <button onClick={() => go("/")} className="no-print link-u inline-flex items-center gap-2 text-[14px] text-muted hover:text-ink"><ArrowLeft size={15} />{t.back}</button>
+        <button onClick={() => go("/verify")} className="no-print link-u inline-flex items-center gap-2 text-[14px] text-muted hover:text-ink"><ArrowLeft size={15} />{t.back}</button>
         {specimen ? <Specimen /> : <>
           {!res && <Loading id={id} t={t} />}
           {res?.credential && <Found res={res} />}

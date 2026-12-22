@@ -1,0 +1,156 @@
+/* All the words, people, events and figures of the chapter site (/, /about, /events, /board), in one place.
+   Replace anything marked  placeholder: true  (or written in [square brackets]) when the Chair sends the final
+   text. The past events are the real 2026/27 trainings from src/content/programs.js; everything else here is
+   a stand-in. English first, Azerbaijani second; keep both in step. */
+import { CATALOGUE } from "../content/programs.js";
+
+/* --- figures for the strip under the hero (placeholder values from the brief) --- */
+export const METRICS = [
+  { value: "500+", en: "Active members", az: "Aktiv üzv", placeholder: true },
+  { value: "40+", en: "Workshops & site visits", az: "Seminar və sahə səfəri", placeholder: true },
+  { value: "15+", en: "Industry partners", az: "Sənaye tərəfdaşı", placeholder: true },
+  { value: "100%", en: "Verified credentials", az: "Doğrulanan sertifikat", placeholder: true },
+];
+
+/* --- events: kind = workshop | visit | competition | training; when = upcoming | past --- */
+const SEASON = CATALOGUE.map((p) => ({
+  id: p.id.toLowerCase(), when: "past", kind: "training", date: "2026/27", registry: p.cert !== false ? p.id : null,
+  en: { title: p.title, text: p.summary }, az: { title: p.title, text: p.summary },
+}));
+export const EVENTS = [
+  { id: "plant-visit", when: "upcoming", kind: "visit", date: "2027-02", placeholder: true,
+    en: { title: "[Site visit: power plant]", text: "[A guided visit to an industrial site in Baku: name, date and registration link to come.]" },
+    az: { title: "[Sahə səfəri: elektrik stansiyası]", text: "[Bakıda sənaye obyektinə bələdçili səfər: ad, tarix və qeydiyyat linki sonra.]" } },
+  { id: "cad-sprint", when: "upcoming", kind: "competition", date: "2027-03", placeholder: true,
+    en: { title: "[CAD design sprint]", text: "[A one-day team design challenge judged by industry engineers.]" },
+    az: { title: "[CAD dizayn yarışı]", text: "[Sənaye mühəndislərinin qiymətləndirdiyi birgünlük komanda yarışı.]" } },
+  { id: "spring-workshop", when: "upcoming", kind: "workshop", date: "2027-04", placeholder: true,
+    en: { title: "[Spring technical workshop]", text: "[Hands-on session; topic and speaker to be announced.]" },
+    az: { title: "[Yaz texniki seminarı]", text: "[Praktik məşğələ; mövzu və spiker sonra elan olunacaq.]" } },
+  ...SEASON,
+];
+export const KINDS = {
+  workshop: { en: "Workshop", az: "Seminar" }, visit: { en: "Site visit", az: "Sahə səfəri" },
+  competition: { en: "Competition", az: "Yarış" }, training: { en: "Training", az: "Təlim" },
+};
+
+/* --- the board: photo = path under /public, or null for the monochrome placeholder --- */
+export const BOARD = [
+  { role: { en: "Chair", az: "Sədr" }, name: "[Name Surname]", linkedin: "", photo: null, placeholder: true },
+  { role: { en: "Vice-Chair", az: "Sədr müavini" }, name: "[Name Surname]", linkedin: "", photo: null, placeholder: true },
+  { role: { en: "Secretary", az: "Katib" }, name: "[Name Surname]", linkedin: "", photo: null, placeholder: true },
+  { role: { en: "Treasurer", az: "Xəzinədar" }, name: "[Name Surname]", linkedin: "", photo: null, placeholder: true },
+];
+export const LEADS = [
+  { role: { en: "Events Lead", az: "Tədbirlər rəhbəri" }, name: "[Name Surname]", linkedin: "", photo: null, placeholder: true },
+  { role: { en: "PR & Media Lead", az: "PR və media rəhbəri" }, name: "[Name Surname]", linkedin: "", photo: null, placeholder: true },
+  { role: { en: "Technical Lead", az: "Texniki rəhbər" }, name: "[Name Surname]", linkedin: "", photo: null, placeholder: true },
+  { role: { en: "Partnerships Lead", az: "Tərəfdaşlıq rəhbəri" }, name: "[Name Surname]", linkedin: "", photo: null, placeholder: true },
+];
+export const ALUMNI = [
+  { name: "[Former Chair]", years: "[20XX–20XX]", now: { en: "[Role, Company]", az: "[Vəzifə, şirkət]" }, placeholder: true },
+  { name: "[Former Vice-Chair]", years: "[20XX–20XX]", now: { en: "[Role, Company]", az: "[Vəzifə, şirkət]" }, placeholder: true },
+  { name: "[Former Secretary]", years: "[20XX–20XX]", now: { en: "[Role, Company]", az: "[Vəzifə, şirkət]" }, placeholder: true },
+];
+
+/* --- partners: shown as monochrome wordmarks until logo files arrive (logo: "/partners/name.svg") --- */
+export const PARTNERS = ["[Partner One]", "[Partner Two]", "[Partner Three]", "[Partner Four]", "[Partner Five]", "[Partner Six]"]
+  .map((name) => ({ name, logo: null, url: "", placeholder: true }));
+
+/* --- words --- */
+export const CHAPTER = {
+  en: {
+    title: "IMechE ASOIU Student Chapter",
+    nav: { about: "About", events: "Events", board: "Board", partners: "Partners", verify: "Verify Credential", menu: "Menu", close: "Close menu" },
+    foot: { registry: "Credential Registry", notice: "Certificates in the museum are SPECIMEN templates, not valid without a Credential ID. The registry shows no e-mail addresses; grades are public only where the chapter allows it." },
+    hero: {
+      tag: "EST. [20XX] · BAKU, AZERBAIJAN · ASOIU",
+      title: "Advancing Mechanical Engineering at ASOIU.",
+      lead: "The student chapter of the Institution of Mechanical Engineers at Azerbaijan State Oil and Industry University: workshops, site visits and trainings that take engineering students from the lecture hall to industry.",
+      events: "Explore events", verify: "Verify certificate", photo: "Chapter photograph · placeholder",
+    },
+    metricsNote: "Figures are placeholders until the chapter confirms them.",
+    about: {
+      kicker: "About the chapter", title: "Engineers in training, working with industry.",
+      body: "We are a student-run chapter affiliated with IMechE, the Institution of Mechanical Engineers in the UK, founded in 1847. We connect ASOIU students with practising engineers, give them hands-on skills the curriculum leaves out, and issue certificates anyone can verify online.",
+      more: "More about us",
+      pillars: [
+        { icon: "wrench", title: "Technical workshops", text: "Software, design and lab skills taught by engineers who use them every day." },
+        { icon: "factory", title: "Industry site visits", text: "Plants, refineries and workshops in and around Baku, seen from the inside." },
+        { icon: "trophy", title: "Competitions & research", text: "Team design challenges, research projects and national competitions." },
+      ],
+    },
+    events: {
+      kicker: "Events & projects", title: "What we run.", all: "All", upcoming: "Upcoming", past: "Past", seeAll: "All events",
+      placeholder: "Placeholder", cert: "Certificates in the registry", empty: "No events in this list yet.", filter: "Show events",
+    },
+    registry: {
+      kicker: "Official credential registry", title: "Every certificate we issue can be checked.",
+      lead: "Each certificate carries a Credential ID and a QR code. Type the ID to see who it was issued to, for which training, and whether it is still valid.",
+      open: "Open the registry", museum: "See sample certificates",
+    },
+    board: {
+      kicker: "Executive board", title: "The people running the chapter.", seeAll: "Board and alumni", leads: "Team leads", alumni: "Alumni",
+      linkedin: "LinkedIn profile of", photo: "Portrait placeholder",
+    },
+    partners: { kicker: "Industry partners & sponsors", title: "Built with industry.", become: "Become a partner", lead: "Partner logos will appear here." },
+    pages: {
+      about: {
+        title: "About the chapter",
+        history: { h: "History", p: "[Founding year, founders and first events: to be written with the Chair.] The chapter grew from a small study group into one of ASOIU's most active student organisations, running nine trainings with 435 registrations in the 2026/27 season." },
+        mission: { h: "Mission", p: "To give mechanical, energy and industrial engineering students at ASOIU the practical skills, industry contacts and recognised credentials they need to start their careers." },
+        vision: { h: "Vision", p: "[A sentence on where the chapter wants to be in five years.]" },
+        network: { h: "Part of a global network", p: "IMechE (the Institution of Mechanical Engineers, London) has more than 110,000 members in over 140 countries. Its student chapters give members access to its events, competitions and professional development routes, including the path towards Chartered Engineer status." },
+      },
+      events: { title: "Events & projects", lead: "Trainings, workshops, site visits and competitions, past and upcoming." },
+      board: { title: "Executive board", lead: "The 2026/27 board, team leads and the alumni who built the chapter." },
+    },
+  },
+  az: {
+    title: "IMechE ASOIU Tələbə Bölməsi",
+    nav: { about: "Haqqımızda", events: "Tədbirlər", board: "İdarə heyəti", partners: "Tərəfdaşlar", verify: "Sertifikatı yoxla", menu: "Menyu", close: "Menyunu bağla" },
+    foot: { registry: "Sertifikat reyestri", notice: "Muzeydəki sertifikatlar SPECIMEN nümunə şablonlarıdır, Credential ID olmadan etibarlı deyil. Reyestr e-poçt ünvanlarını göstərmir; ballar yalnız bölmə icazə verdikdə ictimaidir." },
+    hero: {
+      tag: "EST. [20XX] · BAKU, AZERBAIJAN · ASOIU",
+      title: "ADNSU-da mexanika mühəndisliyini irəli aparırıq.",
+      lead: "Azərbaycan Dövlət Neft və Sənaye Universitetində Mexanika Mühəndisləri İnstitutunun (IMechE) tələbə bölməsi: mühəndislik tələbələrini auditoriyadan sənayeyə aparan seminarlar, sahə səfərləri və təlimlər.",
+      events: "Tədbirlərə bax", verify: "Sertifikatı yoxla", photo: "Bölmənin fotosu · yer tutucu",
+    },
+    metricsNote: "Rəqəmlər bölmə təsdiqləyənə qədər yer tutucudur.",
+    about: {
+      kicker: "Bölmə haqqında", title: "Sənaye ilə birlikdə yetişən mühəndislər.",
+      body: "Biz Böyük Britaniyadakı Mexanika Mühəndisləri İnstitutuna (IMechE, 1847-ci ildə qurulub) bağlı, tələbələrin idarə etdiyi bölməyik. ADNSU tələbələrini işləyən mühəndislərlə tanış edir, tədris planında olmayan praktik bacarıqları öyrədir və hər kəsin onlayn yoxlaya biləcəyi sertifikatlar veririk.",
+      more: "Ətraflı",
+      pillars: [
+        { icon: "wrench", title: "Texniki seminarlar", text: "Proqram, dizayn və laboratoriya bacarıqlarını hər gün işlədən mühəndislərdən öyrənin." },
+        { icon: "factory", title: "Sənaye səfərləri", text: "Bakı və ətrafındakı zavod, emal müəssisəsi və emalatxanalar içəridən." },
+        { icon: "trophy", title: "Yarışlar və tədqiqat", text: "Komanda dizayn yarışları, tədqiqat layihələri və milli müsabiqələr." },
+      ],
+    },
+    events: {
+      kicker: "Tədbirlər və layihələr", title: "Nə edirik.", all: "Hamısı", upcoming: "Qarşıdakı", past: "Keçmiş", seeAll: "Bütün tədbirlər",
+      placeholder: "Yer tutucu", cert: "Sertifikatları reyestrdədir", empty: "Bu siyahıda hələ tədbir yoxdur.", filter: "Tədbirləri göstər",
+    },
+    registry: {
+      kicker: "Rəsmi sertifikat reyestri", title: "Verdiyimiz hər sertifikatı yoxlamaq olar.",
+      lead: "Hər sertifikatın Credential ID-si və QR kodu var. ID-ni yazın: kimə, hansı təlimə görə verildiyini və hələ də etibarlı olub-olmadığını görəcəksiniz.",
+      open: "Reyestri aç", museum: "Nümunə sertifikatlara bax",
+    },
+    board: {
+      kicker: "İdarə heyəti", title: "Bölməni idarə edənlər.", seeAll: "İdarə heyəti və məzunlar", leads: "Komanda rəhbərləri", alumni: "Məzunlar",
+      linkedin: "LinkedIn profili:", photo: "Portret yer tutucusu",
+    },
+    partners: { kicker: "Sənaye tərəfdaşları və sponsorlar", title: "Sənaye ilə birlikdə.", become: "Tərəfdaş olun", lead: "Tərəfdaşların loqoları burada olacaq." },
+    pages: {
+      about: {
+        title: "Bölmə haqqında",
+        history: { h: "Tarix", p: "[Yaranma ili, təsisçilər və ilk tədbirlər: Sədrlə birlikdə yazılacaq.] Bölmə kiçik oxu qrupundan ADNSU-nun ən fəal tələbə təşkilatlarından birinə çevrilib: 2026/27 mövsümündə 435 qeydiyyatla doqquz təlim keçirib." },
+        mission: { h: "Missiya", p: "ADNSU-nun mexanika, enerji və sənaye mühəndisliyi tələbələrinə karyeraya başlamaq üçün lazım olan praktik bacarıqları, sənaye əlaqələrini və tanınan sertifikatları vermək." },
+        vision: { h: "Vizyon", p: "[Bölmənin beş ildən sonra harada olmaq istədiyi barədə bir cümlə.]" },
+        network: { h: "Qlobal şəbəkənin bir hissəsi", p: "IMechE (London, Mexanika Mühəndisləri İnstitutu) 140-dan çox ölkədə 110 000-dən artıq üzvü birləşdirir. Tələbə bölmələri üzvlərə İnstitutun tədbirlərinə, yarışlarına və peşəkar inkişaf yollarına, o cümlədən Chartered Engineer statusuna gedən yola çıxış verir." },
+      },
+      events: { title: "Tədbirlər və layihələr", lead: "Keçmiş və qarşıdakı təlimlər, seminarlar, sahə səfərləri və yarışlar." },
+      board: { title: "İdarə heyəti", lead: "2026/27 idarə heyəti, komanda rəhbərləri və bölməni quran məzunlar." },
+    },
+  },
+};

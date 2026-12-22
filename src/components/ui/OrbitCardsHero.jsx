@@ -1,7 +1,7 @@
 /* Orbit hero: the headline over a gear train, with a tilted ring of curved panels turning round it and two cards
    floating at the sides. Adapted from the "orbit cards hero" layout to DESIGN.md: grey ground, white sheets,
    carbon text, IMechE red, Lora / Onest / JetBrains Mono, no photographs; a gear train in place of the portrait. The design is a fixed 1440 x 950
-   stage scaled to the section's width; below md the page shows its own stacked version instead. */
+   stage zoomed to the section's width; below md the page shows its own stacked version instead. */
 import { useLayoutEffect, useRef } from "react";
 import Mechanism from "./Mechanism.jsx";
 
@@ -9,7 +9,9 @@ const STAGE_W = 1440, STAGE_H = 950;
 
 const CSS = `
 .oh{position:relative;width:100%;height:calc(${STAGE_H}px * var(--oh-s,1));overflow:hidden}
-.oh .oh-stage{position:absolute;left:0;top:0;width:${STAGE_W}px;height:${STAGE_H}px;transform:scale(var(--oh-s,1));transform-origin:0 0;color:#141413}
+/* zoom, not transform: scale(): the stage is laid out again at its real size, so text, capsules and cards are
+   drawn sharp at every width instead of a 1440-px bitmap being stretched */
+.oh .oh-stage{position:absolute;left:0;top:0;width:${STAGE_W}px;height:${STAGE_H}px;zoom:var(--oh-s,1);color:#141413}
 .oh .abs{position:absolute}
 .oh a{color:inherit;text-decoration:none}
 

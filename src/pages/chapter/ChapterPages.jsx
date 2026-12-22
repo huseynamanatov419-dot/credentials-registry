@@ -1,7 +1,8 @@
 import { useEffect } from "react";
-import { Footer } from "../../ui.jsx";
-import { EVENTS, BOARD, LEADS, ALUMNI } from "../../data/chapterContent.js";
-import { ChapterNav, Events, People, PageHead, More, useChapter } from "./parts.jsx";
+import { ArrowRight } from "lucide-react";
+import { openContact } from "../../ui.jsx";
+import { EVENTS, BOARD, LEADS, ALUMNI, PARTNERS } from "../../data/chapterContent.js";
+import { ChapterNav, ChapterFooter, Events, People, Partners, PageHead, Head, More, SW, useChapter } from "./parts.jsx";
 
 const useTitle = (t, c) => useEffect(() => { document.title = `${t} · ${c.title}`; }, [t, c.title]);
 
@@ -25,9 +26,15 @@ export function About() {
             ))}
           </dl>
           <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3"><More to="/events">{c.events.seeAll}</More><More to="/board">{c.board.seeAll}</More><More to="/verify">{c.registry.open}</More></div>
+          <section id="partners" aria-labelledby="partners-t" className="mt-24 scroll-mt-28">
+            <Head kicker={c.partners.kicker} title={c.partners.title} id="partners-t"
+              action={<button type="button" onClick={openContact} className="group inline-flex items-center gap-2 text-[14px] font-medium text-ink"><span className="link-u">{c.partners.become}</span><ArrowRight size={16} strokeWidth={SW} aria-hidden /></button>} />
+            <p className="mt-3 text-[14px] text-faint">{c.partners.lead}</p>
+            <div className="mt-8"><Partners partners={PARTNERS} /></div>
+          </section>
         </div>
       </main>
-      <Footer />
+      <ChapterFooter />
     </>
   );
 }
@@ -43,7 +50,7 @@ export function EventsPage() {
         <PageHead kicker={c.events.kicker} title={e.title} lead={e.lead} />
         <div className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8"><Events events={EVENTS} /></div>
       </main>
-      <Footer />
+      <ChapterFooter />
     </>
   );
 }
@@ -77,7 +84,7 @@ export function Board() {
           </section>
         </div>
       </main>
-      <Footer />
+      <ChapterFooter />
     </>
   );
 }

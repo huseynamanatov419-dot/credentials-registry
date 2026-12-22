@@ -2,9 +2,11 @@
    Same tokens as the registry (DESIGN.md): grey ground, white sheets, carbon text, IMechE red, Lora / Onest /
    JetBrains Mono, hairlines and Lucide icons at stroke 1.5. Content comes from src/data/chapterContent.js. */
 import { useEffect, useState } from "react";
-import { ArrowRight, Factory, Menu, Trophy, UserRound, Wrench, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Factory, Menu, Trophy, UserRound, Wrench, X } from "lucide-react";
 import { useApp, go } from "../../store.jsx";
-import { Logo, LangSwitch } from "../../ui.jsx";
+import { Logo, LangSwitch, LinkedInIcon, InstagramIcon, openContact } from "../../ui.jsx";
+import FeedbackDialog from "../../components/FeedbackDialog.jsx";
+import { BRAND } from "../../core/brand.js";
 import { CHAPTER, KINDS } from "../../data/chapterContent.js";
 
 export const SW = 1.5; /* Lucide stroke width across the chapter site */
@@ -15,7 +17,11 @@ export const link = (to) => (e) => {
   e.preventDefault();
   const [page, hash] = to.split("#");
   if (location.pathname !== (page || "/")) go(page || "/");
-  setTimeout(() => (hash ? document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }) : scrollTo(0, 0)), 120);
+  if (!hash) return setTimeout(() => scrollTo(0, 0), 60);
+  /* the page may still be loading: look for the section for up to two seconds */
+  let tries = 0;
+  const seek = () => { const el = document.getElementById(hash); if (el) el.scrollIntoView({ behavior: "smooth" }); else if (++tries < 20) setTimeout(seek, 100); };
+  setTimeout(seek, 80);
 };
 
 export function ChapterNav() {
@@ -25,37 +31,90 @@ export function ChapterNav() {
   const [open, setOpen] = useState(false);
   useEffect(() => { const f = () => setCompact(scrollY > 24); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
   useEffect(() => setOpen(false), [path]);
-  const items = [["/about", c.nav.about], ["/events", c.nav.events], ["/board", c.nav.board], ["/#partners", c.nav.partners]];
+  const items = [["/about", c.nav.about], ["/events", c.nav.events], ["/board", c.nav.board], ["/about#partners", c.nav.partners]];
   const here = (to) => !to.includes("#") && path.startsWith(to);
   return (
-    <header className={`no-print sticky top-0 z-40 transition-[background-color,border-color] duration-500 ease-out-expo ${compact || open ? "border-b border-line bg-[#dcdcd9]/80 backdrop-blur-[14px]" : "border-b border-transparent"}`}>
-      <div className={`mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 transition-[height] duration-500 ease-out-expo sm:px-8 ${compact ? "h-16" : "h-[84px]"}`}>
+    <header className="no-print sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      {/* one floating bar: logo left, the four links in a white pill in the middle, language and the red button right */}
+      <div className={`relative mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 rounded-full px-3 transition-[background-color,box-shadow,border-color] duration-500 ease-out-expo sm:px-4 ${compact || open ? "border border-line bg-[#dcdcd9]/80 shadow-[0_14px_40px_-24px_rgba(20,20,19,.35)] backdrop-blur-[14px]" : "border border-transparent"}`}>
         <Logo />
-        <nav aria-label="Chapter" className="hidden md:block">
-          <ul className="flex items-center gap-1">
+        <nav aria-label="Chapter" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
+          <ul className="flex items-center gap-0.5 rounded-full border border-black/10 bg-white p-1 shadow-[0_8px_24px_-18px_rgba(20,20,19,.4)]">
             {items.map(([to, label]) => (
               <li key={to}><a href={to} onClick={link(to)} aria-current={here(to) ? "page" : undefined}
-                className={`inline-flex h-10 items-center rounded-full px-4 text-[14px] transition-colors ${here(to) ? "bg-ink text-white" : "text-ink hover:bg-white/70"}`}>{label}</a></li>
+                className={`inline-flex h-9 items-center rounded-full px-4 text-[14px] transition-colors ${here(to) ? "bg-ink text-white" : "text-ink hover:bg-paper/70"}`}>{label}</a></li>
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <LangSwitch />
-          <a href="/verify" onClick={link("/verify")} className="hidden h-10 items-center gap-2 rounded-[3px] bg-seal px-4 text-[13px] font-semibold text-white transition-colors hover:bg-seal-2 sm:inline-flex">{c.nav.verify}</a>
+          <a href="/verify" onClick={link("/verify")} className="group hidden h-10 items-center gap-1.5 rounded-full bg-seal pl-4 pr-3.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-seal-2 sm:inline-flex">
+            {c.home.verifyId}<ArrowUpRight size={16} strokeWidth={SW} aria-hidden className="transition-transform group-hover:-translate-y-px group-hover:translate-x-px" /></a>
           <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="chapter-menu" aria-label={open ? c.nav.close : c.nav.menu}
-            className="grid h-11 w-11 place-items-center rounded-full text-ink hover:bg-white/70 md:hidden">{open ? <X size={20} strokeWidth={SW} /> : <Menu size={20} strokeWidth={SW} />}</button>
+            className="grid h-11 w-11 place-items-center rounded-full border border-black/10 bg-white text-ink md:hidden">{open ? <X size={20} strokeWidth={SW} /> : <Menu size={20} strokeWidth={SW} />}</button>
         </div>
       </div>
       {open && (
-        <nav id="chapter-menu" aria-label="Chapter" className="border-t border-line px-5 pb-5 md:hidden">
-          <ul className="divide-y divide-line-soft">
-            {items.map(([to, label]) => <li key={to}><a href={to} onClick={link(to)} className="flex h-12 items-center text-[16px] text-ink">{label}</a></li>)}
+        <nav id="chapter-menu" aria-label="Chapter" className="mx-auto mt-2 max-w-[1240px] rounded-[22px] border border-black/10 bg-white p-3 shadow-[0_18px_44px_-24px_rgba(20,20,19,.35)] md:hidden">
+          <ul>
+            {items.map(([to, label]) => <li key={to}><a href={to} onClick={link(to)} className="flex h-12 items-center rounded-[14px] px-3 text-[16px] text-ink hover:bg-paper/60">{label}</a></li>)}
           </ul>
-          <a href="/verify" onClick={link("/verify")} className="mt-3 flex h-12 items-center justify-center rounded-[3px] bg-seal text-[14px] font-semibold text-white">{c.nav.verify}</a>
+          <a href="/verify" onClick={link("/verify")} className="mt-2 flex h-12 items-center justify-center gap-1.5 rounded-full bg-seal text-[14px] font-semibold text-white">{c.home.verifyId}<ArrowUpRight size={16} strokeWidth={SW} aria-hidden /></a>
         </nav>
       )}
     </header>
   );
+}
+
+/* the chapter's own footer: address, contact, pages, and what the registry and the museum show */
+export function ChapterFooter() {
+  const { c } = useChapter();
+  const f = c.home.foot;
+  const pages = [["/about", c.nav.about], ["/events", c.nav.events], ["/board", c.nav.board], ["/verify", c.foot.registry], ["/museum", f.museum]];
+  const socials = [["LinkedIn", BRAND.links.linkedin, LinkedInIcon], ["Instagram", BRAND.links.instagram, InstagramIcon]].filter(([, u]) => u);
+  return (
+    <footer className="no-print border-t border-line">
+      <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-14 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+        <div>
+          <Logo />
+          <p className="mt-5 max-w-[300px] text-[14px] leading-relaxed text-muted">{c.home.trust}</p>
+        </div>
+        <div>
+          <h2 className="font-mono text-[11.5px] tracking-[0.12em] text-faint">{f.address}</h2>
+          <address className="mt-4 text-[14.5px] not-italic leading-relaxed text-ink">{f.addr.map((l) => <span key={l} className="block">{l}</span>)}</address>
+        </div>
+        <div>
+          <h2 className="font-mono text-[11.5px] tracking-[0.12em] text-faint">{f.contact}</h2>
+          {BRAND.email ? <a href={`mailto:${BRAND.email}`} className="link-u mt-4 inline-block text-[14.5px]">{BRAND.email}</a>
+            : <p className="mt-4 text-[14.5px] text-faint">{f.email}</p>}
+          <ul className="mt-4 flex gap-2">
+            {socials.map(([n, u, Icon]) => (
+              <li key={n}><a href={u} target="_blank" rel="noreferrer" aria-label={n} className="grid h-10 w-10 place-items-center rounded-full border border-line bg-raised text-ink transition-colors hover:border-ink"><Icon /></a></li>
+            ))}
+          </ul>
+          <button type="button" onClick={openContact} className="link-u mt-4 text-[14px] text-ink">{f.write}</button>
+        </div>
+        <nav aria-label={f.pages}>
+          <h2 className="font-mono text-[11.5px] tracking-[0.12em] text-faint">{f.pages}</h2>
+          <ul className="mt-4 space-y-2 text-[14.5px]">
+            {pages.map(([to, label]) => <li key={to}><a href={to} onClick={link(to)} className="link-u text-ink">{label}</a></li>)}
+          </ul>
+        </nav>
+      </div>
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-3 border-t border-line px-5 py-6 text-[12.5px] text-muted sm:px-8 md:flex-row md:items-start md:justify-between">
+        <span>© 2026 {c.title}</span>
+        <p className="max-w-[620px] leading-relaxed">{f.notice}</p>
+      </div>
+      <FeedbackMount />
+    </footer>
+  );
+}
+
+/* the contact dialog lives in the registry footer; the chapter footer mounts its own copy */
+function FeedbackMount() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { const h = () => setOpen(true); addEventListener("cv:contact", h); return () => removeEventListener("cv:contact", h); }, []);
+  return <FeedbackDialog open={open} onClose={() => setOpen(false)} />;
 }
 
 /* a section opening: a short mono kicker, then the Lora heading */
@@ -82,7 +141,7 @@ export function More({ to, children }) {
 export const PILLAR_ICONS = { wrench: Wrench, factory: Factory, trophy: Trophy };
 
 /* events: filter chips (All / Upcoming / Past) over a grid of white cards */
-export function Events({ events, limit }) {
+export function Events({ events, limit, chips = true }) {
   const { c, lang } = useChapter();
   const [show, setShow] = useState("all");
   const list = events.filter((e) => show === "all" || e.when === show);
@@ -90,14 +149,14 @@ export function Events({ events, limit }) {
   const fmt = (d) => (/^\d{4}-\d{2}$/.test(d) ? d.replace("-", " · ") : d);
   return (
     <>
-      <div role="group" aria-label={c.events.filter} className="inline-flex rounded-full border border-line bg-white/60 p-1">
+      {chips && <div role="group" aria-label={c.events.filter} className="inline-flex rounded-full border border-line bg-white/60 p-1">
         {["all", "upcoming", "past"].map((k) => (
           <button key={k} type="button" aria-pressed={show === k} onClick={() => setShow(k)}
             className={`h-9 rounded-full px-4 text-[13.5px] transition-colors ${show === k ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>{c.events[k]}</button>
         ))}
-      </div>
+      </div>}
       {!shown.length ? <p className="mt-8 text-[15px] text-muted">{c.events.empty}</p> : (
-        <ul className="mt-8 grid gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={`${chips ? "mt-8" : ""} grid gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3`}>
           {shown.map((e) => {
             const t = e[lang] || e.en;
             return (

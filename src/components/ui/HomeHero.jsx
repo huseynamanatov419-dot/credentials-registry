@@ -10,7 +10,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 const IMG = { w: 1920, h: 1082, pos: [0.72, 0.08] }; /* the photo's size and its object-position */
 /* marks in photo pixels */
-const TOWER = [1408, 150], LABEL = [790, 360]; /* the tower's dormer, and where the callout's words begin */
+const TOWER = [1408, 150], LABEL = [860, 380]; /* the tower's dormer, and where the callout's words begin */
 const DIM = { x0: 760, x1: 1905 }; /* the dimension line across the facade, just above the figures */
 
 function useCover(ref) {
@@ -102,7 +102,7 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
       {showMarks && (
         <div className="pointer-events-none absolute inset-0 z-[5]" aria-hidden>
           <span className="hh-fade absolute -translate-y-full pb-1.5 font-mono text-[11px] tracking-[0.14em] text-white/85" style={{ left: lx, top: ly, animationDelay: "1.1s" }}>{place.callout}</span>
-          <span className="hh-fade absolute -translate-x-1/2 rounded-full bg-[#141413]/55 px-2 py-0.5 font-mono text-[10.5px] tracking-[0.14em] text-white/85 backdrop-blur" style={{ left: (d0x + d1x) / 2, top: dy - 26, animationDelay: "1.6s" }}>{dim}</span>
+          <span className="hh-fade absolute rounded-full bg-[#141413]/55 px-2 py-0.5 font-mono text-[10.5px] tracking-[0.14em] text-white/85 backdrop-blur" style={{ left: d0x + 22, top: dy - 26, animationDelay: "1.6s" }}>{dim}</span>
         </div>
       )}
 

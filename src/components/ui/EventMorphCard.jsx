@@ -162,7 +162,11 @@ export default function EventMorphCard({
     const card = cardRef.current, A = ghostA.current, B = ghostB.current;
     if (!card || !A || !B) return;
     const cr = card.getBoundingClientRect();
-    const r = (el) => { if (!el) return { x: 0, y: 0, w: 0, h: 0 }; const q = el.getBoundingClientRect(); return { x: q.left - cr.left, y: q.top - cr.top, w: q.width, h: q.height }; };
+    /* a card can sit inside a scaled parent (the home page's turning stand): screen rects are divided by that
+       scale, so the shapes are measured in the card's own pixels whatever transform is around it */
+    const k = cr.width ? card.offsetWidth / cr.width : 1, kh = cr.height ? card.offsetHeight / cr.height : 1;
+    const box = { width: card.offsetWidth, height: card.offsetHeight };
+    const r = (el) => { if (!el) return { x: 0, y: 0, w: 0, h: 0 }; const q = el.getBoundingClientRect(); return { x: (q.left - cr.left) * k, y: (q.top - cr.top) * kh, w: q.width * k, h: q.height * kh }; };
     const q = (root, sel) => root.querySelector(sel);
     const qa = (root, sel) => Array.prototype.slice.call(root.querySelectorAll(sel));
     const statsA = qa(A, ".emc-gs").map(r), statsB = qa(B, ".emc-gs").map(r);
@@ -175,7 +179,7 @@ export default function EventMorphCard({
       return [sa, statsB[bi++] || sa];
     });
     geo.current = {
-      frame: [{ x: -1, y: -1, w: cr.width + 2, h: cr.height + 2 }, r(q(B, ".emc-gframe"))],
+      frame: [{ x: -1, y: -1, w: box.width + 2, h: box.height + 2 }, r(q(B, ".emc-gframe"))],
       title: [r(q(A, ".emc-t")), r(q(B, ".emc-t"))],
       author: [r(q(A, ".emc-a")), r(q(B, ".emc-a"))],
       btn: [r(q(B, ".emc-gbtn")), r(q(B, ".emc-gbtn"))], /* the button lives on the light face only */

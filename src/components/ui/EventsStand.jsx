@@ -19,7 +19,7 @@ export default function EventsStand({ items, renderMiddle, labels }) {
   /* the full card appears only once the stand has stopped turning: it measures itself on mount, and a card
      measured mid-turn (still scaled) would open with the wrong shape */
   const [settled, setSettled] = useState(0);
-  useEffect(() => { const t = setTimeout(() => setSettled(idx), reduced ? 0 : 820); return () => clearTimeout(t); }, [idx, reduced]);
+  useEffect(() => { const t = setTimeout(() => setSettled(idx), reduced ? 0 : 860); return () => clearTimeout(t); }, [idx, reduced]);
 
   useEffect(() => {
     const f = () => setW(innerWidth < 640 ? Math.min(330, innerWidth - 48) : innerWidth < 1024 ? 340 : 390);

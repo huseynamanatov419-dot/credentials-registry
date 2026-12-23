@@ -90,7 +90,7 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
 
   return (
     <section aria-labelledby="home-hero-t"
-      className="relative flex min-h-[calc(100svh+160px)] flex-col overflow-hidden bg-[#141413] pb-[160px] text-white lg:h-[calc(100svh+160px)] lg:min-h-[780px]">
+      className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#141413] text-white lg:h-[100svh] lg:min-h-[620px]">
       <div ref={stage} className="absolute inset-0" aria-hidden>
         <div ref={lean} className="hh-lean absolute inset-0" style={{ transform: "translate3d(0,0,0) scale(1.04)" }}>
           <picture>
@@ -110,13 +110,8 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
         {/* scrims: the left for the motto, a light top fade under the nav, the bottom under the figures */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#141413]/92 via-[#141413]/55 to-transparent lg:via-[#141413]/35" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#141413]/55 to-transparent" />
-        <div className="absolute inset-x-0 bottom-[160px] h-2/5 bg-gradient-to-t from-[#141413]/85 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-[160px] bg-[#141413]/85" />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#141413]/85 to-transparent" />
       </div>
-      {/* the photo melts into the page below the figures */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-[2px] z-[6] h-[222px]"
-        style={{ background: "linear-gradient(to bottom, transparent, color-mix(in srgb, var(--tone, #DCDCD9) 70%, transparent), var(--tone, #DCDCD9))" }} />
-
       {/* the words on the marks, as real text so they stay sharp and translatable */}
       {showMarks && (
         <div className="pointer-events-none absolute inset-0 z-[5]" aria-hidden>

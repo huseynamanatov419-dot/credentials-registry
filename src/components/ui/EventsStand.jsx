@@ -16,6 +16,10 @@ export default function EventsStand({ items, renderMiddle, labels }) {
   const [held, setHeld] = useState(false);
   const [reduced, setReduced] = useState(false);
   const swipe = useRef(null), timer = useRef(0);
+  /* the full card appears only once the stand has stopped turning: it measures itself on mount, and a card
+     measured mid-turn (still scaled) would open with the wrong shape */
+  const [settled, setSettled] = useState(0);
+  useEffect(() => { const t = setTimeout(() => setSettled(idx), reduced ? 0 : 820); return () => clearTimeout(t); }, [idx, reduced]);
 
   useEffect(() => {
     const f = () => setW(innerWidth < 640 ? Math.min(330, innerWidth - 48) : innerWidth < 1024 ? 340 : 390);
@@ -61,8 +65,8 @@ export default function EventsStand({ items, renderMiddle, labels }) {
                 pointerEvents: shown ? "auto" : "none", transformOrigin: "50% 50%",
                 transition: reduced ? "none" : `transform .8s ${EASE}, opacity .55s ${EASE}`,
               }}>
-                {mid ? renderMiddle(k) : (
-                  <button type="button" tabIndex={-1} onClick={() => go(k)} aria-label={it.title}
+                {mid && settled === idx ? renderMiddle(k) : (
+                  <button type="button" tabIndex={-1} onClick={() => go(k)} aria-label={it.title} aria-hidden={mid ? true : undefined}
                     className="relative block w-full overflow-hidden rounded-[18px] bg-[#141413] text-left text-white shadow-[0_30px_60px_-36px_rgba(20,20,19,.55)]" style={{ height: h }}>
                     {it.cover && <img src={it.cover} alt="" referrerPolicy="no-referrer" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_40%]" />}
                     <span className="absolute inset-0 bg-gradient-to-b from-[#141413]/80 via-[#141413]/10 to-[#141413]/55" />

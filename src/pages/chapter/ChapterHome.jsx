@@ -5,6 +5,8 @@ import OrbitCardsHero from "../../components/ui/OrbitCardsHero.jsx";
 import { Footer } from "../../ui.jsx";
 import VerifyForm from "../../components/VerifyForm.jsx";
 import { EVENTS, FEATURED_IDS, ORBIT } from "../../data/chapterContent.js";
+import { SEASON_TOTAL } from "../../data/seasonStats.js";
+import HomeHero from "../../components/ui/HomeHero.jsx";
 import { ChapterNav, Head, More, EventsCarousel, SW, useChapter, link } from "./parts.jsx";
 
 function StatCard({ item, lang }) {
@@ -20,7 +22,8 @@ function StatCard({ item, lang }) {
 }
 
 /* ---------- the hero ---------- */
-function OrbitHero() {
+/* the earlier orbit hero, kept for a quick way back */
+function _OrbitHero() {
   const { c, lang } = useChapter();
   const h = c.home;
   return (
@@ -63,6 +66,21 @@ function OrbitHero() {
   );
 }
 
+/* the opening screen: the Institution's London headquarters, the motto, and the season in figures */
+function PhotoHero() {
+  const { c } = useChapter();
+  const h = c.home, x = h.hero;
+  const values = [[SEASON_TOTAL.reg], [SEASON_TOTAL.acc], [SEASON_TOTAL.projects], [Math.round(SEASON_TOTAL.rate), "%"]];
+  return (
+    <HomeHero kicker={x.kicker} line1={h.line1} line2={h.line2} lead={h.lead}
+      primary={{ label: h.events, href: "/events", onClick: link("/events") }}
+      secondary={{ label: h.verify, href: "/verify", onClick: link("/verify") }}
+      stats={values.map(([v, suf], i) => ({ value: v, suffix: suf || "", label: x.stats[i] }))}
+      place={x.place} dim={x.dim} note={h.placeholderNote}
+      clocks={[{ tz: "Europe/London", label: x.clocks[0] }, { tz: "Asia/Baku", label: x.clocks[1] }]} />
+  );
+}
+
 /* six cards in a 3 x 2 grid: the next two events, then the four most recent trainings */
 const FEATURED = FEATURED_IDS.map((id) => EVENTS.find((e) => e.id === id)).filter(Boolean);
 
@@ -72,9 +90,9 @@ export default function ChapterHome() {
   useEffect(() => { document.title = c.title; }, [c.title]);
   return (
     <>
-      <ChapterNav />
+      <ChapterNav overlay />
       <main id="main">
-        <OrbitHero />
+        <PhotoHero />
 
         <section aria-labelledby="featured-t" className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-24">
           <Head kicker={h.featured.kicker} title={h.featured.title} id="featured-t" action={<More to="/events">{h.featured.all}</More>} />

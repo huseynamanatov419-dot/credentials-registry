@@ -107,6 +107,11 @@ export const CHAPTER = {
       cardRight: { title: "Industry visits, all year.", text: "SOCAR Polymer, SLB, Baker Hughes, Azerenerji, Baku Steel Company and more." }, placeholderNote: "Figures from the chapter's 2026 activity database: 9 programmes, registrations 26.09–13.12.2026.",
       gear: "Technical drawing of a gear train over a camshaft",
       featured: { kicker: "Featured events & highlights", title: "What's on at the chapter.", all: "View all events" },
+      hero: {
+        kicker: "IMechE · ASOIU Student Chapter · Baku", stats: ["Registrations in 2026", "Participants accepted", "Training programmes", "Acceptance rate"],
+        place: { kind: "THE INSTITUTION · SINCE 1847", title: "One Birdcage Walk, Westminster", callout: "IMECHE HEADQUARTERS · LONDON" },
+        dim: "LONDON → BAKU · 4,000 KM", clocks: ["London", "Baku"],
+      },
       bar: { kicker: "Credential registry", title: "Check a certificate ID.", open: "Open the registry" },
     },
     foot: { registry: "Credential Registry", notice: "Certificates in the museum are SPECIMEN templates, not valid without a Credential ID. The registry shows no e-mail addresses; grades are public only where the chapter allows it." },
@@ -174,6 +179,11 @@ export const CHAPTER = {
       cardRight: { title: "İl boyu sənaye səfərləri.", text: "SOCAR Polymer, SLB, Baker Hughes, Azərenerji, Baku Steel Company və digərləri." }, placeholderNote: "Rəqəmlər bölmənin 2026 fəaliyyət bazasındandır: 9 proqram, qeydiyyat 26.09–13.12.2026.",
       gear: "Paylayıcı val üzərində dişli ötürmənin texniki çertyoju",
       featured: { kicker: "Seçilmiş tədbirlər", title: "Bölmədə nələr var.", all: "Bütün tədbirlər" },
+      hero: {
+        kicker: "IMechE · ADNSU Tələbə Bölməsi · Bakı", stats: ["2026-da qeydiyyat", "Qəbul olunan iştirakçı", "Təlim proqramı", "Qəbul faizi"],
+        place: { kind: "İNSTİTUT · 1847-DƏN", title: "One Birdcage Walk, Vestminster", callout: "IMECHE QƏRARGAHI · LONDON" },
+        dim: "LONDON → BAKI · 4 000 KM", clocks: ["London", "Bakı"],
+      },
       bar: { kicker: "Sertifikat reyestri", title: "Sertifikat ID-ni yoxlayın.", open: "Reyestri aç" },
     },
     foot: { registry: "Sertifikat reyestri", notice: "Muzeydəki sertifikatlar SPECIMEN nümunə şablonlarıdır, Credential ID olmadan etibarlı deyil. Reyestr e-poçt ünvanlarını göstərmir; ballar yalnız bölmə icazə verdikdə ictimaidir." },

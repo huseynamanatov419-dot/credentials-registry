@@ -106,7 +106,7 @@ export function Footer() {
   const big = "text-[11px] font-medium uppercase tracking-[0.12em] text-[#141413]";
   return (
     <footer id="contact" className="relative scroll-mt-20 border-t border-[#c6c6c2] text-[#141413]">
-      <div className="mx-auto max-w-[1240px] px-5 pt-16 sm:px-8 lg:pt-20">
+      <div className="mx-auto max-w-[1240px] px-5 pt-16 sm:px-8 lg:pt-12">
         <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <p className={label}>{f.colMission}</p>
@@ -142,21 +142,21 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="pt-16 lg:pt-24" />
+      <div className="pt-12 lg:pt-6" />
 
       {/* two quiet lines: the chapter and its mailbox, then the Institution's address */}
-      <div className="mx-auto mt-8 flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#c6c6c2] px-5 pt-6 text-[13px] text-[#4a4a48] sm:px-8">
+      <div className="mx-auto mt-6 flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#c6c6c2] px-5 pt-6 text-[13px] text-[#4a4a48] sm:px-8">
         <a href="/" onClick={(e) => nav(e, "/")} className="link-u hover:text-[#141413]">{ch.title}</a>
         {/* example address until the chapter's own mailbox is confirmed */}
         <a href="mailto:imeche.asoiu@example.com" className="link-u hover:text-[#141413]">imeche.asoiu@example.com</a>
       </div>
-      <div className="mx-auto mt-4 max-w-[1240px] border-t border-[#c6c6c2] px-5 py-6 text-[12.5px] text-[#4a4a48] sm:px-8">
+      <div className="mx-auto mt-4 max-w-[1240px] border-t border-[#c6c6c2] px-5 py-4 text-[12.5px] text-[#4a4a48] sm:px-8">
         <span className="font-mono tabular-nums">© 2026 Institution of Mechanical Engineers · 1 Birdcage Walk, Westminster, London SW1H 9JJ</span>
       </div>
 
       {/* the chapter's name, set large at the very bottom and fading into the page */}
       <p aria-hidden className="display pointer-events-none -mb-[0.2em] select-none overflow-hidden whitespace-nowrap text-center text-transparent [-webkit-background-clip:text] [background-clip:text]"
-        style={{ fontSize: "clamp(56px, 15.5vw, 260px)", letterSpacing: "-0.04em", lineHeight: 0.9, fontWeight: 400,
+        style={{ fontSize: "clamp(56px, min(15.5vw, 19vh), 260px)", letterSpacing: "-0.04em", lineHeight: 0.9, fontWeight: 400,
           backgroundImage: "linear-gradient(to bottom, rgba(20,20,19,.34), rgba(20,20,19,0) 85%)" }}>IMechE ASOIU</p>
       <FeedbackDialog open={fb} onClose={() => setFb(false)} />
     </footer>

@@ -41,6 +41,26 @@ export default function EventsStand({ items, renderMiddle, labels }) {
     const r = el.getBoundingClientRect(), dx = clientX - (r.left + r.width / 2);
     return Math.abs(dx) < w / 2 + 8 ? 0 : Math.sign(dx);
   };
+  /* the side cards reach past the stage's box, so the pointer is watched on the window: anywhere in the stage's
+     height band, left or right of the middle card, counts; leaving the band or the window stops the turning */
+  useEffect(() => {
+    let last = null;
+    const check = () => {
+      const el = stage.current; if (!el || !last) return setSide(0);
+      const r = el.getBoundingClientRect();
+      setSide(last[1] >= r.top && last[1] <= r.bottom ? sideOf(last[0]) : 0);
+    };
+    const move = (e) => { if (e.pointerType !== "mouse") return; last = [e.clientX, e.clientY]; check(); };
+    const out = (e) => { if (!e.relatedTarget) { last = null; setSide(0); } };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("scroll", check, { passive: true });
+    document.addEventListener("pointerout", out);
+    window.addEventListener("blur", out);
+    return () => {
+      window.removeEventListener("pointermove", move); window.removeEventListener("scroll", check);
+      document.removeEventListener("pointerout", out); window.removeEventListener("blur", out);
+    };
+  }, [w]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!side || n < 2) return undefined;
     const t = setTimeout(() => go(idx + side), SPIN);
@@ -66,8 +86,7 @@ export default function EventsStand({ items, renderMiddle, labels }) {
         onPointerDown={(e) => { if (e.pointerType !== "mouse") swipe.current = e.clientX; }}
         onPointerUp={(e) => { if (swipe.current == null) return; const dx = e.clientX - swipe.current; swipe.current = null; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); }}
         onPointerCancel={() => { swipe.current = null; }}
-        onPointerMove={(e) => { if (e.pointerType === "mouse") setSide(sideOf(e.clientX)); }}
-        onPointerLeave={() => setSide(0)}>
+>
         <ul className="absolute inset-0">
           {items.map((it, k) => {
             let o = k - idx;

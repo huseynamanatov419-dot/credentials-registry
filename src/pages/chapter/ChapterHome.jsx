@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import Mechanism from "../../components/ui/Mechanism.jsx";
 import OrbitCardsHero from "../../components/ui/OrbitCardsHero.jsx";
@@ -85,18 +85,9 @@ function PhotoHero() {
 export default function ChapterHome() {
   const { c } = useChapter();
   useEffect(() => { document.title = c.title; }, [c.title]);
-  /* the curtain only when the whole footer fits on screen, so nothing in it is ever out of reach */
-  const curtain = useRef(null);
-  useEffect(() => {
-    const el = curtain.current; if (!el) return undefined;
-    const f = () => el.classList.toggle("is-sticky", el.offsetHeight < innerHeight - 40);
-    f(); const ro = new ResizeObserver(f); ro.observe(el); addEventListener("resize", f);
-    return () => { ro.disconnect(); removeEventListener("resize", f); };
-  }, []);
   return (
     <>
-      {/* the page lifts off the footer: the content sits above it, the footer waits underneath (desktop) */}
-      <ToneShell className="relative z-10 rounded-b-[28px] shadow-[0_40px_80px_-40px_rgba(20,20,19,.55)]">
+      <ToneShell>
         <div data-tone="gray">
           <ChapterNav overlay />
         </div>
@@ -108,12 +99,15 @@ export default function ChapterHome() {
           <Gain />
           <Reel />
           <Stories />
-          <Outro />
         </main>
+        {/* the closing banner stays put at the end of the page, and the footer slides up over it */}
+        <div className="relative">
+          <Outro />
+          <div className="relative z-20 rounded-t-[28px] bg-paper shadow-[0_-30px_70px_-30px_rgba(20,20,19,.55)]">
+            <Footer />
+          </div>
+        </div>
       </ToneShell>
-      <div ref={curtain} className="rh-curtain bg-paper">
-        <Footer />
-      </div>
     </>
   );
 }

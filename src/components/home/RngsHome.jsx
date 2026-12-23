@@ -466,8 +466,8 @@ export function Outro() {
   const { c } = useChapter();
   const o = c.home.outro;
   return (
-    <section data-tone="gray" aria-labelledby="outro-t" className="px-3 pb-3 sm:px-5">
-      <div className="relative flex min-h-[70svh] items-center justify-center overflow-hidden rounded-[22px]" style={{ background: HOME_MEDIA.outro.fallback }}>
+    <section data-tone="gray" aria-labelledby="outro-t" className="sticky top-0 z-0 h-[100svh] px-3 py-3 sm:px-5">
+      <div className="relative flex h-full items-center justify-center overflow-hidden rounded-[22px]" style={{ background: HOME_MEDIA.outro.fallback }}>
         {HOME_MEDIA.outro.image && (
           <>
             <svg className="absolute h-0 w-0" aria-hidden><filter id="ot-motion"><feGaussianBlur stdDeviation="26 2" /></filter></svg>

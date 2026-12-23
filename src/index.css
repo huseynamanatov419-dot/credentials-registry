@@ -278,3 +278,23 @@ body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), 
   .hh-lean { transition: none; } .hh-img, .hh-rise { animation: none; }
   .hh-draw { animation: none; stroke-dashoffset: 0; } .hh-fade { animation: none; opacity: 1; }
 }
+
+/* RNGS-style home: page tone, marquees, hand-drawn lines */
+.rh-shell { transition: background-color .7s cubic-bezier(.4,0,.2,1); }
+.rh-mq { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.rh-mq-track { display: flex; width: max-content; animation: rh-mq var(--rh-dur, 60s) linear infinite; }
+.rh-mq .rh-mq-item { margin-right: 20px; }
+.rh-mq-logos .rh-mq-item { margin-right: 0; }
+.rh-mq:hover .rh-mq-track, .rh-mq:focus-within .rh-mq-track { animation-play-state: paused; }
+.rh-mq.is-still { overflow-x: auto; -webkit-mask-image: none; mask-image: none; padding: 0 20px; }
+.rh-mq.is-still .rh-mq-track { animation: none; margin: 0 auto; }
+@keyframes rh-mq { to { transform: translateX(-50%); } }
+.rh-line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(.65,0,.35,1) .25s; }
+.rh-line.is-on { stroke-dashoffset: 0; }
+.rh-quotes { scrollbar-width: thin; }
+@media (prefers-reduced-motion: reduce) {
+  .rh-shell { transition: none; } .rh-mq-track { animation: none; } .rh-line { transition: none; stroke-dashoffset: 0; }
+  .rh-mq { overflow-x: auto; }
+}
+/* the footer waits under the page on desktop when it fits the screen (set by ChapterHome) */
+@media (min-width: 1024px) { .rh-curtain.is-sticky { position: sticky; bottom: 0; z-index: 0; } }

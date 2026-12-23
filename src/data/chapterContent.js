@@ -78,6 +78,20 @@ export const ALUMNI = [
   { name: "[Former Secretary]", years: "[20XX–20XX]", now: { en: "[Role, Company]", az: "[Vəzifə, şirkət]" }, placeholder: true },
 ];
 
+/* --- sponsors for the home page strip: placeholders until the Chair confirms them. Drop in the real ones here:
+   name, logo ("/sponsors/name.svg", monochrome), url (the sponsor's site; the logo links to it) --- */
+export const SPONSORS = ["[Sponsor One]", "[Sponsor Two]", "[Sponsor Three]", "[Sponsor Four]", "[Sponsor Five]", "[Sponsor Six]", "[Sponsor Seven]", "[Sponsor Eight]"]
+  .map((name) => ({ name, logo: null, url: "", placeholder: true }));
+
+/* --- testimonials for the home page: placeholders until real quotes (with permission) arrive --- */
+export const TESTIMONIALS = [
+  { who: "alumni", quote: { en: "[A two or three sentence quote from an alumnus about what the chapter gave them.]", az: "[Məzunun bölmənin ona nə verdiyi barədə iki-üç cümləlik sözləri.]" }, name: "[Name Surname]", role: { en: "[Alumnus, now Role at Company]", az: "[Məzun, indi Şirkətdə Vəzifə]" } },
+  { who: "speaker", quote: { en: "[A quote from a trainer or speaker about teaching at the chapter.]", az: "[Təlimçi və ya spikerin bölmədə dərs demək barədə sözləri.]" }, name: "[Name Surname]", role: { en: "[Trainer, Company]", az: "[Təlimçi, Şirkət]" } },
+  { who: "mentor", quote: { en: "[A quote from an industry mentor about the students they met.]", az: "[Sənaye mentorunun tanış olduğu tələbələr barədə sözləri.]" }, name: "[Name Surname]", role: { en: "[Mentor, Company]", az: "[Mentor, Şirkət]" } },
+  { who: "board", quote: { en: "[A quote from a board member about running the chapter.]", az: "[İdarə heyəti üzvünün bölməni idarə etmək barədə sözləri.]" }, name: "[Name Surname]", role: { en: "[Board role]", az: "[Heyətdə vəzifə]" } },
+  { who: "participant", quote: { en: "[A quote from a training participant about what they built or learned.]", az: "[Təlim iştirakçısının nə öyrəndiyi və ya qurduğu barədə sözləri.]" }, name: "[Name Surname]", role: { en: "[Participant, programme]", az: "[İştirakçı, proqram]" } },
+].map((t) => ({ ...t, placeholder: true }));
+
 /* --- partners: shown as monochrome wordmarks until logo files arrive (logo: "/partners/name.svg") --- */
 export const PARTNERS = ["[Partner One]", "[Partner Two]", "[Partner Three]", "[Partner Four]", "[Partner Five]", "[Partner Six]"]
   .map((name) => ({ name, logo: null, url: "", placeholder: true }));
@@ -113,6 +127,28 @@ export const CHAPTER = {
         dim: "LONDON → BAKU · 4,000 KM", clocks: ["London", "Baku"],
       },
       bar: { kicker: "Credential registry", title: "Check a certificate ID.", open: "Open the registry" },
+      rngs: {
+        eventsKicker: "[ Events & projects ]", eventsTitle: "What's on at the chapter.", all: "All", allEvents: "View all events",
+        statement: ["We build", "engineers", "with", "real-world", "skills that make the industry take notice."],
+        statementSub: "Trainings taught by working engineers, site visits, competitions and certificates anyone can check.",
+        about: "Learn about us",
+        stats: [{ v: 13, l: "Events & projects" }, { v: 435, l: "Registrations in 2026" }, { v: 66, s: "%", l: "Applicants from ASOIU" }, { v: 100, s: "%", l: "Certificates you can verify" }],
+        sponsorsLabel: "[ Partners & sponsors ]",
+        fuel: ["We give students the", "fuel", "to engineer."],
+        fuelSub: "Four things the chapter does, all year, for every engineering student at ASOIU.",
+        whatLabel: "[ What we do ]",
+        cards: [
+          { n: "01", title: "Technical workshops", blurb: "Software and lab skills the curriculum leaves out, taught by engineers who use them every day.", items: ["ANSYS and finite element analysis", "CAD and technical drawing", "PLC and automation", "Hands-on engineering labs"], cta: "See the trainings", to: "/events" },
+          { n: "02", title: "Industry site visits", blurb: "Plants, refineries and workshops in and around Baku, seen from the inside.", items: ["Oil and gas", "Energy and power", "Manufacturing plants", "Questions to the engineers on site"], cta: "See the visits", to: "/events" },
+          { n: "03", title: "Competitions & projects", blurb: "Team challenges where what you learned has to work under a deadline.", items: ["Hackathons", "Design challenges", "GeoStrike", "Robotics teams"], cta: "See the competitions", to: "/events" },
+          { n: "04", title: "Verified credentials", blurb: "Every certificate carries a Credential ID with a Damm check character. Anyone can check it here in seconds.", items: ["Damm GF(32) check character", "Public registry at /verify", "QR code on every certificate", "Excellence and completion levels"], cta: "Verify a certificate", to: "/verify" },
+        ],
+        visits: ["SOCAR Polymer", "SLB", "Baker Hughes", "Azerenerji", "Baku Steel Company"],
+        verifyCaption: "Type a Credential ID to check it",
+        storyTitle: ["The", "real", "story.", "From the people who worked with us."],
+        storySub: "What it is like to learn, teach and organise with the chapter.",
+        storyLabel: "[ Testimonials ]",
+      },
     },
     foot: { registry: "Credential Registry", notice: "Certificates in the museum are SPECIMEN templates, not valid without a Credential ID. The registry shows no e-mail addresses; grades are public only where the chapter allows it." },
     hero: {
@@ -186,6 +222,28 @@ export const CHAPTER = {
         dim: "LONDON → BAKI · 4 000 KM", clocks: ["London", "Bakı"],
       },
       bar: { kicker: "Sertifikat reyestri", title: "Sertifikat ID-ni yoxlayın.", open: "Reyestri aç" },
+      rngs: {
+        eventsKicker: "[ Tədbirlər və layihələr ]", eventsTitle: "Bölmədə nələr var.", all: "Hamısı", allEvents: "Bütün tədbirlər",
+        statement: ["Biz", "mühəndisləri", "", "real iş", "bacarıqları ilə yetişdiririk ki, sənaye onları görsün."],
+        statementSub: "İşləyən mühəndislərin keçdiyi təlimlər, sahə səfərləri, yarışlar və hər kəsin yoxlaya biləcəyi sertifikatlar.",
+        about: "Bizi tanıyın",
+        stats: [{ v: 13, l: "Tədbir və layihə" }, { v: 435, l: "2026-da qeydiyyat" }, { v: 66, s: "%", l: "ADNSU-dan müraciət" }, { v: 100, s: "%", l: "Yoxlanıla bilən sertifikat" }],
+        sponsorsLabel: "[ Tərəfdaşlar və sponsorlar ]",
+        fuel: ["Tələbələrə mühəndislik üçün", "yanacaq", "veririk."],
+        fuelSub: "Bölmənin il boyu ADNSU-nun hər mühəndislik tələbəsi üçün etdiyi dörd iş.",
+        whatLabel: "[ Nə edirik ]",
+        cards: [
+          { n: "01", title: "Texniki seminarlar", blurb: "Proqramın öyrətmədiyi proqram və laboratoriya bacarıqları, onları hər gün işlədən mühəndislərdən.", items: ["ANSYS və sonlu elementlər analizi", "CAD və texniki çertyoj", "PLC və avtomatika", "Praktik laboratoriyalar"], cta: "Təlimlərə bax", to: "/events" },
+          { n: "02", title: "Sənaye səfərləri", blurb: "Bakı və ətrafındakı zavodlar, emal müəssisələri və emalatxanalar, içəridən.", items: ["Neft və qaz", "Enerji", "İstehsal zavodları", "Yerindəki mühəndislərə suallar"], cta: "Səfərlərə bax", to: "/events" },
+          { n: "03", title: "Yarışlar və layihələr", blurb: "Öyrəndiklərinin son tarix altında işləməli olduğu komanda yarışları.", items: ["Hakatonlar", "Dizayn yarışları", "GeoStrike", "Robototexnika komandaları"], cta: "Yarışlara bax", to: "/events" },
+          { n: "04", title: "Yoxlanılan sertifikatlar", blurb: "Hər sertifikatın Damm yoxlama simvollu Credential ID-si var. Hər kəs onu burada saniyələr içində yoxlaya bilər.", items: ["Damm GF(32) yoxlama simvolu", "/verify ictimai reyestri", "Hər sertifikatda QR kod", "Excellence və Completion səviyyələri"], cta: "Sertifikatı yoxla", to: "/verify" },
+        ],
+        visits: ["SOCAR Polymer", "SLB", "Baker Hughes", "Azərenerji", "Baku Steel Company"],
+        verifyCaption: "Yoxlamaq üçün Credential ID yazın",
+        storyTitle: ["", "Real", "hekayə.", "Bizimlə işləyən insanlardan."],
+        storySub: "Bölmə ilə öyrənmək, dərs demək və tədbir qurmaq necədir.",
+        storyLabel: "[ Rəylər ]",
+      },
     },
     foot: { registry: "Sertifikat reyestri", notice: "Muzeydəki sertifikatlar SPECIMEN nümunə şablonlarıdır, Credential ID olmadan etibarlı deyil. Reyestr e-poçt ünvanlarını göstərmir; ballar yalnız bölmə icazə verdikdə ictimaidir." },
     hero: {

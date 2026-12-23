@@ -1,13 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import Mechanism from "../../components/ui/Mechanism.jsx";
 import OrbitCardsHero from "../../components/ui/OrbitCardsHero.jsx";
 import { Footer } from "../../ui.jsx";
-import VerifyForm from "../../components/VerifyForm.jsx";
-import { EVENTS, FEATURED_IDS, ORBIT } from "../../data/chapterContent.js";
+import { ORBIT } from "../../data/chapterContent.js";
 import { SEASON_TOTAL } from "../../data/seasonStats.js";
 import HomeHero from "../../components/ui/HomeHero.jsx";
-import { ChapterNav, Head, More, EventsCarousel, SW, useChapter, link } from "./parts.jsx";
+import { ChapterNav, SW, useChapter, link } from "./parts.jsx";
+import { ToneShell, EventsMarquee, Statement, WhatWeDo, Stories } from "../../components/home/RngsHome.jsx";
 
 function StatCard({ item, lang }) {
   return (
@@ -81,37 +81,36 @@ function PhotoHero() {
   );
 }
 
-/* six cards in a 3 x 2 grid: the next two events, then the four most recent trainings */
-const FEATURED = FEATURED_IDS.map((id) => EVENTS.find((e) => e.id === id)).filter(Boolean);
 
 export default function ChapterHome() {
   const { c } = useChapter();
-  const h = c.home;
   useEffect(() => { document.title = c.title; }, [c.title]);
+  /* the curtain only when the whole footer fits on screen, so nothing in it is ever out of reach */
+  const curtain = useRef(null);
+  useEffect(() => {
+    const el = curtain.current; if (!el) return undefined;
+    const f = () => el.classList.toggle("is-sticky", el.offsetHeight < innerHeight - 40);
+    f(); const ro = new ResizeObserver(f); ro.observe(el); addEventListener("resize", f);
+    return () => { ro.disconnect(); removeEventListener("resize", f); };
+  }, []);
   return (
     <>
-      <ChapterNav overlay />
-      <main id="main">
-        <PhotoHero />
-
-        <section aria-labelledby="featured-t" className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-24">
-          <Head kicker={h.featured.kicker} title={h.featured.title} id="featured-t" action={<More to="/events">{h.featured.all}</More>} />
-          <div className="mt-10"><EventsCarousel events={FEATURED} /></div>
-        </section>
-
-        {/* the registry as one horizontal box: type an ID and land on its page */}
-        <section aria-labelledby="bar-t" className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8">
-          <div className="grid items-center gap-6 rounded-[18px] border border-line bg-raised p-6 sm:p-8 lg:grid-cols-[1fr_1.5fr_auto] lg:gap-10">
-            <div>
-              <p className="font-mono text-[11.5px] tracking-[0.14em] text-seal">{h.bar.kicker}</p>
-              <h2 id="bar-t" className="display mt-2 text-[26px] leading-tight text-ink">{h.bar.title}</h2>
-            </div>
-            <div className="[&_form]:border-line [&_form]:shadow-none"><VerifyForm big={false} fieldId="home-cid" /></div>
-            <More to="/verify">{h.bar.open}</More>
-          </div>
-        </section>
-      </main>
-      <Footer />
+      {/* the page lifts off the footer: the content sits above it, the footer waits underneath (desktop) */}
+      <ToneShell className="relative z-10 rounded-b-[28px] shadow-[0_40px_80px_-40px_rgba(20,20,19,.55)]">
+        <div data-tone="gray">
+          <ChapterNav overlay />
+        </div>
+        <main id="main">
+          <div data-tone="gray"><PhotoHero /></div>
+          <EventsMarquee />
+          <Statement />
+          <WhatWeDo />
+          <Stories />
+        </main>
+      </ToneShell>
+      <div ref={curtain} className="rh-curtain bg-paper">
+        <Footer />
+      </div>
     </>
   );
 }

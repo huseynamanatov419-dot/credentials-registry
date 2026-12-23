@@ -1,0 +1,309 @@
+/* The home page below the hero, in the manner of the RNGS reference: an auto-scrolling strip of event cards on
+   white, a big statement with the season's figures and the sponsor strip on carbon, four stacked "what we do"
+   cards, and a row of testimonials on white. The page background moves between the chapter's tones as each
+   section reaches the middle of the screen (ToneShell). Everything it shows comes from chapterContent.js. */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
+import EventMorphCard from "../ui/EventMorphCard.jsx";
+import VerifyForm from "../VerifyForm.jsx";
+import { EVENTS, KINDS, SPONSORS, TESTIMONIALS } from "../../data/chapterContent.js";
+import { PHOTO_PLAN } from "../../data/eventPhotos.js";
+import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
+import { eventView, link, useChapter } from "../../pages/chapter/parts.jsx";
+
+export const TONES = { gray: "#DCDCD9", white: "#FFFFFF", carbon: "#141413" };
+
+function useReduced() {
+  const [r, setR] = useState(false);
+  useEffect(() => {
+    const m = matchMedia("(prefers-reduced-motion: reduce)");
+    const f = () => setR(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f);
+  }, []);
+  return r;
+}
+
+function useSeen(ref, margin = "0px 0px -15% 0px") {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return undefined;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: margin });
+    io.observe(el); return () => io.disconnect();
+  }, [ref, margin]);
+  return seen;
+}
+
+/* the page background follows the section that crosses the middle of the screen */
+export function ToneShell({ children, className = "" }) {
+  const box = useRef(null);
+  const [tone, setTone] = useState("gray");
+  useEffect(() => {
+    const root = box.current; if (!root) return undefined;
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) setTone(e.target.getAttribute("data-tone")); });
+    }, { rootMargin: "-50% 0px -50% 0px" });
+    root.querySelectorAll("[data-tone]").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={box} data-page-tone={tone} className={`rh-shell ${className}`} style={{ backgroundColor: TONES[tone] || TONES.gray }}>
+      {children}
+    </div>
+  );
+}
+
+/* a hand-drawn red underline under a word */
+function Underline({ children, draw }) {
+  return (
+    <span className="relative inline-block whitespace-nowrap">
+      {children}
+      <svg aria-hidden className="pointer-events-none absolute -bottom-[0.12em] left-[-2%] h-[0.2em] w-[104%] overflow-visible" viewBox="0 0 200 14" preserveAspectRatio="none" fill="none">
+        <path d="M3 9 C 40 3, 90 12, 130 6 S 185 4, 197 8" stroke="#E30613" strokeWidth="5" strokeLinecap="round" pathLength="1"
+          className={`rh-line ${draw ? "is-on" : ""}`} vectorEffect="non-scaling-stroke" style={{ strokeWidth: "0.11em" }} />
+      </svg>
+    </span>
+  );
+}
+
+/* a red brush stroke behind a word, the word set slanted on top */
+function Brush({ children, tone = "white" }) {
+  return (
+    <span className="relative inline-block px-[0.12em]">
+      <svg aria-hidden className="absolute inset-[-8%_-4%] h-[116%] w-[108%]" viewBox="0 0 300 110" preserveAspectRatio="none">
+        <defs>
+          <filter id="rh-brush" x="-5%" y="-10%" width="110%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04 0.25" numOctaves="2" seed="3" />
+            <feDisplacementMap in="SourceGraphic" scale="9" />
+          </filter>
+        </defs>
+        <path filter="url(#rh-brush)" fill="#E30613" d="M10 30 C 70 14, 160 10, 292 18 L 286 86 C 200 98, 110 100, 6 92 Z" />
+      </svg>
+      <span className={`relative inline-block -skew-x-6 italic ${tone === "white" ? "text-white" : "text-[#141413]"}`}>{children}</span>
+    </span>
+  );
+}
+
+function CountUp({ to, suffix = "", run }) {
+  const reduced = useReduced();
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!run) return undefined;
+    if (reduced) { setV(to); return undefined; }
+    let raf = 0; const t0 = performance.now(), D = 1500;
+    const step = (t) => { const k = Math.min(1, (t - t0) / D); setV(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
+  }, [to, run, reduced]);
+  return <>{v.toLocaleString("en-US")}{suffix}</>;
+}
+
+const big = "font-sans font-black uppercase leading-[0.95] tracking-[-0.035em]";
+const label = "font-mono text-[11.5px] uppercase tracking-[0.18em]";
+
+/* 2 ------- the events: kind pills and an endless, slowly moving strip of the event cards ------- */
+export function EventsMarquee() {
+  const { c, lang } = useChapter();
+  const r = c.home.rngs;
+  const media = useEventMedia();
+  const reduced = useReduced();
+  const [kind, setKind] = useState("all");
+  const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}`, play: c.events.play };
+  const all = useMemo(() => EVENTS.map((e) => ({ e, v: eventView(e, lang, c, media) })), [lang, c, media]);
+  const withPhotos = all.filter((x) => x.v.real);
+  const pool = withPhotos.length ? withPhotos : all;
+  const kinds = [...new Set(pool.map((x) => x.e.kind))];
+  const list = pool.filter((x) => kind === "all" || x.e.kind === kind);
+  const moving = !reduced && list.length >= 4;
+  const card = (x, key, inert) => (
+    <div key={key} className="rh-mq-item w-[300px] shrink-0 sm:w-[340px]" {...(inert ? { inert: "", "aria-hidden": true } : null)}>
+      <EventMorphCard title={x.v.title} kicker={x.v.kicker} synopsis={x.v.text} stats={x.v.stats.filter((s) => !s.detailOnly)} scenes={x.v.cardScenes} showCount={x.v.real}
+        moreLabel={c.events.more} href={x.v.href} onMore={() => link(x.v.href)({ preventDefault() {} })} labels={labels} height="500px" />
+    </div>
+  );
+  return (
+    <section data-tone="white" aria-labelledby="rh-events" className="py-20 lg:py-28">
+      <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+        <p className={`${label} text-[#6e6e6b]`}>{r.eventsKicker}</p>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
+          <h2 id="rh-events" className={`${big} text-[clamp(38px,6vw,76px)] text-[#141413]`}>{r.eventsTitle}</h2>
+          <a href="/events" onClick={link("/events")} className="group inline-flex h-10 items-center gap-2 rounded-full border border-[#141413] px-5 text-[12.5px] font-semibold uppercase tracking-[0.08em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-white">
+            {r.allEvents}<ArrowUpRight size={15} aria-hidden /></a>
+        </div>
+        {kinds.length > 1 && (
+          <div role="group" aria-label={c.events.filter} className="mt-8 flex flex-wrap gap-2">
+            {["all", ...kinds].map((k) => (
+              <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k}
+                className={`h-9 rounded-full border px-4 font-mono text-[11.5px] uppercase tracking-[0.14em] transition-colors ${kind === k ? "border-[#141413] bg-[#141413] text-white" : "border-[#c6c6c2] text-[#141413] hover:border-[#141413]"}`}>
+                {k === "all" ? r.all : (KINDS[k] || {})[lang] || k}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className={`rh-mq mt-10 ${moving ? "" : "is-still"}`} style={{ "--rh-dur": `${list.length * 7}s` }}>
+        <div className="rh-mq-track" key={kind}>
+          {list.map((x) => card(x, x.e.id))}
+          {moving && list.map((x) => card(x, `${x.e.id}-2`, true))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* 3 ------- the statement, the figures and the sponsor strip, on carbon ------- */
+export function Statement() {
+  const { c } = useChapter();
+  const r = c.home.rngs;
+  const ref = useRef(null), seen = useSeen(ref);
+  const st = useRef(null), stSeen = useSeen(st);
+  const [a, w1, b, w2, rest] = r.statement;
+  return (
+    <section data-tone="carbon" aria-labelledby="rh-statement" className="py-24 text-white lg:py-36">
+      <div ref={ref} className="mx-auto max-w-[1240px] px-5 text-center sm:px-8">
+        <p className={`${label} text-white/55`}>IMechE · ASOIU · {new Date().getFullYear()}</p>
+        <h2 id="rh-statement" className={`${big} mx-auto mt-6 max-w-[1100px] text-[clamp(36px,6.4vw,92px)] [text-wrap:balance]`}>
+          {a} <Underline draw={seen}>{w1}</Underline> {b ? `${b} ` : ""}<Underline draw={seen}>{w2}</Underline> {rest}
+        </h2>
+        <p className="mx-auto mt-8 max-w-[560px] text-[13px] font-medium uppercase leading-relaxed tracking-[0.08em] text-white/70">{r.statementSub}</p>
+        <a href="/about" onClick={link("/about")} className="group mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#E30613] hover:text-white">
+          {r.about}<ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden /></a>
+        <dl ref={st} className="mx-auto mt-16 grid max-w-[1000px] grid-cols-2 gap-y-10 sm:grid-cols-4">
+          {r.stats.map((x) => (
+            <div key={x.l} className="flex flex-col items-center">
+              <dd className="m-0 font-sans text-[clamp(34px,4.4vw,56px)] font-black tracking-[-0.03em]"><CountUp to={x.v} suffix={x.s || ""} run={stSeen} /></dd>
+              <dt className="order-2 mt-1 max-w-[160px] text-[12px] uppercase leading-snug tracking-[0.08em] text-white/55">{x.l}</dt>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="mt-20 border-y border-white/10 py-7">
+        <p className={`${label} mb-5 text-center text-white/45`}>{r.sponsorsLabel}</p>
+        <div className="rh-mq rh-mq-logos" style={{ "--rh-dur": "38s" }}>
+          <div className="rh-mq-track">
+            {[0, 1].map((copy) => SPONSORS.map((s) => {
+              const inner = s.logo ? <img src={s.logo} alt={copy ? "" : s.name} className="h-8 w-auto opacity-80 brightness-0 invert" /> : <span>{s.name}</span>;
+              const cls = "rh-mq-item mx-8 inline-flex h-10 items-center font-mono text-[15px] tracking-[0.08em] text-white/60 transition-colors hover:text-white sm:mx-12";
+              return s.url
+                ? <a key={`${copy}-${s.name}`} href={s.url} target="_blank" rel="noopener noreferrer" className={cls} {...(copy ? { tabIndex: -1, "aria-hidden": true } : null)}>{inner}</a>
+                : <span key={`${copy}-${s.name}`} className={cls} {...(copy ? { "aria-hidden": true } : null)}>{inner}</span>;
+            }))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* 4 ------- what we do: headline and four stacked cards ------- */
+const CARD_STYLE = [
+  { bg: "#E30613", ink: "#FFFFFF", sub: "rgba(255,255,255,.82)", btn: "bg-white text-[#141413]", tone: "carbon" },
+  { bg: "#FFFFFF", ink: "#141413", sub: "#4a4a48", btn: "bg-[#141413] text-white", tone: "carbon" },
+  { bg: "#DCDCD9", ink: "#141413", sub: "#4a4a48", btn: "bg-[#141413] text-white", tone: "gray" },
+  { bg: "#1E1E1C", ink: "#FFFFFF", sub: "rgba(255,255,255,.72)", btn: "bg-[#E30613] text-white", tone: "gray" },
+];
+
+function photoOf(media, id) {
+  const plan = PHOTO_PLAN[id] || {}; const ev = EVENTS.find((e) => e.id === id);
+  const m = ev ? mediaFor(media, ev).find((x) => x.id === plan.hero) : null;
+  return m ? { src: m.thumbnailUrl, pos: plan.heroPos || "50% 45%" } : null;
+}
+
+export function WhatWeDo() {
+  const { c } = useChapter();
+  const r = c.home.rngs;
+  const media = useEventMedia();
+  const photos = [photoOf(media, "ansys"), null, photoOf(media, "wellops"), null];
+  const [pre, word, post] = r.fuel;
+  const visual = (i) => {
+    if (i === 1) return (
+      <div className="flex h-full flex-col justify-center gap-1 rounded-[20px] bg-[#141413] p-7 text-white">
+        {r.visits.map((v, k) => (
+          <div key={v} className="flex items-baseline gap-3 border-b border-white/10 py-2 last:border-0">
+            <span className="font-mono text-[11px] text-[#E30613]">{String(k + 1).padStart(2, "0")}</span>
+            <span className="font-sans text-[clamp(20px,2.2vw,30px)] font-black uppercase tracking-[-0.02em]">{v}</span>
+          </div>
+        ))}
+      </div>
+    );
+    if (i === 3) return (
+      <div className="flex h-full flex-col justify-center rounded-[20px] bg-white p-7 text-[#141413]">
+        <p className={`${label} text-[#6e6e6b]`}>{r.verifyCaption}</p>
+        <div className="mt-4 [&_form]:shadow-none"><VerifyForm big={false} fieldId="rh-cid" /></div>
+        <p className="mt-5 font-mono text-[11.5px] tracking-[0.08em] text-[#6e6e6b]">GF(32) · DAMM · /verify</p>
+      </div>
+    );
+    const p = photos[i];
+    return (
+      <div className="h-full overflow-hidden rounded-[20px] bg-[#141413]">
+        {p && <img src={p.src} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: p.pos }} />}
+      </div>
+    );
+  };
+  return (
+    <section aria-labelledby="rh-what" className="text-white">
+      <div data-tone="carbon" className="mx-auto max-w-[1240px] px-5 pb-14 pt-24 text-center sm:px-8 lg:pt-32">
+        <h2 id="rh-what" className={`${big} mx-auto max-w-[1000px] text-[clamp(36px,6.4vw,92px)] [text-wrap:balance]`}>
+          {pre} <Brush>{word}</Brush> {post}
+        </h2>
+        <p className="mx-auto mt-8 max-w-[520px] text-[13px] font-medium uppercase leading-relaxed tracking-[0.08em] text-white/70">{r.fuelSub}</p>
+        <p className={`${label} mt-12 text-white/55`}>{r.whatLabel}</p>
+      </div>
+      <ol className="mx-auto max-w-[1240px] px-3 pb-24 sm:px-6 lg:pb-32">
+        {r.cards.map((card, i) => {
+          const s = CARD_STYLE[i];
+          return (
+            <li key={card.n} data-tone={s.tone} className="rh-stack mb-6 lg:sticky" style={{ top: 88 + i * 26 }}>
+              <article className="grid gap-6 rounded-[28px] p-6 shadow-[0_-24px_60px_-30px_rgba(0,0,0,.6)] sm:p-9 lg:min-h-[min(560px,74vh)] lg:grid-cols-[1.05fr_1fr] lg:gap-10"
+                style={{ background: s.bg, color: s.ink }}>
+                <div className="flex flex-col">
+                  <h3 className={`${big} flex flex-wrap items-baseline gap-x-5 text-[clamp(30px,4vw,54px)]`}>
+                    <span>{card.n}</span><span>{card.title}</span>
+                  </h3>
+                  <p className="mt-6 max-w-[440px] text-[16.5px] leading-relaxed" style={{ color: s.sub }}>{card.blurb}</p>
+                  <ul className="mt-6 space-y-2">
+                    {card.items.map((it) => (
+                      <li key={it} className="flex items-center gap-3 text-[14.5px] font-medium">
+                        <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: i === 0 ? "#FFFFFF" : "#E30613" }} />{it}
+                      </li>
+                    ))}
+                  </ul>
+                  <a href={card.to} onClick={link(card.to)} className={`group mt-8 inline-flex h-11 w-fit items-center gap-2 rounded-full px-6 text-[12.5px] font-bold uppercase tracking-[0.1em] lg:mt-auto ${s.btn}`}>
+                    {card.cta}<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden /></a>
+                </div>
+                <div className="min-h-[260px]">{visual(i)}</div>
+              </article>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/* 5 ------- the real story: testimonials on white ------- */
+export function Stories() {
+  const { c, lang } = useChapter();
+  const r = c.home.rngs;
+  const [a, word, b, rest] = r.storyTitle;
+  return (
+    <section data-tone="white" aria-labelledby="rh-story" className="py-24 text-[#141413] lg:py-32">
+      <div className="mx-auto max-w-[1240px] px-5 text-center sm:px-8">
+        <h2 id="rh-story" className={`${big} mx-auto max-w-[1000px] text-[clamp(36px,6.4vw,92px)] [text-wrap:balance]`}>
+          {a ? `${a} ` : ""}<Brush>{word}</Brush> {b}<br />{rest}
+        </h2>
+        <p className="mx-auto mt-8 max-w-[480px] text-[13px] font-medium uppercase leading-relaxed tracking-[0.08em] text-[#4a4a48]">{r.storySub}</p>
+        <p className={`${label} mt-12 text-[#6e6e6b]`}>{r.storyLabel}</p>
+      </div>
+      <ul className="rh-quotes mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:px-8 lg:px-[max(32px,calc((100vw-1240px)/2+32px))]">
+        {TESTIMONIALS.map((t, i) => (
+          <li key={i} className="flex w-[300px] shrink-0 snap-start flex-col rounded-[20px] border border-dashed border-[#c6c6c2] bg-[#f6f6f4] p-6 sm:w-[360px]">
+            <span aria-hidden className="font-sans text-[54px] font-black leading-[0.6] text-[#E30613]">“</span>
+            <blockquote className="mt-4 flex-1 text-[15.5px] leading-relaxed text-[#6e6e6b]">{t.quote[lang] || t.quote.en}</blockquote>
+            <div className="mt-6 border-t border-[#dcdcd9] pt-4">
+              <div className="text-[14px] font-semibold text-[#6e6e6b]">{t.name}</div>
+              <div className="font-mono text-[11.5px] tracking-[0.06em] text-[#9a9a96]">{t.role[lang] || t.role.en}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

@@ -167,7 +167,9 @@ export function eventView(e, lang, c, media = {}) {
   /* the event page keeps the group photo last; the card opens on it, so the group photo is each event's cover */
   const gid = (PHOTO_PLAN[e.id] || {}).group;
   const gi = gid ? drive.findIndex((m) => m.id === gid) : -1;
-  const cardScenes = gi > 0 ? [scenes[gi], ...scenes.filter((_, i) => i !== gi)] : scenes;
+  /* a wide group photo in a tall card shows whole, over a soft, dimmed copy of itself (a tiny thumbnail, so it reads as blur) */
+  const whole = (sc) => ({ ...sc, fit: "contain", backdrop: sc.src.replace(/=s\d+(-[a-z0-9-]+)?$/i, "=s48") });
+  const cardScenes = gi >= 0 ? [whole(scenes[gi]), ...scenes.filter((_, i) => i !== gi)] : scenes;
   return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, cardScenes, total: scenes.length, real: drive.length > 0 || !!e.photos, href: `/events/${e.id}`, month, kind };
 }
 
@@ -268,7 +270,7 @@ export function EventsCarousel({ events }) {
   const media = useEventMedia();
   const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}`, play: c.events.play };
   const views = events.map((e) => eventView(e, lang, c, media));
-  const items = views.map((v, i) => ({ key: events[i].id, title: v.title, kicker: v.kicker, cover: v.real ? v.cardScenes[0]?.src : null }));
+  const items = views.map((v, i) => ({ key: events[i].id, title: v.title, kicker: v.kicker, cover: v.real ? v.cardScenes[0]?.src : null, coverFit: v.cardScenes[0]?.fit, backdrop: v.cardScenes[0]?.backdrop }));
   return (
     <EventsStand items={items} labels={{ region: c.home.featured.title, prev: c.events.prevEvent, next: c.events.nextEvent }}
       renderMiddle={(i) => {

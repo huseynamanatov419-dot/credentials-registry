@@ -300,7 +300,10 @@ export default function EventMorphCard({
         {scenes.map((sc, j) => (
           <img key={j} ref={(el) => { L.slides[j] = el; }} className="emc-slide" src={sc.src} alt={j === current ? sc.alt : ""} referrerPolicy={sc.remote ? "no-referrer" : undefined}
             aria-hidden={j === current ? undefined : true} width={1536} height={1024} loading="lazy" decoding="async" draggable={false}
-            style={{ maxWidth: "none", width: "100%", height: "100%" }} />
+            style={{ maxWidth: "none", width: "100%", height: "100%", ...(sc.fit === "contain" ? {
+              objectFit: "contain", objectPosition: "50% 55%",
+              background: `linear-gradient(rgba(20,20,19,.5),rgba(20,20,19,.5)), center / cover no-repeat url("${sc.backdrop || sc.src}")`,
+            } : null) }} />
         ))}
         <div className="emc-scrim" ref={(el) => { L.scrim = el; }} />
         <div className="emc-ctl" ref={(el) => { L.ctl = el; }} style={{ opacity: 0 }}>

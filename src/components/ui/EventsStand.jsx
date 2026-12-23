@@ -106,7 +106,8 @@ export default function EventsStand({ items, renderMiddle, labels }) {
                   <button type="button" tabIndex={-1} onClick={() => go(k)} aria-label={it.title} aria-hidden={mid ? true : undefined}
 
                     className="relative block w-full overflow-hidden rounded-[18px] bg-[#141413] text-left text-white shadow-[0_30px_60px_-36px_rgba(20,20,19,.55)]" style={{ height: h }}>
-                    {it.cover && <img src={it.cover} alt="" referrerPolicy="no-referrer" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_40%]" />}
+                    {it.cover && <img src={it.cover} alt="" referrerPolicy="no-referrer" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_40%]"
+                      style={it.coverFit === "contain" ? { objectFit: "contain", objectPosition: "50% 55%", background: `linear-gradient(rgba(20,20,19,.5),rgba(20,20,19,.5)), center / cover no-repeat url("${it.backdrop || it.cover}")` } : undefined} />}
                     <span className="absolute inset-0 bg-gradient-to-b from-[#141413]/80 via-[#141413]/10 to-[#141413]/55" />
                     <span className="absolute inset-x-0 top-0 p-6">
                       <span className="display block text-[24px] leading-[1.15]">{it.title}</span>

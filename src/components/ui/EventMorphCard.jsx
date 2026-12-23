@@ -304,12 +304,14 @@ export default function EventMorphCard({
         ))}
         <div className="emc-scrim" ref={(el) => { L.scrim = el; }} />
         <div className="emc-ctl" ref={(el) => { L.ctl = el; }} style={{ opacity: 0 }}>
+          {n > 1 && <>
           <button type="button" className="emc-arrow" style={{ left: 10 }} aria-label={labels.prev} onClick={() => go(-1)} onPointerUp={stop}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
           </button>
           <button type="button" className="emc-arrow" style={{ right: 10 }} aria-label={labels.next} onClick={() => go(1)} onPointerUp={stop}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
           </button>
+          </>}
           {showCount && n > 1 ? <span className="emc-count" aria-hidden="true">{current + 1} / {n}</span> : null}
           {scenes[current] && scenes[current].video && scenes[current].view ? (
             <a className="emc-play" href={scenes[current].view} target="_blank" rel="noopener noreferrer" aria-label={labels.play || "Play video"} onPointerUp={stop}>

@@ -90,7 +90,7 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
 
   return (
     <section aria-labelledby="home-hero-t"
-      className="relative mx-3 mt-3 flex min-h-[calc(100svh-24px)] flex-col overflow-hidden rounded-[22px] bg-[#141413] text-white sm:mx-5 lg:h-[calc(100svh-24px)] lg:min-h-[620px]">
+      className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#141413] text-white lg:h-[100svh] lg:min-h-[620px]">
       <div ref={stage} className="absolute inset-0" aria-hidden>
         <div ref={lean} className="hh-lean absolute inset-0" style={{ transform: "translate3d(0,0,0) scale(1.04)" }}>
           <picture>

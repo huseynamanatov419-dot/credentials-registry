@@ -34,7 +34,13 @@ export function ChapterNav({ overlay = false }) {
   const { path } = useApp();
   const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
-  useEffect(() => { const f = () => setCompact(scrollY > 24); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
+  /* over a photo hero the bar stays as thin words until the hero has scrolled away, so it never lies on the photo
+     as a grey bar; on other pages it turns compact after the first few pixels */
+  useEffect(() => {
+    const f = () => setCompact(scrollY > (overlay ? Math.max(200, innerHeight * 0.82 - 90) : 24));
+    f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f);
+    return () => { removeEventListener("scroll", f); removeEventListener("resize", f); };
+  }, [overlay]);
   useEffect(() => setOpen(false), [path]);
   const items = [["/about", c.nav.about], ["/events", c.nav.events], ["/board", c.nav.board], ["/about#partners", c.nav.partners]];
   const here = (to) => !to.includes("#") && path.startsWith(to);

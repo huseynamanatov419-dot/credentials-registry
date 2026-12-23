@@ -42,7 +42,7 @@ export default function EventsStand({ items, renderMiddle, labels }) {
       onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(idx + 1); else if (e.key === "ArrowLeft") go(idx - 1); }}>
-      <div className="relative mx-auto overflow-x-clip" style={{ height: h + 30, perspective: 1400, touchAction: "pan-y" }}
+      <div className="relative mx-auto overflow-x-clip" style={{ height: h + 30, touchAction: "pan-y" }}
         onPointerDown={(e) => { if (e.pointerType !== "mouse") swipe.current = e.clientX; }}
         onPointerUp={(e) => { if (swipe.current == null) return; const dx = e.clientX - swipe.current; swipe.current = null; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); }}
         onPointerCancel={() => { swipe.current = null; }}>
@@ -52,8 +52,9 @@ export default function EventsStand({ items, renderMiddle, labels }) {
             if (o > n / 2) o -= n; else if (o < -n / 2) o += n; /* the shorter way round */
             const a = Math.abs(o), mid = o === 0, shown = a <= reach;
             const x = mid ? 0 : Math.sign(o) * (near + (a - 1) * step);
-            /* the middle card has no scale or turn, so the full card inside measures itself true */
-            const tf = mid ? "translateX(-50%)" : `translateX(calc(-50% + ${x}px)) translateZ(${-140 * a}px) rotateY(${o < 0 ? 18 : -18}deg) scale(${a === 1 ? 0.9 : 0.8})`;
+            /* the middle card has no scale or turn, so the full card inside measures itself true; each side card carries
+               its own perspective, so the stacking order (z-index) keeps the middle card in front */
+            const tf = mid ? "translateX(-50%)" : `translateX(calc(-50% + ${x}px)) perspective(1400px) translateZ(${-140 * a}px) rotateY(${o < 0 ? 18 : -18}deg) scale(${a === 1 ? 0.9 : 0.8})`;
             return (
               <li key={it.key} className="absolute left-1/2 top-0" aria-hidden={mid ? undefined : true} style={{
                 width: w, transform: tf, zIndex: 20 - a, opacity: shown ? (mid ? 1 : a === 1 ? 0.62 : 0.32) : 0,

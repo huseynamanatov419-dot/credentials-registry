@@ -47,7 +47,8 @@ export function About() {
 
 /* the hero photos: for each event, a wide shot of the speaker explaining a slide, chosen from its whole Drive folder
    (eventPhotos.json "hero"); DrillNova first, the shot the others were chosen to match */
-const HERO_ORDER = ["drillnova", "mecareers", "geostrike", "polymer", "w2r", "ansys", "wellops", "robotics", "shape", "agentic", "geostrike-day-5"];
+const HERO_ORDER = ["drillnova", "mecareers", "geostrike", "polymer", "w2r", "ansys", "wellops", "robotics", "shape", "geostrike-day-5"];
+/* Agentic AI is left out: its folder has no wide shot of the speaker with the slide that reads well behind the headline */
 
 export function EventsPage() {
   const { c, lang } = useChapter();

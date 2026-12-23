@@ -298,3 +298,5 @@ body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), 
 }
 /* the footer waits under the page on desktop when it fits the screen (set by ChapterHome) */
 @media (min-width: 1024px) { .rh-curtain.is-sticky { position: sticky; bottom: 0; z-index: 0; } }
+.gn-in { animation: ehc-in .55s cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .gn-in { animation: none; } }

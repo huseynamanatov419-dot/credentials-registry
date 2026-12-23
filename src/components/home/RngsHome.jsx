@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import EventMorphCard from "../ui/EventMorphCard.jsx";
 import VerifyForm from "../VerifyForm.jsx";
-import { EVENTS, KINDS, SPONSORS, TESTIMONIALS } from "../../data/chapterContent.js";
+import { EVENTS, KINDS, SPONSORS, TESTIMONIALS, HOME_MEDIA } from "../../data/chapterContent.js";
+import { openContact } from "../../ui.jsx";
 import { PHOTO_PLAN } from "../../data/eventPhotos.js";
 import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
 import { eventView, link, useChapter } from "../../pages/chapter/parts.jsx";
@@ -299,18 +300,167 @@ export function Stories() {
         <p className="mx-auto mt-8 max-w-[480px] text-[13px] font-medium uppercase leading-relaxed tracking-[0.08em] text-[#4a4a48]">{r.storySub}</p>
         <p className={`${label} mt-12 text-[#6e6e6b]`}>{r.storyLabel}</p>
       </div>
-      <ul className="rh-quotes mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:px-8 lg:px-[max(32px,calc((100vw-1240px)/2+32px))]">
-        {TESTIMONIALS.map((t, i) => (
-          <li key={i} className="flex w-[300px] shrink-0 snap-start flex-col rounded-[20px] border border-dashed border-[#c6c6c2] bg-[#f6f6f4] p-6 sm:w-[360px]">
-            <span aria-hidden className="font-sans text-[54px] font-black leading-[0.6] text-[#E30613]">“</span>
-            <blockquote className="mt-4 flex-1 text-[15.5px] leading-relaxed text-[#6e6e6b]">{t.quote[lang] || t.quote.en}</blockquote>
-            <div className="mt-6 border-t border-[#dcdcd9] pt-4">
-              <div className="text-[14px] font-semibold text-[#6e6e6b]">{t.name}</div>
-              <div className="font-mono text-[11.5px] tracking-[0.06em] text-[#9a9a96]">{t.role[lang] || t.role.en}</div>
+      <div className="rh-mq mt-10" style={{ "--rh-dur": `${TESTIMONIALS.length * 9}s` }}>
+        <ul className="rh-mq-track">
+          {[0, 1].map((copy) => TESTIMONIALS.map((t, i) => (
+            <li key={`${copy}-${i}`} className="rh-mq-item flex w-[300px] shrink-0 flex-col rounded-[20px] border border-dashed border-[#c6c6c2] bg-[#f6f6f4] p-6 sm:w-[360px]" {...(copy ? { "aria-hidden": true } : null)}>
+              <span aria-hidden className="font-sans text-[54px] font-black leading-[0.6] text-[#E30613]">“</span>
+              <blockquote className="mt-4 flex-1 text-[15.5px] leading-relaxed text-[#6e6e6b]">{t.quote[lang] || t.quote.en}</blockquote>
+              <div className="mt-6 border-t border-[#dcdcd9] pt-4">
+                <div className="text-[14px] font-semibold text-[#6e6e6b]">{t.name}</div>
+                <div className="font-mono text-[11.5px] tracking-[0.06em] text-[#9a9a96]">{t.role[lang] || t.role.en}</div>
+              </div>
+            </li>
+          )))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* the hero photo of an event, at a given size */
+function eventPhoto(media, id, px = 1600) {
+  const plan = PHOTO_PLAN[id] || {}; const ev = EVENTS.find((e) => e.id === id);
+  const m = ev ? mediaFor(media, ev).find((x) => x.id === plan.hero) : null;
+  return m ? { src: m.thumbnailUrl.replace(/=s\d+(-[a-z0-9-]+)?$/i, `=s${px}`), pos: plan.heroPos || "50% 45%", ev } : null;
+}
+
+/* 6 ------- what you gain: a framed preview on the left that follows the word chosen on the right ------- */
+export function Gain() {
+  const { c, lang } = useChapter();
+  const g = c.home.gain;
+  const media = useEventMedia();
+  const [k, setK] = useState(0);
+  const it = g.items[k];
+  const preview = (item) => {
+    if (item.k === "verify") return (
+      <div className="flex h-full flex-col justify-center p-6 sm:p-8">
+        <div className="mx-auto flex w-full max-w-[380px] flex-col items-center rounded-[16px] border border-[#141413]/10 bg-[#f6f6f4] p-6 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-[#141413] text-white" aria-hidden>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.9 8 9 4.6-1.1 8-4.5 8-9V6l-8-3Z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>
+          </span>
+          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#E30613]">{g.checked}</p>
+          <p className="mt-2 text-[13px] text-[#4a4a48]">{g.verifyHint}</p>
+          <div className="mt-4 w-full [&_form]:shadow-none"><VerifyForm big={false} fieldId="gain-cid" /></div>
+        </div>
+      </div>
+    );
+    const p = eventPhoto(media, item.event);
+    const st = p && p.ev && p.ev.season;
+    const v = p ? eventView(p.ev, lang, c, media) : null;
+    return (
+      <div className="relative h-full overflow-hidden">
+        {p && <img key={p.src} src={p.src} alt="" referrerPolicy="no-referrer" className="gn-in absolute inset-0 h-full w-full object-cover" style={{ objectPosition: p.pos }} />}
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#141413]/80 to-transparent" />
+        {v && (
+          <div className="gn-in absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-3 text-white">
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/70">{v.kicker}</p>
+              <p className="display mt-1 text-[20px] leading-tight">{v.title}</p>
             </div>
-          </li>
-        ))}
-      </ul>
+            {st && st.reg != null && (
+              <div className="flex gap-2">
+                <span className="rounded-full bg-white/90 px-3 py-1 font-mono text-[11.5px] text-[#141413]">{st.reg} {g.regs}</span>
+                {st.acc != null && <span className="rounded-full bg-[#E30613] px-3 py-1 font-mono text-[11.5px] text-white">{st.acc} {g.acc}</span>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+  return (
+    <section data-tone="white" aria-labelledby="gn-t" className="py-20 text-[#141413] lg:py-28">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
+        <div className="rounded-[26px] bg-[#141413] p-5 text-white shadow-[0_40px_80px_-50px_rgba(20,20,19,.7)] sm:p-7">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-[#E30613]" aria-hidden />
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/60">{g.kicker}</p>
+          </div>
+          <h2 id="gn-t" className="display mt-4 text-[clamp(26px,3vw,38px)] leading-[1.12]">
+            {g.title} <em className="italic text-[#ff6b6b]">{g.titleEm}</em> {g.titleEnd}
+          </h2>
+          <div className="mt-6 aspect-[4/3] overflow-hidden rounded-[18px] bg-white ring-1 ring-white/10">{preview(it)}</div>
+        </div>
+        <div>
+          <ul className="flex flex-wrap items-baseline gap-x-6 gap-y-1" role="tablist" aria-label={g.kicker}>
+            {g.items.map((x, i) => (
+              <li key={x.k} role="presentation">
+                <button type="button" role="tab" aria-selected={i === k} onClick={() => setK(i)} onMouseEnter={() => setK(i)} onFocus={() => setK(i)}
+                  className={`display relative inline-flex items-baseline text-[clamp(34px,4.2vw,58px)] leading-[1.1] transition-colors ${i === k ? "italic text-[#141413]" : "text-[#b3b3ae] hover:text-[#6e6e6b]"}`}>
+                  {i === k && <span aria-hidden className="absolute -left-4 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#E30613]" />}
+                  {x.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p key={it.k} className="gn-in mt-8 max-w-[460px] text-[16.5px] leading-relaxed text-[#4a4a48]" role="tabpanel">{it.text}</p>
+          <a href={it.to} onClick={link(it.to)} className="group mt-7 inline-flex h-11 items-center gap-2 rounded-full border border-[#141413] px-6 text-[13px] font-semibold text-[#141413] transition-colors hover:bg-[#141413] hover:text-white">
+            {it.cta}<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden /></a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* 7 ------- the chapter reel: a muted looping video behind a floating card ------- */
+export function Reel() {
+  const { c } = useChapter();
+  const r = c.home.reel;
+  const media = useEventMedia();
+  const poster = eventPhoto(media, HOME_MEDIA.reel.posterEvent, 1920);
+  const [hasVideo, setHasVideo] = useState(true);
+  const reduced = useReduced();
+  return (
+    <section data-tone="gray" aria-labelledby="reel-t" className="px-3 py-3 sm:px-5">
+      <div className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413]">
+        {poster && <img src={poster.src} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: poster.pos }} />}
+        {hasVideo && !reduced && (
+          <video className="absolute inset-0 h-full w-full object-cover" src={HOME_MEDIA.reel.src} autoPlay muted loop playsInline preload="metadata"
+            poster={poster ? poster.src : undefined} onError={() => setHasVideo(false)} aria-hidden />
+        )}
+        <div className="absolute inset-0 bg-[#141413]/25" />
+        <div className="relative mx-4 w-full max-w-[560px] overflow-hidden rounded-2xl border border-black/10 bg-white/90 px-7 pb-8 pt-9 text-center text-[#141413] shadow-2xl backdrop-blur-md sm:px-10">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[#E30613]" />
+          <span className="absolute right-4 top-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6e6e6b]">{r.badge}</span>
+          <h2 id="reel-t" className="display mt-4 text-[clamp(30px,3.6vw,46px)] leading-[1.1]">
+            {r.title ? `${r.title} ` : ""}<em className="italic">{r.em}</em> {r.end}
+          </h2>
+          <p className="mx-auto mt-4 max-w-[400px] text-[15px] leading-relaxed text-[#4a4a48]">{r.sub}</p>
+          <a href="/events" onClick={link("/events")} className="group mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[#141413] px-6 text-[13px] font-semibold text-white transition-colors hover:bg-[#E30613]">
+            {r.cta}<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden /></a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* 8 ------- the outro: a soft, sideways-blurred photo with one line and two buttons ------- */
+export function Outro() {
+  const { c } = useChapter();
+  const o = c.home.outro;
+  return (
+    <section data-tone="gray" aria-labelledby="outro-t" className="px-3 pb-3 sm:px-5">
+      <div className="relative flex min-h-[70svh] items-center justify-center overflow-hidden rounded-[22px]" style={{ background: HOME_MEDIA.outro.fallback }}>
+        {HOME_MEDIA.outro.image && (
+          <>
+            <svg className="absolute h-0 w-0" aria-hidden><filter id="ot-motion"><feGaussianBlur stdDeviation="26 2" /></filter></svg>
+            <img src={HOME_MEDIA.outro.image} alt="" className="absolute inset-[-6%] h-[112%] w-[112%] max-w-none object-cover opacity-90" style={{ filter: "url(#ot-motion) saturate(1.1)" }} />
+          </>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#141413]/10 via-[#141413]/25 to-[#141413]/45" />
+        <div className="relative mx-5 max-w-[760px] text-center text-white">
+          <h2 id="outro-t" className="display text-[clamp(30px,4.4vw,58px)] leading-[1.12] [text-wrap:balance]">
+            {o.title} <em className="italic">{o.em}</em>
+          </h2>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={openContact} className="inline-flex h-11 items-center gap-2 rounded-full border border-white/40 bg-white/15 px-6 text-[13px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/30">
+              {o.contact}<ArrowUpRight size={15} aria-hidden /></button>
+            <a href="/verify" onClick={link("/verify")} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-[13px] font-semibold text-[#141413] transition-colors hover:bg-[#dcdcd9]">
+              {o.verify}<ArrowRight size={15} aria-hidden /></a>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

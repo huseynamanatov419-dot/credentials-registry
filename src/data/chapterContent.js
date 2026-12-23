@@ -83,6 +83,14 @@ export const ALUMNI = [
 export const SPONSORS = ["[Sponsor One]", "[Sponsor Two]", "[Sponsor Three]", "[Sponsor Four]", "[Sponsor Five]", "[Sponsor Six]", "[Sponsor Seven]", "[Sponsor Eight]"]
   .map((name) => ({ name, logo: null, url: "", placeholder: true }));
 
+/* --- home page media. reel: drop the montage at /public/chapter-reel.mp4 (muted, 10-15 s, H.264); until then the
+   poster (a real event photo from Drive) shows. outro: put a photo at /public/home/outro.jpg and set image to it;
+   until then the HQ photo is used, blurred sideways, over this gradient --- */
+export const HOME_MEDIA = {
+  reel: { src: "/chapter-reel.mp4", posterEvent: "drillnova" },
+  outro: { image: "/home/imeche-hq.jpg", fallback: "radial-gradient(120% 90% at 30% 20%, #3a3a37 0%, #1e1e1c 45%, #141413 100%)" },
+};
+
 /* --- testimonials for the home page: placeholders until real quotes (with permission) arrive --- */
 export const TESTIMONIALS = [
   { who: "alumni", quote: { en: "[A two or three sentence quote from an alumnus about what the chapter gave them.]", az: "[Məzunun bölmənin ona nə verdiyi barədə iki-üç cümləlik sözləri.]" }, name: "[Name Surname]", role: { en: "[Alumnus, now Role at Company]", az: "[Məzun, indi Şirkətdə Vəzifə]" } },
@@ -149,6 +157,18 @@ export const CHAPTER = {
         storySub: "What it is like to learn, teach and organise with the chapter.",
         storyLabel: "[ Testimonials ]",
       },
+      gain: {
+        kicker: "[ What you gain ]", title: "Build", titleEm: "career-ready", titleEnd: "engineering skills",
+        items: [
+          { k: "learn", name: "Learn", text: "Hands-on CAD, ANSYS, PLC and technical workshops led by engineers who use them at work.", cta: "Explore events", to: "/events", event: "ansys" },
+          { k: "connect", name: "Connect", text: "Meet engineers, mentors and peers from Azerbaijan's energy and technology sectors, face to face.", cta: "Explore events", to: "/events", event: "mecareers" },
+          { k: "compete", name: "Compete", text: "Team challenges, GeoStrike, robotics builds and problem-solving competitions against the clock.", cta: "Explore events", to: "/events", event: "wellops" },
+          { k: "verify", name: "Verify", text: "Every certificate carries a Credential ID with a Damm check character, checkable by anyone at /verify.", cta: "Verify a credential", to: "/verify" },
+        ],
+        regs: "registrations", acc: "accepted", checked: "Damm GF(32) check character", verifyHint: "Type a Credential ID",
+      },
+      reel: { badge: "Chapter reel · 2026–2027", title: "See", em: "engineering", end: "in motion.", sub: "Trainings, site visits and competitions from the 2026/27 season, in a few seconds.", cta: "Explore events" },
+      outro: { title: "Let's build the next generation of engineers,", em: "together.", contact: "Get in touch", verify: "Verify certificate" },
     },
     foot: { registry: "Credential Registry", notice: "Certificates in the museum are SPECIMEN templates, not valid without a Credential ID. The registry shows no e-mail addresses; grades are public only where the chapter allows it." },
     hero: {
@@ -244,6 +264,18 @@ export const CHAPTER = {
         storySub: "Bölmə ilə öyrənmək, dərs demək və tədbir qurmaq necədir.",
         storyLabel: "[ Rəylər ]",
       },
+      gain: {
+        kicker: "[ Nə qazanırsınız ]", title: "Karyeraya", titleEm: "hazır", titleEnd: "mühəndislik bacarıqları qurun",
+        items: [
+          { k: "learn", name: "Öyrən", text: "İşində bu alətləri işlədən mühəndislərin apardığı CAD, ANSYS, PLC və texniki seminarlar.", cta: "Tədbirlərə bax", to: "/events", event: "ansys" },
+          { k: "connect", name: "Tanış ol", text: "Azərbaycanın enerji və texnologiya sahələrindən mühəndislər, mentorlar və həmyaşıdlarla üz-üzə tanışlıq.", cta: "Tədbirlərə bax", to: "/events", event: "mecareers" },
+          { k: "compete", name: "Yarış", text: "Komanda yarışları, GeoStrike, robot qurmaq və vaxtla yarışan məsələ həlli.", cta: "Tədbirlərə bax", to: "/events", event: "wellops" },
+          { k: "verify", name: "Yoxla", text: "Hər sertifikatın Damm yoxlama simvollu Credential ID-si var, hər kəs /verify-da yoxlaya bilər.", cta: "Sertifikatı yoxla", to: "/verify" },
+        ],
+        regs: "qeydiyyat", acc: "qəbul", checked: "Damm GF(32) yoxlama simvolu", verifyHint: "Credential ID yazın",
+      },
+      reel: { badge: "Bölmə videosu · 2026–2027", title: "", em: "Mühəndisliyi", end: "hərəkətdə görün.", sub: "2026/27 mövsümünün təlimləri, səfərləri və yarışları, bir neçə saniyədə.", cta: "Tədbirlərə bax" },
+      outro: { title: "Gələcək nəsil mühəndisləri yetişdirək,", em: "birlikdə.", contact: "Bizə yazın", verify: "Sertifikatı yoxla" },
     },
     foot: { registry: "Sertifikat reyestri", notice: "Muzeydəki sertifikatlar SPECIMEN nümunə şablonlarıdır, Credential ID olmadan etibarlı deyil. Reyestr e-poçt ünvanlarını göstərmir; ballar yalnız bölmə icazə verdikdə ictimaidir." },
     hero: {

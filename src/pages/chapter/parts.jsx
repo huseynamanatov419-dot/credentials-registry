@@ -26,26 +26,27 @@ export const link = (to) => (e) => {
   setTimeout(seek, 80);
 };
 
-/* overlay: for a page that opens with a full-bleed photo hero. Until the page scrolls, the bar sits inside the
-   hero as thin white words (logo, then the links beside it on the left; language and a small white pill on the
-   right), with no pill behind the links; once the page scrolls it turns back into the usual floating bar. */
+/* overlay: for a page that opens with a full-bleed photo hero. The bar sits inside the hero as thin white words
+   (logo, then the links beside it on the left; language and a small white pill on the right), with no pill behind
+   the links, and it scrolls away with the hero instead of following the page. */
 export function ChapterNav({ overlay = false }) {
   const { c } = useChapter();
   const { path } = useApp();
   const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
-  /* over a photo hero the bar stays as thin words until the hero has scrolled away, so it never lies on the photo
-     as a grey bar; on other pages it turns compact after the first few pixels */
+  /* over a photo hero the bar is part of the hero: it does not follow the page, it scrolls away with the photo;
+     on other pages it sticks to the top and turns compact after the first few pixels */
   useEffect(() => {
-    const f = () => setCompact(scrollY > (overlay ? Math.max(200, innerHeight * 0.82 - 90) : 24));
-    f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f);
-    return () => { removeEventListener("scroll", f); removeEventListener("resize", f); };
+    if (overlay) { setCompact(false); return undefined; }
+    const f = () => setCompact(scrollY > 24);
+    f(); addEventListener("scroll", f, { passive: true });
+    return () => removeEventListener("scroll", f);
   }, [overlay]);
   useEffect(() => setOpen(false), [path]);
   const items = [["/about", c.nav.about], ["/events", c.nav.events], ["/board", c.nav.board], ["/about#partners", c.nav.partners]];
   const here = (to) => !to.includes("#") && path.startsWith(to);
   return (
-    <header className={`no-print sticky top-0 z-40 px-3 pt-3 sm:px-5 ${overlay ? "-mb-[76px]" : ""}`}>
+    <header className={`no-print z-40 px-3 pt-3 sm:px-5 ${overlay ? "relative -mb-[76px]" : "sticky top-0"}`}>
       {overlay && !compact && !open ? (
         /* inside the photo: thin white words only */
         <div className="relative mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-6 px-6 sm:px-10">

@@ -170,7 +170,8 @@ export function eventView(e, lang, c, media = {}) {
   const gi = gid ? drive.findIndex((m) => m.id === gid) : -1;
   /* the group photo fills the tall card, zoomed in on the people: the ceiling and the front desks are cropped away
      (object-view-box; browsers without it show the plain fill) */
-  const whole = (sc) => ({ ...sc, viewBox: "inset(16% 4% 20% 4%)" });
+  const GROUP_BOX = { wellops: "inset(36% 6% 0% 6%)" }; /* group photos taken from further back */
+  const whole = (sc) => ({ ...sc, viewBox: GROUP_BOX[e.id] || "inset(16% 4% 20% 4%)" });
   const cardScenes = gi >= 0 ? [whole(scenes[gi]), ...scenes.filter((_, i) => i !== gi)] : scenes;
   return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, cardScenes, total: scenes.length, real: drive.length > 0 || !!e.photos, href: `/events/${e.id}`, month, kind };
 }

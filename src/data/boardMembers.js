@@ -1,5 +1,5 @@
 /* The 2026/27 board, team by team, from the chapter's "Welcome to the 2026-2027 Board" posts.
-   photo: /members/<id>.jpg (cut from those posts and sharpened). linkedin: only where a public profile clearly
+   No photos (removed at the chapter's request). linkedin: only where a public profile clearly
    matches the person (name, ASOIU / IMechE ASOIU); everyone else is left empty rather than guessed.
    bio: two short lines. Where a public profile said something, the line uses it; otherwise it says what the
    role does. Members can send their own lines and links to replace these. */
@@ -36,7 +36,7 @@ const DOES = {
   video: { en: "Films and edits the chapter's event videos.", az: "Bölmənin tədbir videolarını çəkir və montaj edir." },
 };
 
-const m = (id, name, team, role, extra = {}) => ({ id, name, team, role: R[role], does: DOES[role], photo: `/members/${id}.jpg`, linkedin: "", ...extra });
+const m = (id, name, team, role, extra = {}) => ({ id, name, team, role: R[role], does: DOES[role], linkedin: "", ...extra });
 
 export const MEMBERS = [
   m("madina-jafarova", "Madina Jafarova", "lead", "chair", {

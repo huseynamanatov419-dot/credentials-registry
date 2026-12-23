@@ -302,7 +302,7 @@ export function MemberCard({ p, height = "470px" }) {
   ];
   return (
     <EventMorphCard title={p.name} kicker={role} synopsis={bio} stats={stats}
-      scenes={[{ src: p.photo, alt: `${p.name}, ${role}`, pos: "50% 30%" }]}
+      scenes={p.photo ? [{ src: p.photo, alt: `${p.name}, ${role}`, pos: "50% 30%" }] : []}
       moreLabel={c.board.open} href={p.linkedin || undefined} external noButton={!p.linkedin}
       labels={{ prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}` }} height={height} />
   );

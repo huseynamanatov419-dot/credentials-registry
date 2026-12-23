@@ -163,7 +163,7 @@ export function eventView(e, lang, c, media = {}) {
   /* Drive photos and videos first, then photos written into the content, then the empty slots */
   const drive = eventPhotos(mediaFor(media, e), PHOTO_PLAN[e.id]);
   const scenes = drive.length
-    ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.smallUrl || m.thumbnailUrl, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
+    ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.smallUrl || m.thumbnailUrl, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true, id: m.id }))
     : (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
   /* the event page keeps the group photo last; the card opens on it, so the group photo is each event's cover */
   const gid = (PHOTO_PLAN[e.id] || {}).group;
@@ -273,8 +273,16 @@ export function EventsCarousel({ events }) {
   const { c, lang } = useChapter();
   const media = useEventMedia();
   const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}`, play: c.events.play };
-  const views = events.map((e) => eventView(e, lang, c, media));
-  const items = views.map((v, i) => ({ key: events[i].id, title: v.title, kicker: v.kicker, cover: v.real ? v.cardScenes[0]?.src : null, coverBox: v.cardScenes[0]?.viewBox }));
+  /* on the home page every card opens on a moment from the class (the hero shot: someone explaining at the board),
+     never on the group photo; the group photo is left out here */
+  const views = events.map((e) => {
+    const v = eventView(e, lang, c, media);
+    const plan = PHOTO_PLAN[e.id] || {};
+    const rest = v.scenes.filter((sc) => sc.id !== plan.hero && sc.id !== plan.group);
+    const hero = v.scenes.find((sc) => sc.id === plan.hero);
+    return { ...v, cardScenes: hero ? [{ ...hero, pos: plan.heroPos }, ...rest] : rest.length ? rest : v.scenes };
+  });
+  const items = views.map((v, i) => ({ key: events[i].id, title: v.title, kicker: v.kicker, cover: v.real ? v.cardScenes[0]?.src : null, coverPos: v.cardScenes[0]?.pos }));
   return (
     <EventsStand items={items} labels={{ region: c.home.featured.title, prev: c.events.prevEvent, next: c.events.nextEvent }}
       renderMiddle={(i) => {

@@ -449,6 +449,10 @@
   "robotics": {
     "pick": [
       [
+        "1k1Wj7rCGxJmyGQzpyIISqbNKDMcfL4mz",
+        "IMG_8127.heic"
+      ],
+      [
         "1YAEsekAOVbmlD9BH8P22IDtsrNRMS9w1",
         "546d16cb-8d6d-4bb1-9459-239a898a7ee1.jpg"
       ],
@@ -614,10 +618,15 @@
         "dup group take of IMG_3261.JPG"
       ]
     ],
-    "hero": "109AbjsxWinYHfrC3e4slwopPQSGCUn6Y"
+    "hero": "1k1Wj7rCGxJmyGQzpyIISqbNKDMcfL4mz",
+    "heroPos": "30% 45%"
   },
   "ansys": {
     "pick": [
+      [
+        "1xT5Je5j8D6NTWjmFiWMVazle6dMmqyMW",
+        "IMG_8059.heic"
+      ],
       [
         "1uXy5R7L8rJTMHrPSn7LhV7yKFZjAEsY-",
         "01d061ad-a60c-4d4a-abe9-3569ecac4bcd.jpg"
@@ -741,7 +750,8 @@
         "dup group take of IMG_8080.HEIC"
       ]
     ],
-    "hero": "1B11ZTmV1AYt2wHISeX8VkIYC23zytg4W"
+    "hero": "1xT5Je5j8D6NTWjmFiWMVazle6dMmqyMW",
+    "heroPos": "38% 55%"
   },
   "polymer": {
     "pick": [

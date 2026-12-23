@@ -38,11 +38,18 @@ export function ToneShell({ children, className = "" }) {
   const [tone, setTone] = useState("gray");
   useEffect(() => {
     const root = box.current; if (!root) return undefined;
-    const io = new IntersectionObserver((es) => {
-      es.forEach((e) => { if (e.isIntersecting) setTone(e.target.getAttribute("data-tone")); });
-    }, { rootMargin: "-50% 0px -50% 0px" });
-    root.querySelectorAll("[data-tone]").forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    /* the last marked section whose top is above the middle of the screen sets the tone, so a jump (a link, a
+       keyboard End) lands on the right colour too */
+    let raf = 0;
+    const pick = () => {
+      raf = 0;
+      const mid = innerHeight / 2; let t = "gray";
+      root.querySelectorAll("[data-tone]").forEach((el) => { if (el.getBoundingClientRect().top <= mid) t = el.getAttribute("data-tone"); });
+      setTone(t);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(pick); };
+    pick(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+    return () => { removeEventListener("scroll", on); removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, []);
   return (
     <div ref={box} data-page-tone={tone} className={`rh-shell ${className}`} style={{ backgroundColor: TONES[tone] || TONES.gray }}>

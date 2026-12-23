@@ -34,7 +34,7 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
   const s = slides[idx];
   return (
     <section aria-roledescription="carousel" aria-label={labels.region}
-      className="relative mx-3 mt-3 flex min-h-[82vh] flex-col overflow-hidden rounded-[22px] bg-[#141413] text-white sm:mx-5"
+      className="relative mx-3 mt-3 flex min-h-[calc(100svh-24px)] flex-col overflow-hidden rounded-[22px] bg-[#141413] text-white sm:mx-5 lg:h-[calc(100svh-24px)] lg:min-h-[600px]"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
 
@@ -53,14 +53,14 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
       </div>
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col px-6 sm:px-10">
-        <div className="grid flex-1 items-center gap-10 pb-12 pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <div className="grid min-h-0 flex-1 items-center gap-10 pb-8 pt-24 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <div className="max-w-[620px]">
             {kicker && <p className="font-mono text-[11.5px] tracking-[0.14em] text-white/70">{kicker}</p>}
-            <h1 className="display mt-4 text-[clamp(38px,5.4vw,72px)] leading-[1.03] tracking-[-0.015em] text-white [text-wrap:balance]">
+            <h1 className="display mt-4 text-[clamp(36px,min(5.4vw,7.6svh),72px)] leading-[1.03] tracking-[-0.015em] text-white [text-wrap:balance]">
               {title} <em className="italic">{emphasis}</em>{after}
             </h1>
-            {lead && <p className="mt-6 max-w-[520px] text-[17px] leading-relaxed text-white/80">{lead}</p>}
-            <div className="mt-8 flex flex-wrap gap-3">
+            {lead && <p className="mt-5 max-w-[520px] text-[clamp(15px,2svh,17px)] leading-relaxed text-white/80">{lead}</p>}
+            <div className="mt-7 flex flex-wrap gap-3">
               <a href={primary.href} onClick={primary.onClick}
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[14.5px] font-semibold text-[#141413] transition-colors hover:bg-[#dcdcd9]">
                 {primary.label}<ArrowDown size={16} aria-hidden />
@@ -94,7 +94,7 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
 
         {/* controls: arrows on the left, small dots on the right */}
         {n > 1 && (
-          <div className="flex items-center gap-3 pb-5">
+          <div className="flex items-center gap-3 pb-4">
             <button type="button" onClick={() => go(idx - 1)} aria-label={labels.prev}
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white backdrop-blur transition-colors hover:bg-white/15"><ChevronLeft size={17} aria-hidden /></button>
             <button type="button" onClick={() => go(idx + 1)} aria-label={labels.next}
@@ -113,7 +113,7 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
 
         {/* the season in figures */}
         {stats.length > 0 && (
-          <dl className="grid grid-cols-2 gap-y-5 border-t border-white/15 py-6 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-y-5 border-t border-white/15 py-5 sm:grid-cols-4">
             {stats.map((x) => (
               <div key={x.label} className="flex flex-col items-start sm:items-center">
                 <dt className="order-2 mt-1 text-[12.5px] text-white/65">{x.label}</dt>

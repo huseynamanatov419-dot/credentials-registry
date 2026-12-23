@@ -4,7 +4,8 @@
                                     (speaker, room from the back, room from the front, certificates, hands-on),
                                     at most ten, the group photo last
      group: [id, file name]         the group photo (also the last entry of pick)
-     hero:  id                      the photo the /events hero shows: the speaker explaining at the board
+     hero:  id                      the photo the /events hero shows: a wide shot of the speaker explaining a slide
+                                    at the board, students in front (any photo in the event's Drive folder)
      drop:  [[id, file name, reason], ...]  the record of near-duplicates and blurred shots found in the review
    Photos are never deleted from Drive; anything not in "pick" is only left off the site.
    An event without a "pick" list (a new folder) shows its first ten photos until it is reviewed. */

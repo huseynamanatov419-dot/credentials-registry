@@ -26,7 +26,10 @@ export const link = (to) => (e) => {
   setTimeout(seek, 80);
 };
 
-export function ChapterNav() {
+/* overlay: for a page that opens with a full-bleed photo hero. Until the page scrolls, the bar sits inside the
+   hero as thin white words (logo, then the links beside it on the left; language and a small white pill on the
+   right), with no pill behind the links; once the page scrolls it turns back into the usual floating bar. */
+export function ChapterNav({ overlay = false }) {
   const { c } = useChapter();
   const { path } = useApp();
   const [compact, setCompact] = useState(false);
@@ -36,8 +39,31 @@ export function ChapterNav() {
   const items = [["/about", c.nav.about], ["/events", c.nav.events], ["/board", c.nav.board], ["/about#partners", c.nav.partners]];
   const here = (to) => !to.includes("#") && path.startsWith(to);
   return (
-    <header className="no-print sticky top-0 z-40 px-3 pt-3 sm:px-5">
-      {/* one floating bar: logo left, the four links in a white pill in the middle, language and the red button right */}
+    <header className={`no-print sticky top-0 z-40 px-3 pt-3 sm:px-5 ${overlay ? "-mb-[76px]" : ""}`}>
+      {overlay && !compact && !open ? (
+        /* inside the photo: thin white words only */
+        <div className="relative mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-6 px-6 sm:px-10">
+          <div className="flex items-center gap-9">
+            <Logo />
+            <nav aria-label="Chapter" className="hidden md:block">
+              <ul className="flex items-center gap-7">
+                {items.map(([to, label]) => (
+                  <li key={to}><a href={to} onClick={link(to)} aria-current={here(to) ? "page" : undefined}
+                    className={`inline-flex h-9 items-center text-[13.5px] tracking-[0.01em] transition-colors ${here(to) ? "text-white underline decoration-white/70 decoration-1 underline-offset-[7px]" : "text-white/75 hover:text-white"}`}>{label}</a></li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+          <div className="flex items-center gap-5">
+            <LangSwitch dark />
+            <a href="/verify" onClick={link("/verify")} className="group hidden h-9 items-center gap-1.5 rounded-full bg-white pl-4 pr-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-[#dcdcd9] sm:inline-flex">
+              {c.home.verifyId}<ArrowUpRight size={15} strokeWidth={SW} aria-hidden className="transition-transform group-hover:-translate-y-px group-hover:translate-x-px" /></a>
+            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="chapter-menu" aria-label={c.nav.menu}
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/30 text-white md:hidden"><Menu size={19} strokeWidth={SW} /></button>
+          </div>
+        </div>
+      ) : (
+      /* one floating bar: logo left, the four links in a white pill in the middle, language and the red button right */
       <div className={`relative mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 rounded-full px-3 transition-[background-color,box-shadow,border-color] duration-500 ease-out-expo sm:px-4 ${compact || open ? "border border-line bg-[#dcdcd9]/80 shadow-[0_14px_40px_-24px_rgba(20,20,19,.35)] backdrop-blur-[14px]" : "border border-transparent"}`}>
         <Logo />
         <nav aria-label="Chapter" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
@@ -56,6 +82,7 @@ export function ChapterNav() {
             className="grid h-11 w-11 place-items-center rounded-full border border-black/10 bg-white text-ink md:hidden">{open ? <X size={20} strokeWidth={SW} /> : <Menu size={20} strokeWidth={SW} />}</button>
         </div>
       </div>
+      )}
       {open && (
         <nav id="chapter-menu" aria-label="Chapter" className="mx-auto mt-2 max-w-[1240px] rounded-[22px] border border-black/10 bg-white p-3 shadow-[0_18px_44px_-24px_rgba(20,20,19,.35)] md:hidden">
           <ul>

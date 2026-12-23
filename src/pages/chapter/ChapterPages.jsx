@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import EventSlider from "../../components/ui/EventSlider.jsx";
 import EventsHeroCarousel from "../../components/ui/EventsHeroCarousel.jsx";
-import { PHOTO_PLAN, eventPhotos } from "../../data/eventPhotos.js";
+import { PHOTO_PLAN } from "../../data/eventPhotos.js";
 import { SEASON_TOTAL } from "../../data/seasonStats.js";
 import Lost from "../Lost.jsx";
 import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
@@ -45,8 +45,9 @@ export function About() {
   );
 }
 
-/* the hero photos: for each event, the moment the speaker explains a topic at the board (eventPhotos.json "hero") */
-const HERO_ORDER = ["wellops", "drillnova", "robotics", "agentic", "mecareers", "geostrike", "w2r", "polymer", "ansys", "shape", "geostrike-day-5"];
+/* the hero photos: for each event, a wide shot of the speaker explaining a slide, chosen from its whole Drive folder
+   (eventPhotos.json "hero"); DrillNova first, the shot the others were chosen to match */
+const HERO_ORDER = ["drillnova", "mecareers", "geostrike", "polymer", "w2r", "ansys", "wellops", "robotics", "shape", "agentic", "geostrike-day-5"];
 
 export function EventsPage() {
   const { c, lang } = useChapter();
@@ -55,7 +56,7 @@ export function EventsPage() {
   useTitle(e.title, c);
   const slides = HERO_ORDER.map((id) => EVENTS.find((x) => x.id === id)).filter(Boolean).map((ev) => {
     const plan = PHOTO_PLAN[ev.id] || {};
-    const pic = eventPhotos(mediaFor(media, ev), plan).find((m) => m.id === plan.hero);
+    const pic = mediaFor(media, ev).find((m) => m.id === plan.hero && m.type === "image");
     if (!pic) return null;
     const v = eventView(ev, lang, c, media);
     return { src: pic.thumbnailUrl.replace(/=s\d+$/, "=s2400"), title: v.title, kind: v.kind.toUpperCase(), date: v.month, place: h.place, href: v.href, onClick: link(v.href) };
@@ -69,7 +70,7 @@ export function EventsPage() {
   const browse = (ev) => { ev.preventDefault(); document.getElementById("all-events")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); };
   return (
     <>
-      <ChapterNav />
+      <ChapterNav overlay />
       <main id="main">
         <EventsHeroCarousel slides={slides} kicker={h.kicker} title={h.title} emphasis={h.emphasis} after={h.after} lead={h.lead}
           primary={{ label: h.browse, href: "#all-events", onClick: browse }}

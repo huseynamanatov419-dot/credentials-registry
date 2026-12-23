@@ -48,11 +48,12 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
         {!n && <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_70%_30%,#3a3a37_0%,#141413_70%)]" />}
         {/* left scrim for the words, a light top fade under the nav, and the bottom fade under the figures */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#141413]/90 via-[#141413]/55 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#141413]/55 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#141413]/75 to-transparent" />
       </div>
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col px-6 sm:px-10">
-        <div className="grid flex-1 items-center gap-10 py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <div className="grid flex-1 items-center gap-10 pb-12 pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <div className="max-w-[620px]">
             {kicker && <p className="font-mono text-[11.5px] tracking-[0.14em] text-white/70">{kicker}</p>}
             <h1 className="display mt-4 text-[clamp(38px,5.4vw,72px)] leading-[1.03] tracking-[-0.015em] text-white [text-wrap:balance]">

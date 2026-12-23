@@ -220,6 +220,32 @@ export function WhatWeDo() {
   const media = useEventMedia();
   const photos = [photoOf(media, "ansys"), null, photoOf(media, "wellops"), null];
   const [pre, word, post] = r.fuel;
+  /* as the next card slides up over a stuck card, the stuck one sinks back a little and dims, so the stack never
+     shows half-covered text, only the thin coloured edges of the cards behind */
+  const cards = useRef([]);
+  const reducedStack = useReduced();
+  useEffect(() => {
+    if (reducedStack) return undefined;
+    const lg = matchMedia("(min-width: 1024px)");
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      const els = cards.current;
+      els.forEach((el, i) => {
+        if (!el) return;
+        const next = els[i + 1];
+        if (!lg.matches || !next) { el.style.transform = ""; el.style.filter = ""; return; }
+        const a = el.getBoundingClientRect(), b = next.getBoundingClientRect();
+        /* 0 when the next card is a card-height below, 1 when it has reached its stuck place */
+        const k = Math.min(1, Math.max(0, 1 - (b.top - a.top - 14) / Math.max(1, a.height)));
+        el.style.transform = `scale(${1 - 0.06 * k})`;
+        el.style.filter = `brightness(${1 - 0.35 * k})`;
+      });
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(run); };
+    run(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on); lg.addEventListener("change", on);
+    return () => { removeEventListener("scroll", on); removeEventListener("resize", on); lg.removeEventListener("change", on); cancelAnimationFrame(raf); };
+  }, [reducedStack]);
   const visual = (i) => {
     if (i === 1) return (
       <div className="flex h-full flex-col justify-center gap-1 rounded-[20px] bg-[#141413] p-7 text-white">
@@ -258,15 +284,15 @@ export function WhatWeDo() {
         {r.cards.map((card, i) => {
           const s = CARD_STYLE[i];
           return (
-            <li key={card.n} data-tone={s.tone} className="rh-stack mb-6 lg:sticky" style={{ top: 88 + i * 26 }}>
-              <article className="grid gap-6 rounded-[28px] p-6 shadow-[0_-24px_60px_-30px_rgba(0,0,0,.6)] sm:p-9 lg:min-h-[min(560px,74vh)] lg:grid-cols-[1.05fr_1fr] lg:gap-10"
+            <li key={card.n} data-tone={s.tone} className="rh-stack mb-6 lg:sticky" style={{ top: 96 + i * 14 }}>
+              <article ref={(el) => { cards.current[i] = el; }} className="rh-card grid gap-6 rounded-[28px] p-6 shadow-[0_-24px_60px_-30px_rgba(0,0,0,.6)] sm:p-9 lg:h-[calc(100svh-150px)] lg:max-h-[620px] lg:min-h-[470px] lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:overflow-hidden"
                 style={{ background: s.bg, color: s.ink }}>
                 <div className="flex flex-col">
-                  <h3 className={`${big} flex flex-wrap items-baseline gap-x-5 text-[clamp(30px,4vw,54px)]`}>
+                  <h3 className={`${big} flex flex-wrap items-baseline gap-x-5 text-[clamp(28px,min(3.6vw,6.2svh),50px)]`}>
                     <span>{card.n}</span><span>{card.title}</span>
                   </h3>
-                  <p className="mt-6 max-w-[440px] text-[16.5px] leading-relaxed" style={{ color: s.sub }}>{card.blurb}</p>
-                  <ul className="mt-6 space-y-2">
+                  <p className="mt-5 max-w-[440px] text-[16px] leading-relaxed" style={{ color: s.sub }}>{card.blurb}</p>
+                  <ul className="mt-5 space-y-2">
                     {card.items.map((it) => (
                       <li key={it} className="flex items-center gap-3 text-[14.5px] font-medium">
                         <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: i === 0 ? "#FFFFFF" : "#E30613" }} />{it}
@@ -276,7 +302,7 @@ export function WhatWeDo() {
                   <a href={card.to} onClick={link(card.to)} className={`group mt-8 inline-flex h-11 w-fit items-center gap-2 rounded-full px-6 text-[12.5px] font-bold uppercase tracking-[0.1em] lg:mt-auto ${s.btn}`}>
                     {card.cta}<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden /></a>
                 </div>
-                <div className="min-h-[260px]">{visual(i)}</div>
+                <div className="min-h-[260px] lg:min-h-0">{visual(i)}</div>
               </article>
             </li>
           );

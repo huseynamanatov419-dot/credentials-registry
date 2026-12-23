@@ -157,7 +157,7 @@ export function Footer() {
       {/* the chapter's name, set large at the very bottom and fading into the page */}
       <p aria-hidden className="display pointer-events-none -mb-[0.2em] select-none overflow-hidden whitespace-nowrap text-center text-transparent [-webkit-background-clip:text] [background-clip:text]"
         style={{ fontSize: "15.2vw", letterSpacing: "-0.04em", lineHeight: 0.9, fontWeight: 400,
-          backgroundImage: "linear-gradient(to bottom, rgba(20,20,19,.34), rgba(20,20,19,0) 85%)" }}>IMechE ASOIU</p>
+          backgroundImage: "linear-gradient(to bottom, rgba(20,20,19,.40) 0%, rgba(20,20,19,.30) 25%, rgba(20,20,19,.20) 50%, rgba(20,20,19,.10) 65%, rgba(20,20,19,.05) 75%, rgba(20,20,19,.02) 85%, rgba(20,20,19,0) 100%)" }}>IMechE ASOIU</p>
       <FeedbackDialog open={fb} onClose={() => setFb(false)} />
     </footer>
   );

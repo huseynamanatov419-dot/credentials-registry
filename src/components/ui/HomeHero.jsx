@@ -114,7 +114,7 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
         <div className="absolute inset-x-0 bottom-0 h-[160px] bg-[#141413]/85" />
       </div>
       {/* the photo melts into the page below the figures */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[6] h-[220px]"
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-[2px] z-[6] h-[222px]"
         style={{ background: "linear-gradient(to bottom, transparent, color-mix(in srgb, var(--tone, #DCDCD9) 70%, transparent), var(--tone, #DCDCD9))" }} />
 
       {/* the words on the marks, as real text so they stay sharp and translatable */}

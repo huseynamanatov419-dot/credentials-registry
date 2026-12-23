@@ -7,8 +7,8 @@ import Lost from "../Lost.jsx";
 import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Footer, openContact } from "../../ui.jsx";
-import { EVENTS, BOARD, LEADS, ALUMNI, PARTNERS } from "../../data/chapterContent.js";
-import { ChapterNav, Events, eventView, link, People, Partners, PageHead, Head, More, SW, useChapter } from "./parts.jsx";
+import { EVENTS, ALUMNI, PARTNERS } from "../../data/chapterContent.js";
+import { ChapterNav, Events, eventView, link, BoardTeams, Partners, PageHead, Head, More, SW, useChapter } from "./parts.jsx";
 
 const useTitle = (t, c) => useEffect(() => { document.title = `${t} · ${c.title}`; }, [t, c.title]);
 
@@ -97,11 +97,7 @@ export function Board() {
       <main id="main">
         <PageHead kicker={c.board.kicker} title={b.title} lead={b.lead} />
         <div className="mx-auto max-w-[1240px] space-y-16 px-5 pb-24 sm:px-8">
-          <People people={BOARD} />
-          <section aria-labelledby="leads-t">
-            <h2 id="leads-t" className="display text-[28px] text-ink">{c.board.leads}</h2>
-            <div className="mt-6"><People people={LEADS} /></div>
-          </section>
+          <BoardTeams />
           <section aria-labelledby="alumni-t">
             <h2 id="alumni-t" className="display text-[28px] text-ink">{c.board.alumni}</h2>
             <ul className="mt-6 divide-y divide-line border-y border-line">

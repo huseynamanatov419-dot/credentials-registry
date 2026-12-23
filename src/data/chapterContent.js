@@ -147,6 +147,7 @@ export const CHAPTER = {
     board: {
       kicker: "Executive board", title: "The people running the chapter.", seeAll: "Board and alumni", leads: "Team leads", alumni: "Alumni",
       linkedin: "LinkedIn profile of", photo: "Portrait placeholder",
+      team: "Team", term: "Board", field: "Field", members: (n) => `${n} ${n === 1 ? "member" : "members"}`, open: "LinkedIn",
     },
     partners: { kicker: "Industry partners & sponsors", title: "Built with industry.", become: "Become a partner", lead: "Partner logos will appear here." },
     pages: {
@@ -219,6 +220,7 @@ export const CHAPTER = {
     board: {
       kicker: "İdarə heyəti", title: "Bölməni idarə edənlər.", seeAll: "İdarə heyəti və məzunlar", leads: "Komanda rəhbərləri", alumni: "Məzunlar",
       linkedin: "LinkedIn profili:", photo: "Portret yer tutucusu",
+      team: "Komanda", term: "Heyət", field: "Sahə", members: (n) => `${n} üzv`, open: "LinkedIn",
     },
     partners: { kicker: "Sənaye tərəfdaşları və sponsorlar", title: "Sənaye ilə birlikdə.", become: "Tərəfdaş olun", lead: "Tərəfdaşların loqoları burada olacaq." },
     pages: {

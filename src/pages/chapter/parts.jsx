@@ -11,6 +11,7 @@ import EventMorphCard from "../../components/ui/EventMorphCard.jsx";
 import EventsStand from "../../components/ui/EventsStand.jsx";
 import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
 import { PHOTO_PLAN, eventPhotos } from "../../data/eventPhotos.js";
+import { TEAMS, MEMBERS } from "../../data/boardMembers.js";
 
 export const SW = 1.5; /* Lucide stroke width across the chapter site */
 export const useChapter = () => { const { lang } = useApp(); return { lang, c: CHAPTER[lang] || CHAPTER.en }; };
@@ -167,8 +168,9 @@ export function eventView(e, lang, c, media = {}) {
   /* the event page keeps the group photo last; the card opens on it, so the group photo is each event's cover */
   const gid = (PHOTO_PLAN[e.id] || {}).group;
   const gi = gid ? drive.findIndex((m) => m.id === gid) : -1;
-  /* a wide group photo in a tall card shows whole, over a soft, dimmed copy of itself (a tiny thumbnail, so it reads as blur) */
-  const whole = (sc) => ({ ...sc, fit: "contain", backdrop: sc.src.replace(/=s\d+(-[a-z0-9-]+)?$/i, "=s48") });
+  /* the group photo fills the tall card, zoomed in on the people: the ceiling and the front desks are cropped away
+     (object-view-box; browsers without it show the plain fill) */
+  const whole = (sc) => ({ ...sc, viewBox: "inset(16% 4% 20% 4%)" });
   const cardScenes = gi >= 0 ? [whole(scenes[gi]), ...scenes.filter((_, i) => i !== gi)] : scenes;
   return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, cardScenes, total: scenes.length, real: drive.length > 0 || !!e.photos, href: `/events/${e.id}`, month, kind };
 }
@@ -270,7 +272,7 @@ export function EventsCarousel({ events }) {
   const media = useEventMedia();
   const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}`, play: c.events.play };
   const views = events.map((e) => eventView(e, lang, c, media));
-  const items = views.map((v, i) => ({ key: events[i].id, title: v.title, kicker: v.kicker, cover: v.real ? v.cardScenes[0]?.src : null, coverFit: v.cardScenes[0]?.fit, backdrop: v.cardScenes[0]?.backdrop }));
+  const items = views.map((v, i) => ({ key: events[i].id, title: v.title, kicker: v.kicker, cover: v.real ? v.cardScenes[0]?.src : null, coverBox: v.cardScenes[0]?.viewBox }));
   return (
     <EventsStand items={items} labels={{ region: c.home.featured.title, prev: c.events.prevEvent, next: c.events.nextEvent }}
       renderMiddle={(i) => {
@@ -280,5 +282,50 @@ export function EventsCarousel({ events }) {
             moreLabel={c.events.more} href={v.href} onMore={() => link(v.href)({ preventDefault() {} })} labels={labels} height="570px" />
         );
       }} />
+  );
+}
+
+/* one board member as the same morph card the events use: portrait at rest; hover opens it to the photo in a
+   frame, the name, two lines about them, their team and the LinkedIn button (hidden when there is no profile) */
+export function MemberCard({ p, height = "470px" }) {
+  const { c, lang } = useChapter();
+  const team = TEAMS.find((t) => t.id === p.team) || TEAMS[0];
+  const tn = team.short[lang] || team.short.en;
+  const role = p.role[lang] || p.role.en;
+  const bio = p.bio ? (p.bio[lang] || p.bio.en) : (p.does[lang] || p.does.en).replace("{t}", tn);
+  const stats = [
+    { value: tn, label: c.board.team },
+    { value: "2026/27", label: c.board.term },
+    ...(p.field ? [{ value: p.field[lang] || p.field.en, label: c.board.field }] : []),
+  ];
+  return (
+    <EventMorphCard title={p.name} kicker={role} synopsis={bio} stats={stats}
+      scenes={[{ src: p.photo, alt: `${p.name}, ${role}`, pos: "50% 30%" }]}
+      moreLabel={c.board.open} href={p.linkedin || undefined} external noButton={!p.linkedin}
+      labels={{ prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}` }} height={height} />
+  );
+}
+
+/* the whole board, team by team */
+export function BoardTeams() {
+  const { lang, c } = useChapter();
+  return (
+    <div className="space-y-16">
+      {TEAMS.map((t) => {
+        const people = MEMBERS.filter((p) => p.team === t.id);
+        if (!people.length) return null;
+        return (
+          <section key={t.id} aria-labelledby={`team-${t.id}`}>
+            <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3">
+              <h2 id={`team-${t.id}`} className="display text-[28px] text-ink">{t[lang] || t.en}</h2>
+              <span className="font-mono text-[12px] tracking-[0.08em] text-faint">{c.board.members(people.length)}</span>
+            </div>
+            <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {people.map((p) => <li key={p.id} className="min-w-0"><MemberCard p={p} /></li>)}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   );
 }

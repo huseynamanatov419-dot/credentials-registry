@@ -85,7 +85,7 @@ const ArrowUR = () => <svg viewBox="0 0 12 12" fill="none" stroke="currentColor"
 export default function EventMorphCard({
   title, kicker, synopsis, stats = [], scenes = [], moreLabel, href, onMore,
   labels = { prev: "Previous picture", next: "Next picture", show: (i, n) => `Picture ${i} of ${n}` },
-  open, width = "100%", height = "500px", className, showCount = false,
+  open, width = "100%", height = "500px", className, showCount = false, external = false, noButton = false,
 }) {
   const cardRef = useRef(null), ghostA = useRef(null), ghostB = useRef(null);
   const live = useRef({ frame: null, scrim: null, ctl: null, title: null, author: null, btn: null, btnShadow: null, glass: null, solid: null, labelL: null, labelD: null, syn: null, slides: [], stats: [], dividers: [] });
@@ -300,10 +300,7 @@ export default function EventMorphCard({
         {scenes.map((sc, j) => (
           <img key={j} ref={(el) => { L.slides[j] = el; }} className="emc-slide" src={sc.src} alt={j === current ? sc.alt : ""} referrerPolicy={sc.remote ? "no-referrer" : undefined}
             aria-hidden={j === current ? undefined : true} width={1536} height={1024} loading="lazy" decoding="async" draggable={false}
-            style={{ maxWidth: "none", width: "100%", height: "100%", ...(sc.fit === "contain" ? {
-              objectFit: "contain", objectPosition: "50% 55%",
-              background: `linear-gradient(rgba(20,20,19,.5),rgba(20,20,19,.5)), center / cover no-repeat url("${sc.backdrop || sc.src}")`,
-            } : null) }} />
+            style={{ maxWidth: "none", width: "100%", height: "100%", ...(sc.viewBox ? { objectViewBox: sc.viewBox, objectPosition: "50% 50%" } : null), ...(sc.pos ? { objectPosition: sc.pos } : null) }} />
         ))}
         <div className="emc-scrim" ref={(el) => { L.scrim = el; }} />
         <div className="emc-ctl" ref={(el) => { L.ctl = el; }} style={{ opacity: 0 }}>
@@ -341,8 +338,9 @@ export default function EventMorphCard({
         </div>
       ))}
       {stats.slice(1).map((_, i) => <div key={i} className="emc-live emc-div" ref={(el) => { L.dividers[i] = el; }} style={{ width: 1, zIndex: 2 }} aria-hidden="true" />)}
-      <div className="emc-btnshadow" ref={(el) => { L.btnShadow = el; }} aria-hidden="true" />
-      <a className="emc-btn" href={href} ref={(el) => { L.btn = el; }} onClick={(e) => { if (onMore) { e.preventDefault(); onMore(); } }} onPointerUp={stop} aria-label={`${moreLabel}: ${title}`}>
+      <div className="emc-btnshadow" ref={(el) => { L.btnShadow = el; }} aria-hidden="true" style={noButton ? { visibility: "hidden" } : undefined} />
+      <a className="emc-btn" href={href} ref={(el) => { L.btn = el; }} onClick={(e) => { if (onMore) { e.preventDefault(); onMore(); } }} onPointerUp={stop} aria-label={`${moreLabel}: ${title}`}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : null)} style={noButton ? { visibility: "hidden" } : undefined} tabIndex={noButton ? -1 : undefined} aria-hidden={noButton ? true : undefined}>
         <span className="emc-glass" ref={(el) => { L.glass = el; }} />
         <span className="emc-solid" ref={(el) => { L.solid = el; }} />
         <span className="emc-bl emc-bl-l" ref={(el) => { L.labelL = el; }}>{moreLabel}<ArrowUR /></span>

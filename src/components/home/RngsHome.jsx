@@ -53,7 +53,7 @@ export function ToneShell({ children, className = "" }) {
     return () => { removeEventListener("scroll", on); removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, []);
   return (
-    <div ref={box} data-page-tone={tone} className={`rh-shell ${className}`} style={{ backgroundColor: TONES[tone] || TONES.gray }}>
+    <div ref={box} data-page-tone={tone} className={`rh-shell ${className}`} style={{ backgroundColor: TONES[tone] || TONES.gray, "--tone": TONES[tone] || TONES.gray }}>
       {children}
     </div>
   );

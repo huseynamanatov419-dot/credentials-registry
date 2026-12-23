@@ -5,7 +5,7 @@ import OrbitCardsHero from "../../components/ui/OrbitCardsHero.jsx";
 import { Footer } from "../../ui.jsx";
 import VerifyForm from "../../components/VerifyForm.jsx";
 import { EVENTS, FEATURED_IDS, ORBIT } from "../../data/chapterContent.js";
-import { ChapterNav, Head, More, Events, SW, useChapter, link } from "./parts.jsx";
+import { ChapterNav, Head, More, EventsCarousel, SW, useChapter, link } from "./parts.jsx";
 
 function StatCard({ item, lang }) {
   return (
@@ -78,7 +78,7 @@ export default function ChapterHome() {
 
         <section aria-labelledby="featured-t" className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-24">
           <Head kicker={h.featured.kicker} title={h.featured.title} id="featured-t" action={<More to="/events">{h.featured.all}</More>} />
-          <div className="mt-8"><Events events={FEATURED} chips={false} /></div>
+          <div className="mt-10"><EventsCarousel events={FEATURED} /></div>
         </section>
 
         {/* the registry as one horizontal box: type an ID and land on its page */}

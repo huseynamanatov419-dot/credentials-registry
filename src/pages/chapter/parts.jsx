@@ -8,6 +8,7 @@ import { Logo, LangSwitch } from "../../ui.jsx";
 import { CHAPTER, KINDS, FIELDS } from "../../data/chapterContent.js";
 import { eventScenes } from "../../data/eventScenes.js";
 import EventMorphCard from "../../components/ui/EventMorphCard.jsx";
+import EventsStand from "../../components/ui/EventsStand.jsx";
 import { useEventMedia, mediaFor } from "../../lib/useEventMedia.js";
 import { PHOTO_PLAN, eventPhotos } from "../../data/eventPhotos.js";
 
@@ -256,5 +257,24 @@ export function PageHead({ kicker, title, lead }) {
       <h1 className="display mt-4 max-w-[860px] text-[clamp(36px,5vw,64px)] leading-[1.04] text-ink">{title}</h1>
       {lead && <p className="mt-5 max-w-[640px] text-[17px] leading-relaxed text-muted">{lead}</p>}
     </div>
+  );
+}
+
+/* the home page's events on a turning stand (EventsStand): the one in the middle is the full card */
+export function EventsCarousel({ events }) {
+  const { c, lang } = useChapter();
+  const media = useEventMedia();
+  const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}`, play: c.events.play };
+  const views = events.map((e) => eventView(e, lang, c, media));
+  const items = views.map((v, i) => ({ key: events[i].id, title: v.title, kicker: v.kicker, cover: v.real ? v.cardScenes[0]?.src : null }));
+  return (
+    <EventsStand items={items} labels={{ region: c.home.featured.title, prev: c.events.prevEvent, next: c.events.nextEvent }}
+      renderMiddle={(i) => {
+        const v = views[i];
+        return (
+          <EventMorphCard title={v.title} kicker={v.kicker} synopsis={v.text} stats={v.stats.filter((x) => !x.detailOnly)} scenes={v.cardScenes} showCount={v.real}
+            moreLabel={c.events.more} href={v.href} onMore={() => link(v.href)({ preventDefault() {} })} labels={labels} height="570px" />
+        );
+      }} />
   );
 }

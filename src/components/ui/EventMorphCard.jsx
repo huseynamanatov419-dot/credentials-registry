@@ -38,7 +38,7 @@ const css =
   ".emc-ghost-a .emc-gstat{padding:0 0 0 10px}.emc-ghost-a .emc-gstat:first-child{padding-left:0}" +
   ".emc-ghost-b{padding:7px;container-type:inline-size}" +
   /* the open picture keeps most of the card, so a room shot still shows its people, not just the ceiling */
-  ".emc-ghost-b .emc-gframe{flex:1 1 auto;min-height:55%}" +
+  ".emc-ghost-b .emc-gframe{flex:1 1 auto;min-height:40%}" +
   ".emc-ghost-b .emc-body{flex:none;padding:14px 12px 10px}" +
   ".emc-ghost-b .emc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}" +
   ".emc-ghost-b .emc-gstats{display:flex;gap:16px}" +

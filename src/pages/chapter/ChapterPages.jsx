@@ -45,8 +45,8 @@ export function About() {
   );
 }
 
-/* the hero photos: one per event that has photos (its group photo, else its first pick), in this order */
-const HERO_ORDER = ["wellops", "drillnova", "robotics", "agentic", "mecareers", "geostrike", "w2r", "polymer", "ansys", "shape"];
+/* the hero photos: for each event, the moment the speaker explains a topic at the board (eventPhotos.json "hero") */
+const HERO_ORDER = ["wellops", "drillnova", "robotics", "agentic", "mecareers", "geostrike", "w2r", "polymer", "ansys", "shape", "geostrike-day-5"];
 
 export function EventsPage() {
   const { c, lang } = useChapter();
@@ -54,8 +54,8 @@ export function EventsPage() {
   const media = useEventMedia();
   useTitle(e.title, c);
   const slides = HERO_ORDER.map((id) => EVENTS.find((x) => x.id === id)).filter(Boolean).map((ev) => {
-    const pics = eventPhotos(mediaFor(media, ev), PHOTO_PLAN[ev.id]);
-    const pic = pics[pics.length - 1];
+    const plan = PHOTO_PLAN[ev.id] || {};
+    const pic = eventPhotos(mediaFor(media, ev), plan).find((m) => m.id === plan.hero);
     if (!pic) return null;
     const v = eventView(ev, lang, c, media);
     return { src: pic.thumbnailUrl.replace(/=s\d+$/, "=s2400"), title: v.title, kind: v.kind.toUpperCase(), date: v.month, place: h.place, href: v.href, onClick: link(v.href) };

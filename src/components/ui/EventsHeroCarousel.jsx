@@ -14,7 +14,7 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
   const timer = useRef(0), start = useRef(0);
-  const [tick, setTick] = useState(0); /* restarts the progress bar */
+  const [tick, setTick] = useState(0); /* a manual step restarts the hold timer */
 
   useEffect(() => {
     const m = matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,7 +42,7 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
       <div className="absolute inset-0" aria-hidden>
         {slides.map((sl, i) => (
           <img key={sl.src} src={sl.src} alt="" referrerPolicy="no-referrer" decoding="async" loading={i === 0 ? "eager" : "lazy"}
-            className={`ehc-img absolute inset-0 h-full w-full object-cover object-[50%_68%] ${i === idx ? "is-on" : ""} ${reduced ? "is-still" : ""}`}
+            className={`ehc-img absolute inset-0 h-full w-full object-cover object-[50%_42%] ${i === idx ? "is-on" : ""} ${reduced ? "is-still" : ""}`}
             style={{ transitionDuration: `${FADE}ms` }} />
         ))}
         {!n && <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_70%_30%,#3a3a37_0%,#141413_70%)]" />}
@@ -91,22 +91,19 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
           )}
         </div>
 
-        {/* controls: arrows and one thin bar per photo, the active one filling over its hold time */}
+        {/* controls: arrows on the left, small dots on the right */}
         {n > 1 && (
           <div className="flex items-center gap-3 pb-5">
             <button type="button" onClick={() => go(idx - 1)} aria-label={labels.prev}
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white backdrop-blur transition-colors hover:bg-white/15"><ChevronLeft size={17} aria-hidden /></button>
             <button type="button" onClick={() => go(idx + 1)} aria-label={labels.next}
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white backdrop-blur transition-colors hover:bg-white/15"><ChevronRight size={17} aria-hidden /></button>
-            <div className="ml-2 flex flex-1 gap-1.5">
+            {/* one small dot per photo on the right; the active one grows into a short pill */}
+            <div className="ml-auto flex items-center gap-1">
               {slides.map((sl, i) => (
                 <button key={sl.src} type="button" onClick={() => go(i)} aria-label={labels.show(i + 1, n, sl.title)} aria-current={i === idx ? "true" : undefined}
-                  className="group relative h-6 flex-1">
-                  <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 overflow-hidden rounded-full bg-white/25 group-hover:bg-white/40">
-                    <span key={i === idx ? tick + "-" + idx : "x"}
-                      className={`block h-full rounded-full bg-white ${i < idx ? "w-full" : i === idx ? (paused || reduced ? "w-full" : "ehc-bar") : "w-0"}`}
-                      style={i === idx && !paused && !reduced ? { animationDuration: `${HOLD}ms` } : undefined} />
-                  </span>
+                  className="group grid h-6 w-4 place-items-center">
+                  <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === idx ? "w-4 bg-white" : "w-1.5 bg-white/35 group-hover:bg-white/65"}`} />
                 </button>
               ))}
             </div>

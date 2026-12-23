@@ -131,7 +131,7 @@ export const CHAPTER = {
       featured: { kicker: "Featured events & highlights", title: "What's on at the chapter.", all: "View all events" },
       hero: {
         kicker: "IMechE · ASOIU Student Chapter · Baku", stats: ["Registrations in 2026", "Participants accepted", "Training programmes", "Acceptance rate"],
-        place: { kind: "THE INSTITUTION · SINCE 1847", title: "One Birdcage Walk, Westminster", callout: "IMECHE HEADQUARTERS · LONDON" },
+        place: { kind: "THE INSTITUTION · SINCE 1847", title: "One Birdcage Walk, Westminster", callout: "IMECHE HEADQUARTERS · LONDON", maps: "https://www.google.com/maps/search/?api=1&query=Institution+of+Mechanical+Engineers%2C+1+Birdcage+Walk%2C+London+SW1H+9JJ" },
         dim: "LONDON → BAKU · 4,000 KM", clocks: ["London", "Baku"],
       },
       bar: { kicker: "Credential registry", title: "Check a certificate ID.", open: "Open the registry" },
@@ -238,7 +238,7 @@ export const CHAPTER = {
       featured: { kicker: "Seçilmiş tədbirlər", title: "Bölmədə nələr var.", all: "Bütün tədbirlər" },
       hero: {
         kicker: "IMechE · ADNSU Tələbə Bölməsi · Bakı", stats: ["2026-da qeydiyyat", "Qəbul olunan iştirakçı", "Təlim proqramı", "Qəbul faizi"],
-        place: { kind: "İNSTİTUT · 1847-DƏN", title: "One Birdcage Walk, Vestminster", callout: "IMECHE QƏRARGAHI · LONDON" },
+        place: { kind: "İNSTİTUT · 1847-DƏN", title: "One Birdcage Walk, Vestminster", callout: "IMECHE QƏRARGAHI · LONDON", maps: "https://www.google.com/maps/search/?api=1&query=Institution+of+Mechanical+Engineers%2C+1+Birdcage+Walk%2C+London+SW1H+9JJ" },
         dim: "LONDON → BAKI · 4 000 KM", clocks: ["London", "Bakı"],
       },
       bar: { kicker: "Sertifikat reyestri", title: "Sertifikat ID-ni yoxlayın.", open: "Reyestri aç" },

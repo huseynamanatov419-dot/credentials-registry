@@ -103,7 +103,7 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
             <svg className="hh-marks absolute inset-0 h-full w-full" width={box.W} height={box.H} fill="none">
               <circle cx={tx} cy={ty} r="9" stroke="#e30613" strokeWidth="1.5" className="hh-draw" style={{ "--len": 60 }} />
               <circle cx={tx} cy={ty} r="2.5" fill="#e30613" />
-              <path d={`M${tx - 7} ${ty + 6} L${lx + 300} ${ly} L${lx} ${ly}`} stroke="white" strokeOpacity=".75" strokeWidth="1" className="hh-draw" style={{ "--len": 420, animationDelay: ".35s" }} />
+              <path d={`M${tx - 7} ${ty + 6} L${lx + 300} ${ly} L${lx} ${ly}`} stroke="white" strokeOpacity=".9" strokeWidth="2" className="hh-draw" style={{ "--len": 420, animationDelay: ".35s" }} />
             </svg>
           )}
         </div>
@@ -163,7 +163,8 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
 
           {/* where the photo was taken, with the time there and here */}
           <div className="hidden items-end justify-end self-end lg:flex">
-            <div ref={pill} className="hh-rise flex max-w-[360px] items-start gap-3 rounded-xl border border-white/20 bg-[#141413]/55 px-4 py-3 backdrop-blur-md" style={{ animationDelay: ".5s" }}>
+            <a ref={pill} href={place.maps} target="_blank" rel="noopener noreferrer" aria-label={`${place.title} · Google Maps`}
+              className="hh-rise group flex max-w-[380px] items-start gap-3 rounded-xl border border-white/20 bg-[#141413]/55 px-4 py-3 backdrop-blur-md transition-colors hover:border-white/45 hover:bg-[#141413]/70" style={{ animationDelay: ".5s" }}>
               <span className="relative mt-1.5 flex h-2 w-2 shrink-0" aria-hidden>
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e30613] opacity-60 motion-reduce:hidden" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#e30613]" />
@@ -175,7 +176,8 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
                   {clocks.map((c, i) => <span key={c.tz}>{c.label} <span className="text-white">{times[i]}</span></span>)}
                 </span>
               </span>
-            </div>
+              <ArrowUpRight size={15} className="mt-1 shrink-0 text-white/60 transition-transform group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-white" aria-hidden />
+            </a>
           </div>
         </div>
 

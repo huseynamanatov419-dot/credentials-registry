@@ -144,35 +144,16 @@ export function Footer() {
 
       <div className="pt-16 lg:pt-24" />
 
-      {/* the chapter's pages, and what the museum samples are */}
-      <div className="mx-auto mt-8 flex max-w-[1240px] flex-col gap-3 border-t border-[#c6c6c2] px-5 pt-6 text-[13px] text-[#4a4a48] sm:px-8 md:flex-row md:items-start md:justify-between">
-        <nav aria-label={ch.title}>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            <li><a href="/" onClick={(e) => nav(e, "/")} className="link-u hover:text-[#141413]">{ch.title}</a></li>
-            <li><a href="/about" onClick={(e) => nav(e, "/about")} className="link-u hover:text-[#141413]">{ch.nav.about}</a></li>
-            <li><a href="/events" onClick={(e) => nav(e, "/events")} className="link-u hover:text-[#141413]">{ch.nav.events}</a></li>
-            <li><a href="/board" onClick={(e) => nav(e, "/board")} className="link-u hover:text-[#141413]">{ch.nav.board}</a></li>
-            <li><a href={REG} onClick={(e) => nav(e, REG)} className="link-u hover:text-[#141413]">{ch.foot.registry}</a></li>
-          </ul>
-        </nav>
-        <p className="max-w-[460px] text-[12px] leading-relaxed text-[#5c5c59]">{ch.foot.notice}</p>
+      {/* two quiet lines: the chapter and its mailbox, then the Institution's address */}
+      <div className="mx-auto mt-8 flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#c6c6c2] px-5 pt-6 text-[13px] text-[#4a4a48] sm:px-8">
+        <a href="/" onClick={(e) => nav(e, "/")} className="link-u hover:text-[#141413]">{ch.title}</a>
+        {/* example address until the chapter's own mailbox is confirmed */}
+        <a href="mailto:imeche.asoiu@example.com" className="link-u hover:text-[#141413]">imeche.asoiu@example.com</a>
       </div>
-      <div className="mx-auto mt-4 flex max-w-[1240px] flex-col gap-4 border-t border-[#c6c6c2] px-5 py-6 text-[12.5px] text-[#4a4a48] sm:px-8 md:flex-row md:items-center md:justify-between">
-        <span className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
-          <span className="font-mono tabular-nums">© 2026 Institution of Mechanical Engineers · 1 Birdcage Walk, Westminster, London SW1H 9JJ</span>
-          {/* example address until the chapter's own mailbox is confirmed */}
-          <a href="mailto:imeche.asoiu@example.com" className="link-u w-fit hover:text-[#141413]">imeche.asoiu@example.com</a>
-        </span>
-        <nav aria-label={f.links}>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            <li><a href={REG} onClick={(e) => nav(e, REG)} className="link-u hover:text-[#141413]">{f.overview}</a></li>
-            <li><a href="/museum" onClick={(e) => nav(e, "/museum")} className="link-u hover:text-[#141413]">{f.museum}</a></li>
-            <li><a href={`${REG}#programs`} onClick={(e) => nav(e, REG, "programs")} className="link-u hover:text-[#141413]">{t.nav.programs}</a></li>
-            <li><a href={`${REG}#faq`} onClick={(e) => nav(e, REG, "faq")} className="link-u hover:text-[#141413]">{t.nav.faq}</a></li>
-            <li><a href="/admin" onClick={(e) => nav(e, "/admin")} className="link-u hover:text-[#141413]">{f.admin}</a></li>
-          </ul>
-        </nav>
+      <div className="mx-auto mt-4 max-w-[1240px] border-t border-[#c6c6c2] px-5 py-6 text-[12.5px] text-[#4a4a48] sm:px-8">
+        <span className="font-mono tabular-nums">© 2026 Institution of Mechanical Engineers · 1 Birdcage Walk, Westminster, London SW1H 9JJ</span>
       </div>
+
       {/* the chapter's name, set large at the very bottom and fading into the page */}
       <p aria-hidden className="display pointer-events-none -mb-[0.2em] select-none overflow-hidden whitespace-nowrap text-center text-transparent [-webkit-background-clip:text] [background-clip:text]"
         style={{ fontSize: "clamp(56px, 15.5vw, 260px)", letterSpacing: "-0.04em", lineHeight: 0.9, fontWeight: 400,

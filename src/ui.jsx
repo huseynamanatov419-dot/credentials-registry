@@ -142,10 +142,7 @@ export function Footer() {
         </div>
       </div>
 
-      {/* the chapter's name, across the page */}
-      <div className="mx-auto max-w-[1240px] overflow-hidden px-5 pt-16 sm:px-8 lg:pt-24">
-        <p aria-hidden className="display select-none whitespace-nowrap text-[#141413]" style={{ fontSize: "clamp(3.2rem, 11.5vw, 11rem)", letterSpacing: "-0.03em", lineHeight: 0.95, fontWeight: 500 }}>IMechE ASOIU</p>
-      </div>
+      <div className="pt-16 lg:pt-24" />
 
       {/* the chapter's pages, and what the museum samples are */}
       <div className="mx-auto mt-8 flex max-w-[1240px] flex-col gap-3 border-t border-[#c6c6c2] px-5 pt-6 text-[13px] text-[#4a4a48] sm:px-8 md:flex-row md:items-start md:justify-between">
@@ -161,7 +158,11 @@ export function Footer() {
         <p className="max-w-[460px] text-[12px] leading-relaxed text-[#5c5c59]">{ch.foot.notice}</p>
       </div>
       <div className="mx-auto mt-4 flex max-w-[1240px] flex-col gap-4 border-t border-[#c6c6c2] px-5 py-6 text-[12.5px] text-[#4a4a48] sm:px-8 md:flex-row md:items-center md:justify-between">
-        <span>© 2026 IMechE ASOIU Student Chapter · Official Credentials Registry</span>
+        <span className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+          <span className="font-mono tabular-nums">© 2026 Institution of Mechanical Engineers · 1 Birdcage Walk, Westminster, London SW1H 9JJ</span>
+          {/* example address until the chapter's own mailbox is confirmed */}
+          <a href="mailto:imeche.asoiu@example.com" className="link-u w-fit hover:text-[#141413]">imeche.asoiu@example.com</a>
+        </span>
         <nav aria-label={f.links}>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             <li><a href={REG} onClick={(e) => nav(e, REG)} className="link-u hover:text-[#141413]">{f.overview}</a></li>
@@ -172,6 +173,10 @@ export function Footer() {
           </ul>
         </nav>
       </div>
+      {/* the chapter's name, set large at the very bottom and fading into the page */}
+      <p aria-hidden className="display pointer-events-none -mb-[0.2em] select-none overflow-hidden whitespace-nowrap text-center text-transparent [-webkit-background-clip:text] [background-clip:text]"
+        style={{ fontSize: "clamp(56px, 15.5vw, 260px)", letterSpacing: "-0.04em", lineHeight: 0.9, fontWeight: 400,
+          backgroundImage: "linear-gradient(to bottom, rgba(20,20,19,.34), rgba(20,20,19,0) 85%)" }}>IMechE ASOIU</p>
       <FeedbackDialog open={fb} onClose={() => setFb(false)} />
     </footer>
   );

@@ -34,7 +34,7 @@ export default function EventsStand({ items, renderMiddle, labels }) {
 
   const h = 570;
   const reach = w < 340 ? 1 : 2;
-  const near = w * 0.93 + 22, step = w * 0.62;
+  const near = w * 0.98 + 34, step = w * 0.66;
   const pad = (x) => String(x).padStart(2, "0");
 
   return (
@@ -46,14 +46,14 @@ export default function EventsStand({ items, renderMiddle, labels }) {
         onPointerDown={(e) => { if (e.pointerType !== "mouse") swipe.current = e.clientX; }}
         onPointerUp={(e) => { if (swipe.current == null) return; const dx = e.clientX - swipe.current; swipe.current = null; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); }}
         onPointerCancel={() => { swipe.current = null; }}>
-        <ul className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
+        <ul className="absolute inset-0">
           {items.map((it, k) => {
             let o = k - idx;
             if (o > n / 2) o -= n; else if (o < -n / 2) o += n; /* the shorter way round */
             const a = Math.abs(o), mid = o === 0, shown = a <= reach;
             const x = mid ? 0 : Math.sign(o) * (near + (a - 1) * step);
             /* the middle card has no scale or turn, so the full card inside measures itself true */
-            const tf = mid ? "translateX(-50%)" : `translateX(calc(-50% + ${x}px)) rotateY(${o < 0 ? 20 : -20}deg) scale(${a === 1 ? 0.86 : 0.74})`;
+            const tf = mid ? "translateX(-50%)" : `translateX(calc(-50% + ${x}px)) translateZ(${-140 * a}px) rotateY(${o < 0 ? 18 : -18}deg) scale(${a === 1 ? 0.9 : 0.8})`;
             return (
               <li key={it.key} className="absolute left-1/2 top-0" aria-hidden={mid ? undefined : true} style={{
                 width: w, transform: tf, zIndex: 20 - a, opacity: shown ? (mid ? 1 : a === 1 ? 0.62 : 0.32) : 0,

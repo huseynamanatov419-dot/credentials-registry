@@ -59,7 +59,7 @@ export function EventsPage() {
     const pic = mediaFor(media, ev).find((m) => m.id === plan.hero && m.type === "image");
     if (!pic) return null;
     const v = eventView(ev, lang, c, media);
-    return { src: pic.thumbnailUrl.replace(/=s\d+$/, "=s2400"), title: v.title, kind: v.kind.toUpperCase(), date: v.month, place: h.place, href: v.href, onClick: link(v.href) };
+    return { src: pic.thumbnailUrl.replace(/=s\d+$/, "=s1920"), pos: plan.heroPos || undefined, title: v.title, kind: v.kind.toUpperCase(), date: v.month, place: h.place, href: v.href, onClick: link(v.href) };
   }).filter(Boolean);
   const stats = [
     { value: String(EVENTS.length), label: h.stats.events },

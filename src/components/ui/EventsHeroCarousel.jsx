@@ -42,8 +42,8 @@ export default function EventsHeroCarousel({ slides = [], kicker, title, emphasi
       <div className="absolute inset-0" aria-hidden>
         {slides.map((sl, i) => (
           <img key={sl.src} src={sl.src} alt="" referrerPolicy="no-referrer" decoding="async" loading={i === 0 ? "eager" : "lazy"}
-            className={`ehc-img absolute inset-0 h-full w-full object-cover object-[50%_42%] ${i === idx ? "is-on" : ""} ${reduced ? "is-still" : ""}`}
-            style={{ transitionDuration: `${FADE}ms` }} />
+            className={`ehc-img absolute inset-0 h-full w-full object-cover ${i === idx ? "is-on" : ""} ${reduced ? "is-still" : ""}`}
+            style={{ transitionDuration: `${FADE}ms`, objectPosition: sl.pos || "50% 42%" }} />
         ))}
         {!n && <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_70%_30%,#3a3a37_0%,#141413_70%)]" />}
         {/* left scrim for the words, a light top fade under the nav, and the bottom fade under the figures */}

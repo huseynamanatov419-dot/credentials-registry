@@ -6,6 +6,7 @@
      group: [id, file name]         the group photo (also the last entry of pick)
      hero:  id                      the photo the /events hero shows: a wide shot of the speaker explaining a slide
                                     at the board, students in front (any photo in the event's Drive folder)
+     heroPos: "50% 22%"            optional: where the wide hero frames that photo (default 50% 42%)
      drop:  [[id, file name, reason], ...]  the record of near-duplicates and blurred shots found in the review
    Photos are never deleted from Drive; anything not in "pick" is only left off the site.
    An event without a "pick" list (a new folder) shows its first ten photos until it is reviewed. */
@@ -17,6 +18,7 @@ export const PHOTO_PLAN = Object.fromEntries(Object.entries(PLAN).map(([ev, p]) 
   pick: p.pick ? p.pick.map((x) => x[0]) : null,
   group: p.group ? p.group[0] : null,
   hero: p.hero || null,
+  heroPos: p.heroPos || null,
   hide: (p.drop || []).map((d) => d[0]),
 }]));
 

@@ -23,7 +23,7 @@ function StatCard({ item, lang }) {
 
 /* ---------- the hero ---------- */
 /* the earlier orbit hero, kept for a quick way back */
-function _OrbitHero() {
+export function OrbitHero() {
   const { c, lang } = useChapter();
   const h = c.home;
   return (

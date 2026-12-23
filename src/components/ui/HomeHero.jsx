@@ -8,10 +8,10 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
    the camshaft drawing further down the page is dimensioned. The photo leans a few pixels with the pointer.
    Everything it shows comes in through props. */
 
-const IMG = { w: 1920, h: 1082, pos: [0.72, 0.42] }; /* the photo's size and its object-position */
+const IMG = { w: 1920, h: 1082, pos: [0.72, 0.08] }; /* the photo's size and its object-position */
 /* marks in photo pixels */
-const TOWER = [1408, 150], LABEL = [1180, 96]; /* the tower's dormer, and where the callout's words begin */
-const DIM = { y: 1000, x0: 690, x1: 1905 }; /* the dimension line along the foot of the facade */
+const TOWER = [1408, 150], LABEL = [790, 360]; /* the tower's dormer, and where the callout's words begin */
+const DIM = { x0: 760, x1: 1905 }; /* the dimension line across the facade, just above the figures */
 
 function useCover(ref) {
   const [box, setBox] = useState(null);
@@ -67,7 +67,8 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
 
   const P = (x, y) => box ? [box.ox + x * box.s, box.oy + y * box.s] : [0, 0];
   const [tx, ty] = P(...TOWER), [lx, ly] = P(...LABEL);
-  const [d0x, dy] = P(DIM.x0, DIM.y), [d1x] = P(DIM.x1, DIM.y);
+  const [d0x] = P(DIM.x0, 0), [d1x0] = P(DIM.x1, 0);
+  const d1x = Math.min(d1x0, (box ? box.W : 0) - 40), dy = box ? box.H - 200 : 0;
   const showMarks = box && box.W >= 900;
 
   return (
@@ -85,7 +86,7 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
             <svg className="hh-marks absolute inset-0 h-full w-full" width={box.W} height={box.H} fill="none">
               <circle cx={tx} cy={ty} r="9" stroke="#e30613" strokeWidth="1.5" className="hh-draw" style={{ "--len": 60 }} />
               <circle cx={tx} cy={ty} r="2.5" fill="#e30613" />
-              <path d={`M${tx - 9} ${ty - 3} L${lx + 150} ${ly} L${lx} ${ly}`} stroke="white" strokeOpacity=".75" strokeWidth="1" className="hh-draw" style={{ "--len": 420, animationDelay: ".35s" }} />
+              <path d={`M${tx - 7} ${ty + 6} L${lx + 300} ${ly} L${lx} ${ly}`} stroke="white" strokeOpacity=".75" strokeWidth="1" className="hh-draw" style={{ "--len": 420, animationDelay: ".35s" }} />
               <path d={`M${d0x} ${dy - 9} V${dy + 9} M${d1x} ${dy - 9} V${dy + 9} M${d0x} ${dy} H${d1x}`} stroke="white" strokeOpacity=".7" strokeWidth="1" className="hh-draw" style={{ "--len": 1800, animationDelay: ".6s" }} />
               <path d={`M${d0x} ${dy} l10 -4 v8 z M${d1x} ${dy} l-10 -4 v8 z`} fill="#e30613" className="hh-fade" style={{ animationDelay: "1.5s" }} />
             </svg>

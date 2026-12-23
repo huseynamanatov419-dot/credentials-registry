@@ -165,15 +165,12 @@ export function eventView(e, lang, c, media = {}) {
   const scenes = drive.length
     ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.smallUrl || m.thumbnailUrl, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true, id: m.id }))
     : (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
-  /* the event page keeps the group photo last; the card opens on it, so the group photo is each event's cover */
-  const gid = (PHOTO_PLAN[e.id] || {}).group;
-  const gi = gid ? drive.findIndex((m) => m.id === gid) : -1;
-  /* the group photo fills the tall card, zoomed in on the people: the ceiling and the front desks are cropped away
-     (object-view-box; browsers without it show the plain fill) */
-  /* most group photos are taken from the back of the room: the people stand in the lower half, under the board */
-  const GROUP_BOX = { wellops: "inset(36% 6% 0% 6%)", geostrike: "inset(24% 6% 8% 6%)", robotics: "inset(24% 6% 8% 6%)" };
-  const whole = (sc) => ({ ...sc, viewBox: GROUP_BOX[e.id] || "inset(34% 6% 2% 6%)" });
-  const cardScenes = gi >= 0 ? [whole(scenes[gi]), ...scenes.filter((_, i) => i !== gi)] : scenes;
+  /* cards (here and on the home page) open on a moment from the class, the hero shot of someone explaining at the
+     board, and leave the group photo out; the event page keeps every picked photo, the group photo last */
+  const plan = PHOTO_PLAN[e.id] || {};
+  const heroSc = scenes.find((sc) => sc.id && sc.id === plan.hero);
+  const rest = scenes.filter((sc) => !sc.id || (sc.id !== plan.hero && sc.id !== plan.group));
+  const cardScenes = heroSc ? [{ ...heroSc, pos: plan.heroPos || heroSc.pos }, ...rest] : rest.length ? rest : scenes;
   return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, cardScenes, total: scenes.length, real: drive.length > 0 || !!e.photos, href: `/events/${e.id}`, month, kind };
 }
 
@@ -273,15 +270,7 @@ export function EventsCarousel({ events }) {
   const { c, lang } = useChapter();
   const media = useEventMedia();
   const labels = { prev: c.events.prev, next: c.events.next, show: (i, n) => `${c.events.picture} ${i} / ${n}`, play: c.events.play };
-  /* on the home page every card opens on a moment from the class (the hero shot: someone explaining at the board),
-     never on the group photo; the group photo is left out here */
-  const views = events.map((e) => {
-    const v = eventView(e, lang, c, media);
-    const plan = PHOTO_PLAN[e.id] || {};
-    const rest = v.scenes.filter((sc) => sc.id !== plan.hero && sc.id !== plan.group);
-    const hero = v.scenes.find((sc) => sc.id === plan.hero);
-    return { ...v, cardScenes: hero ? [{ ...hero, pos: plan.heroPos }, ...rest] : rest.length ? rest : v.scenes };
-  });
+  const views = events.map((e) => eventView(e, lang, c, media));
   const items = views.map((v, i) => ({ key: events[i].id, title: v.title, kicker: v.kicker, cover: v.real ? v.cardScenes[0]?.src : null, coverPos: v.cardScenes[0]?.pos }));
   return (
     <EventsStand items={items} labels={{ region: c.home.featured.title, prev: c.events.prevEvent, next: c.events.nextEvent }}

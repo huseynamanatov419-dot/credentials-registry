@@ -8,10 +8,10 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
    the camshaft drawing further down the page is dimensioned. The photo leans a few pixels with the pointer.
    Everything it shows comes in through props. */
 
-const IMG = { w: 1920, h: 1082, pos: [0.72, 0.08] }; /* the photo's size and its object-position */
+const IMG = { w: 1920, h: 1082, pos: [0.72, 0.08] }; /* the photo's shape (marks are in this 1920-wide space; the file is 2560 wide) and its object-position */
 /* marks in photo pixels */
 const TOWER = [1408, 150], LABEL = [860, 380]; /* the tower's dormer, and where the callout's words begin */
-const DIM = { x0: 760, x1: 1905 }; /* the dimension line across the facade, just above the figures */
+const AIM = [1395, 470]; /* where the hand-drawn arrow from the place card lands: the body of the tower */
 
 function useCover(ref) {
   const [box, setBox] = useState(null);
@@ -44,8 +44,8 @@ function CountUp({ to, suffix = "", reduced }) {
   return <>{v.toLocaleString("en-US")}{suffix}</>;
 }
 
-export default function HomeHero({ kicker, line1, line2, lead, primary, secondary, stats = [], place, note, dim, clocks }) {
-  const stage = useRef(null), lean = useRef(null);
+export default function HomeHero({ kicker, line1, line2, lead, primary, secondary, stats = [], place, note, clocks }) {
+  const stage = useRef(null), lean = useRef(null), pill = useRef(null);
   const box = useCover(stage);
   const [reduced, setReduced] = useState(false);
   const times = useClock(clocks.map((c) => c.tz));
@@ -67,8 +67,25 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
 
   const P = (x, y) => box ? [box.ox + x * box.s, box.oy + y * box.s] : [0, 0];
   const [tx, ty] = P(...TOWER), [lx, ly] = P(...LABEL);
-  const [d0x] = P(DIM.x0, 0), [d1x0] = P(DIM.x1, 0);
-  const d1x = Math.min(d1x0, (box ? box.W : 0) - 40), dy = box ? box.H - 200 : 0;
+  /* the place card's top-left corner, measured against the hero, is where the arrow starts */
+  const [card, setCard] = useState(null);
+  useEffect(() => {
+    const el = pill.current, sec = stage.current; if (!el || !sec) return undefined;
+    const f = () => { const a = el.getBoundingClientRect(), b = sec.getBoundingClientRect(); setCard(a.width ? { x: a.left - b.left, y: a.top - b.top, w: a.width } : null); };
+    f(); const ro = new ResizeObserver(f); ro.observe(el); ro.observe(sec); return () => ro.disconnect();
+  }, []);
+  const arrow = (() => {
+    if (!card || !box) return null;
+    const sx = card.x + 34, sy = card.y - 10;
+    let [ex, ey] = P(...AIM);
+    if (sy - ey < 80) return null;
+    /* a loose loop: out to the left, round and up, then in to the tower; the head follows the last tangent */
+    const c1 = [sx - 120, sy - 6], c2 = [ex - 150, ey + 70];
+    const d = `M${sx} ${sy} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${ex} ${ey}`;
+    const ang = Math.atan2(ey - c2[1], ex - c2[0]), L = 13, sp = 0.5;
+    const head = `M${ex - L * Math.cos(ang - sp)} ${ey - L * Math.sin(ang - sp)} L${ex} ${ey} L${ex - L * Math.cos(ang + sp)} ${ey - L * Math.sin(ang + sp)}`;
+    return { d, head };
+  })();
   const showMarks = box && box.W >= 900;
 
   return (
@@ -87,8 +104,6 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
               <circle cx={tx} cy={ty} r="9" stroke="#e30613" strokeWidth="1.5" className="hh-draw" style={{ "--len": 60 }} />
               <circle cx={tx} cy={ty} r="2.5" fill="#e30613" />
               <path d={`M${tx - 7} ${ty + 6} L${lx + 300} ${ly} L${lx} ${ly}`} stroke="white" strokeOpacity=".75" strokeWidth="1" className="hh-draw" style={{ "--len": 420, animationDelay: ".35s" }} />
-              <path d={`M${d0x} ${dy - 9} V${dy + 9} M${d1x} ${dy - 9} V${dy + 9} M${d0x} ${dy} H${d1x}`} stroke="white" strokeOpacity=".7" strokeWidth="1" className="hh-draw" style={{ "--len": 1800, animationDelay: ".6s" }} />
-              <path d={`M${d0x} ${dy} l10 -4 v8 z M${d1x} ${dy} l-10 -4 v8 z`} fill="#e30613" className="hh-fade" style={{ animationDelay: "1.5s" }} />
             </svg>
           )}
         </div>
@@ -102,8 +117,23 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
       {showMarks && (
         <div className="pointer-events-none absolute inset-0 z-[5]" aria-hidden>
           <span className="hh-fade absolute -translate-y-full pb-1.5 font-mono text-[11px] tracking-[0.14em] text-white/85" style={{ left: lx, top: ly, animationDelay: "1.1s" }}>{place.callout}</span>
-          <span className="hh-fade absolute rounded-full bg-[#141413]/55 px-2 py-0.5 font-mono text-[10.5px] tracking-[0.14em] text-white/85 backdrop-blur" style={{ left: d0x + 22, top: dy - 26, animationDelay: "1.6s" }}>{dim}</span>
         </div>
+      )}
+
+      {/* a hand-drawn arrow from the place card to the building */}
+      {showMarks && arrow && (
+        <svg className="pointer-events-none absolute inset-0 z-[6] hidden h-full w-full lg:block" fill="none" aria-hidden>
+          <defs>
+            <filter id="hh-hand" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+              <feDisplacementMap in="SourceGraphic" scale="3.5" />
+            </filter>
+          </defs>
+          <g filter="url(#hh-hand)" stroke="white" strokeOpacity=".92" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d={arrow.d} pathLength="1" className="hh-draw" style={{ "--len": 1, animationDelay: "1.2s", animationDuration: "1.1s" }} />
+            <path d={arrow.head} className="hh-fade" style={{ animationDelay: "2.2s" }} />
+          </g>
+        </svg>
       )}
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col px-6 sm:px-10">
@@ -129,7 +159,7 @@ export default function HomeHero({ kicker, line1, line2, lead, primary, secondar
 
           {/* where the photo was taken, with the time there and here */}
           <div className="hidden items-end justify-end self-end lg:flex">
-            <div className="hh-rise flex max-w-[360px] items-start gap-3 rounded-xl border border-white/20 bg-[#141413]/55 px-4 py-3 backdrop-blur-md" style={{ animationDelay: ".5s" }}>
+            <div ref={pill} className="hh-rise flex max-w-[360px] items-start gap-3 rounded-xl border border-white/20 bg-[#141413]/55 px-4 py-3 backdrop-blur-md" style={{ animationDelay: ".5s" }}>
               <span className="relative mt-1.5 flex h-2 w-2 shrink-0" aria-hidden>
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e30613] opacity-60 motion-reduce:hidden" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#e30613]" />

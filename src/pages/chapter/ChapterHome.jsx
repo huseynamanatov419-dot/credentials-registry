@@ -76,7 +76,7 @@ function PhotoHero() {
       primary={{ label: h.events, href: "/events", onClick: link("/events") }}
       secondary={{ label: h.verify, href: "/verify", onClick: link("/verify") }}
       stats={values.map(([v, suf], i) => ({ value: v, suffix: suf || "", label: x.stats[i] }))}
-      place={x.place} dim={x.dim} note={h.placeholderNote}
+      place={x.place} note={h.placeholderNote}
       clocks={[{ tz: "Europe/London", label: x.clocks[0] }, { tz: "Asia/Baku", label: x.clocks[1] }]} />
   );
 }

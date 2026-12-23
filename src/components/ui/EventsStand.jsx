@@ -3,12 +3,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /* The events on a turning stand, like the museum's season hall: the event in the middle stands forward as the
    full card (hover opens it, as on /events); the others turn toward it, smaller and dimmer. The stand turns by
-   itself every few seconds; resting the pointer on a side card brings that card to the middle (as in the museum
-   hall), and ← / → , a click on a side card, the arrow keys or a swipe turn it by hand.
+   itself every few seconds; resting the pointer on the left or right side keeps it turning that way until the
+   pointer leaves; ← / → , a click on a side card, the arrow keys or a swipe turn it by hand.
    It stops turning while the pointer or keyboard focus is on it, and for visitors who ask for less motion.
    items: [{ key, title, kicker, cover }]  ·  renderMiddle(i) returns the full card for the event in the middle */
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const HOLD = 5200;
+const SPIN = 1100; /* one card per this many ms while the pointer rests on a side */
 
 export default function EventsStand({ items, renderMiddle, labels }) {
   const n = items.length;
@@ -31,21 +32,20 @@ export default function EventsStand({ items, renderMiddle, labels }) {
     const f = () => setReduced(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f);
   }, []);
   const go = useCallback((k) => setIdx(((k % n) + n) % n), [n]);
-  /* like the museum hall: resting the pointer on a side card (a short dwell) brings it to the middle. After a turn
-     the cards slide under a still pointer, so only a real pointer move may pick again. */
-  const dwellT = useRef(0), calm = useRef(0), still = useRef(null), moved = useRef(true);
-  const pick = useCallback((k) => {
-    clearTimeout(dwellT.current);
-    calm.current = performance.now() + 700;
-    moved.current = false;
-    go(k);
-  }, [go]);
-  const dwell = (k) => {
-    if (performance.now() < calm.current || !moved.current) return;
-    clearTimeout(dwellT.current);
-    dwellT.current = setTimeout(() => pick(k), 160);
+  /* resting the pointer on the left or right side of the stand keeps it turning that way, one card at a time,
+     for as long as the pointer stays there; over the middle card it holds still, so the card can be opened */
+  const [side, setSide] = useState(0);
+  const stage = useRef(null);
+  const sideOf = (clientX) => {
+    const el = stage.current; if (!el) return 0;
+    const r = el.getBoundingClientRect(), dx = clientX - (r.left + r.width / 2);
+    return Math.abs(dx) < w / 2 + 8 ? 0 : Math.sign(dx);
   };
-  useEffect(() => () => clearTimeout(dwellT.current), []);
+  useEffect(() => {
+    if (!side || n < 2) return undefined;
+    const t = setTimeout(() => go(idx + side), SPIN);
+    return () => clearTimeout(t);
+  }, [side, idx, n, go]);
   useEffect(() => {
     if (n < 2 || held || reduced) return undefined;
     timer.current = setTimeout(() => go(idx + 1), HOLD);
@@ -62,17 +62,12 @@ export default function EventsStand({ items, renderMiddle, labels }) {
       onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(idx + 1); else if (e.key === "ArrowLeft") go(idx - 1); }}>
-      <div className="relative mx-auto overflow-x-clip" style={{ height: h + 30, touchAction: "pan-y" }}
+      <div ref={stage} className="relative mx-auto overflow-x-clip" style={{ height: h + 30, touchAction: "pan-y" }}
         onPointerDown={(e) => { if (e.pointerType !== "mouse") swipe.current = e.clientX; }}
         onPointerUp={(e) => { if (swipe.current == null) return; const dx = e.clientX - swipe.current; swipe.current = null; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); }}
         onPointerCancel={() => { swipe.current = null; }}
-        onPointerMove={(e) => {
-          if (e.pointerType !== "mouse") return;
-          const p = still.current;
-          if (!moved.current && p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 6) moved.current = true;
-          if (moved.current) still.current = [e.clientX, e.clientY];
-        }}
-        onPointerLeave={() => clearTimeout(dwellT.current)}>
+        onPointerMove={(e) => { if (e.pointerType === "mouse") setSide(sideOf(e.clientX)); }}
+        onPointerLeave={() => setSide(0)}>
         <ul className="absolute inset-0">
           {items.map((it, k) => {
             let o = k - idx;
@@ -89,9 +84,8 @@ export default function EventsStand({ items, renderMiddle, labels }) {
                 transition: reduced ? "none" : `transform .8s ${EASE}, opacity .55s ${EASE}`,
               }}>
                 {mid && settled === idx ? renderMiddle(k) : (
-                  <button type="button" tabIndex={-1} onClick={() => pick(k)} aria-label={it.title} aria-hidden={mid ? true : undefined}
-                    onPointerEnter={(ev) => { if (ev.pointerType === "mouse" && !mid) dwell(k); }}
-                    onPointerLeave={() => clearTimeout(dwellT.current)}
+                  <button type="button" tabIndex={-1} onClick={() => go(k)} aria-label={it.title} aria-hidden={mid ? true : undefined}
+
                     className="relative block w-full overflow-hidden rounded-[18px] bg-[#141413] text-left text-white shadow-[0_30px_60px_-36px_rgba(20,20,19,.55)]" style={{ height: h }}>
                     {it.cover && <img src={it.cover} alt="" referrerPolicy="no-referrer" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_40%]" />}
                     <span className="absolute inset-0 bg-gradient-to-b from-[#141413]/80 via-[#141413]/10 to-[#141413]/55" />

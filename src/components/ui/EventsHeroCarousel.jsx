@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react
    right names the event in the current photo, and a strip along the bottom carries the season's figures.
    Reusable: everything it shows comes in through props.
    slides: [{ src, title, kind, date, place, href }]  ·  stats: [{ value, label }] */
-const HOLD = 5600, FADE = 1100;
+const HOLD = 14000, FADE = 1400; /* each photo stays 14 s (was 5.6 s) */
 
 export default function EventsHeroCarousel({ slides = [], kicker, title, emphasis, after = "", lead, primary, secondary, stats = [], labels }) {
   const n = slides.length;

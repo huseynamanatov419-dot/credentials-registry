@@ -164,8 +164,10 @@ export function eventView(e, lang, c, media = {}) {
   const scenes = drive.length
     ? drive.map((m, i) => ({ src: m.thumbnailUrl, small: m.smallUrl || m.thumbnailUrl, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}`, video: m.type === "video", view: m.viewUrl, remote: true }))
     : (e.photos || eventScenes(e.field)).map((src, i) => ({ src, alt: `${t.title}, ${c.events.picture.toLowerCase()} ${i + 1}` }));
-  /* the card and the event page show the same curated photos (at most ten, the group photo last) */
-  const cardScenes = scenes;
+  /* the event page keeps the group photo last; the card opens on it, so the group photo is each event's cover */
+  const gid = (PHOTO_PLAN[e.id] || {}).group;
+  const gi = gid ? drive.findIndex((m) => m.id === gid) : -1;
+  const cardScenes = gi > 0 ? [scenes[gi], ...scenes.filter((_, i) => i !== gi)] : scenes;
   return { title: t.title, text: t.text, kicker: `${kind} · ${month}`, stats, scenes, cardScenes, total: scenes.length, real: drive.length > 0 || !!e.photos, href: `/events/${e.id}`, month, kind };
 }
 

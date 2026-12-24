@@ -449,7 +449,6 @@ export function Reel() {
       const on = docked && window.innerWidth >= 1024 && !reduced;
       const off = Math.max(0, (f.clientWidth - k.offsetWidth) / 2 - 40);
       k.style.transform = on ? `translate3d(${-off}px,0,0)` : "";
-      k.dataset.left = on ? "1" : "";
       g.style.opacity = on ? "1" : "0";
       gc.style.opacity = on ? "0" : "1";
     };
@@ -464,7 +463,7 @@ export function Reel() {
   }, [reduced]);
   return (
     <section data-tone="gray" aria-labelledby="reel-t" className="px-3 py-3 sm:px-5">
-      <div ref={frame} className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413] lg:min-h-[86svh]">
+      <div ref={frame} className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413] ">
         {poster && <img src={poster.src} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: poster.pos }} />}
         {hasVideo && !reduced && (
           <video ref={vid} className="absolute inset-0 h-full w-full object-cover" src={HOME_MEDIA.reel.src} autoPlay muted loop playsInline preload="metadata"
@@ -472,9 +471,9 @@ export function Reel() {
         )}
         <div className="absolute inset-0 bg-[#141413]/25" />
         <Viewfinder />
-        <div ref={shadeC} aria-hidden className="pointer-events-none absolute inset-0 transition-opacity duration-[1100ms]" style={{ background: "radial-gradient(ellipse 60% 52% at 50% 50%, rgba(20,20,19,.74) 0%, rgba(20,20,19,.46) 45%, rgba(20,20,19,0) 100%)" }} />
-        <div ref={shade} aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[1100ms]" style={{ background: "linear-gradient(90deg, rgba(20,20,19,.82) 0%, rgba(20,20,19,.62) 22%, rgba(20,20,19,.30) 36%, rgba(20,20,19,.08) 46%, rgba(20,20,19,0) 56%)" }} />
-        <div ref={card} className="rl-card relative mx-4 w-full max-w-[620px] px-6 py-8 text-center text-white transition-transform duration-[1100ms] ease-[cubic-bezier(.65,0,.35,1)]">
+        <div ref={shadeC} aria-hidden className="pointer-events-none absolute inset-0 transition-opacity duration-[1400ms] ease-out" style={{ background: "radial-gradient(ellipse 60% 52% at 50% 50%, rgba(20,20,19,.74) 0%, rgba(20,20,19,.46) 45%, rgba(20,20,19,0) 100%)" }} />
+        <div ref={shade} aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[1400ms] ease-out" style={{ background: "linear-gradient(90deg, rgba(20,20,19,.82) 0%, rgba(20,20,19,.62) 22%, rgba(20,20,19,.30) 36%, rgba(20,20,19,.08) 46%, rgba(20,20,19,0) 56%)" }} />
+        <div ref={card} className="rl-card relative mx-4 w-full max-w-[620px] px-6 py-8 text-center text-white will-change-transform transition-transform duration-[1400ms] ease-[cubic-bezier(.22,1,.36,1)] lg:text-left">
           <p className="rl-badge font-mono text-[11.5px] tracking-[0.14em] text-white/70">{r.badge}</p>
           <h2 id="reel-t" className="display mt-4 text-[clamp(38px,min(5vw,7.4svh),72px)] leading-[1.0] tracking-[-0.02em] [text-wrap:balance]">
             {r.title ? `${r.title} ` : ""}<em className="italic">{r.em}</em> {r.end}
@@ -530,7 +529,7 @@ function ReelCredit({ vid, reduced }) {
   if (!cr) return null;
   const name = cr.name[lang] || cr.name.en, role = cr.role[lang] || cr.role.en;
   return (
-    <div ref={box} className="flex justify-end px-2 pb-4 sm:px-10">
+    <div ref={box} className="-mt-1 flex justify-end px-2 pb-2 sm:px-10">
       <a href={cr.href} onClick={link(cr.href)} aria-label={`${r.credit}: ${name}, ${role}`} className="group flex items-start gap-1 text-[#141413]">
         <svg width="136" height="84" viewBox="0 0 136 84" fill="none" aria-hidden className="-mt-1 shrink-0">
           <defs>
@@ -546,7 +545,7 @@ function ReelCredit({ vid, reduced }) {
             </g>
           )}
         </svg>
-        <span className="flex flex-col pt-9">
+        <span className="flex flex-col pt-8">
           <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#6e6e6b]">
             <span className={`h-2 w-2 rounded-full bg-[#E30613] ${reduced ? "" : "rc-blink"}`} />REC · {r.credit}
           </span>

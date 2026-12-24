@@ -307,5 +307,4 @@ body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), 
 .rl-card { text-shadow: 0 1px 18px rgba(0,0,0,.35); }
 .rl-card .rl-cta { background-color: #fff; color: #141413; text-shadow: none; }
 .rl-card .rl-cta:hover { background-color: #E30613; color: #fff; }
-.rl-card[data-left="1"] { text-align: left; }
-.rl-card[data-left="1"] .rl-sub { margin-left: 0; }
+@media (min-width: 1024px) { .rl-card .rl-sub { margin-left: 0; } }

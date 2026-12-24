@@ -480,7 +480,7 @@ export function Reel() {
         )}
         <div className="absolute inset-0 bg-[#141413]/25" />
         <Viewfinder />
-        <div ref={shadeC} aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 42% 48% at 50% 50%, rgba(20,20,19,.62) 0%, rgba(20,20,19,.34) 45%, rgba(20,20,19,0) 100%)" }} />
+        <div ref={shadeC} aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 52% at 50% 50%, rgba(20,20,19,.74) 0%, rgba(20,20,19,.46) 45%, rgba(20,20,19,0) 100%)" }} />
         <div ref={shade} aria-hidden className="pointer-events-none absolute inset-0 opacity-0" style={{ background: "linear-gradient(90deg, rgba(20,20,19,.82) 0%, rgba(20,20,19,.62) 22%, rgba(20,20,19,.30) 36%, rgba(20,20,19,.08) 46%, rgba(20,20,19,0) 56%)" }} />
         <div ref={card} className="rl-card relative mx-4 w-full max-w-[560px] px-7 pb-8 pt-9 text-center text-white sm:px-10">
           <span aria-hidden className="rl-bar absolute inset-x-0 top-0 h-1 bg-[#E30613]" />

@@ -7,7 +7,7 @@ import { ORBIT } from "../../data/chapterContent.js";
 import { SEASON_TOTAL } from "../../data/seasonStats.js";
 import HomeHero from "../../components/ui/HomeHero.jsx";
 import { ChapterNav, SW, useChapter, link } from "./parts.jsx";
-import { ToneShell, EventsMarquee, Statement, WhatWeDo, Stories, Gain, Reel, Outro } from "../../components/home/RngsHome.jsx";
+import { ToneShell, EventsMarquee, Statement, WhatWeDo, Stories, Teams, Reel, Outro } from "../../components/home/RngsHome.jsx";
 
 function StatCard({ item, lang }) {
   return (
@@ -102,7 +102,7 @@ export default function ChapterHome() {
           <EventsMarquee />
           <Statement />
           <WhatWeDo />
-          <Gain />
+          <Teams />
           <Reel />
           <Stories />
         </main>

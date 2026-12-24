@@ -158,6 +158,21 @@ export const CHAPTER = {
         storySub: "What it is like to learn, teach and organise with the chapter.",
         storyLabel: "[ Testimonials ]",
       },
+      teams: {
+        kicker: "[ Who runs the chapter ]", title: "Eight teams,", titleEm: "one chapter", titleEnd: "",
+        sub: "Pick a team to see who is in it. Every training, visit and certificate on this site comes from one of them.",
+        members: "members", cta: "Meet the whole board", to: "/board",
+        about: {
+          lead: "Sets the chapter's direction for the season and speaks for it to IMechE, the university and partners.",
+          hr: "Brings new members in, gets them started and keeps them involved through the year.",
+          events: "Turns plans into days: rooms, speakers, registration and everything on the day itself.",
+          mech: "Runs the mechanical side: design and simulation trainings and visits to industry.",
+          pet: "Covers oil and gas: drilling, production and the companies behind them.",
+          ai: "Brings AI, robotics and automation into the chapter's programme.",
+          chem: "Covers process and chemical engineering topics and the plants that use them.",
+          pr: "Tells the chapter's story: posts, design, photos and video.",
+        },
+      },
       gain: {
         kicker: "[ What you gain ]", title: "Build", titleEm: "career-ready", titleEnd: "engineering skills",
         items: [
@@ -264,6 +279,21 @@ export const CHAPTER = {
         storyTitle: ["", "Real", "hekayə.", "Bizimlə işləyən insanlardan."],
         storySub: "Bölmə ilə öyrənmək, dərs demək və tədbir qurmaq necədir.",
         storyLabel: "[ Rəylər ]",
+      },
+      teams: {
+        kicker: "[ Bölməni kim idarə edir ]", title: "Səkkiz komanda,", titleEm: "bir bölmə", titleEnd: "",
+        sub: "Komandanı seçin, kimlərdən ibarət olduğunu görün. Bu saytdakı hər təlim, səfər və sertifikat onlardan birinin işidir.",
+        members: "üzv", cta: "Bütün idarə heyəti", to: "/board",
+        about: {
+          lead: "Bölmənin mövsüm üzrə istiqamətini müəyyən edir, IMechE, universitet və tərəfdaşlar qarşısında onu təmsil edir.",
+          hr: "Yeni üzvləri qəbul edir, adaptasiyasına kömək edir və il boyu fəal saxlayır.",
+          events: "Planları tədbirə çevirir: otaqlar, spikerlər, qeydiyyat və tədbir günü hər şey.",
+          mech: "Mexanika istiqamətini aparır: dizayn və simulyasiya təlimləri, sənayeyə səfərlər.",
+          pet: "Neft-qaz mövzularını əhatə edir: qazma, hasilat və bu işin arxasındakı şirkətlər.",
+          ai: "Süni intellekt, robototexnika və avtomatlaşdırmanı bölmənin proqramına gətirir.",
+          chem: "Proses və kimya mühəndisliyi mövzularını və onları tətbiq edən zavodları əhatə edir.",
+          pr: "Bölmənin hekayəsini danışır: paylaşımlar, dizayn, foto və video.",
+        },
       },
       gain: {
         kicker: "[ Nə qazanırsınız ]", title: "Karyeraya", titleEm: "hazır", titleEnd: "mühəndislik bacarıqları qurun",

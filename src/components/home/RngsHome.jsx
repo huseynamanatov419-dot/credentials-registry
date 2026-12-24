@@ -438,14 +438,14 @@ export function Reel() {
   const [hasVideo, setHasVideo] = useState(true);
   const reduced = useReduced();
   const vid = useRef(null);
-  const frame = useRef(null), card = useRef(null), shade = useRef(null);
+  const frame = useRef(null), card = useRef(null), shade = useRef(null), shadeC = useRef(null);
   /* as the reel scrolls up into view, the card glides from the centre to the left edge and stretches to the
      frame's full height, docking there as a side panel (the hero's text-on-the-left layout) */
   useEffect(() => {
-    const f = frame.current, k = card.current, g = shade.current;
-    if (!f || !k || !g) return;
+    const f = frame.current, k = card.current, g = shade.current, gc = shadeC.current;
+    if (!f || !k || !g || !gc) return;
     let raf = 0, h0 = 0;
-    const clear = () => { k.style.cssText = ""; k.dataset.docked = ""; g.style.opacity = "0"; };
+    const clear = () => { k.style.cssText = ""; k.dataset.left = ""; g.style.opacity = "0"; gc.style.opacity = "1"; };
     const run = () => {
       raf = 0;
       if (window.innerWidth < 1024 || reduced) { clear(); return; }
@@ -456,12 +456,12 @@ export function Reel() {
       const W = r.width, H = r.height, w = k.offsetWidth, h = h0 + (H - h0) * e;
       Object.assign(k.style, {
         position: "absolute", margin: "0", left: `${((W - w) / 2) * (1 - e)}px`, top: `${(H - h) / 2}px`, height: `${h}px`,
-        borderRadius: `${16 * (1 - e)}px`, display: "flex", flexDirection: "column", justifyContent: "center",
+        display: "flex", flexDirection: "column", justifyContent: "center",
         alignItems: e > 0.6 ? "flex-start" : "center",
       });
-      k.dataset.docked = e > 0.6 ? "1" : "";
-      k.style.backdropFilter = k.style.webkitBackdropFilter = `blur(${12 * Math.max(0, 1 - e / 0.6)}px)`;
-      g.style.opacity = String(Math.max(0, (e - 0.35) / 0.65));
+      k.dataset.left = e > 0.6 ? "1" : "";
+      g.style.opacity = String(e);
+      gc.style.opacity = String(1 - e);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(run); };
     const rs = () => { h0 = 0; on(); };
@@ -480,8 +480,9 @@ export function Reel() {
         )}
         <div className="absolute inset-0 bg-[#141413]/25" />
         <Viewfinder />
-        <div ref={shade} aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300" style={{ background: "linear-gradient(90deg, rgba(20,20,19,.82) 0%, rgba(20,20,19,.62) 22%, rgba(20,20,19,.30) 36%, rgba(20,20,19,.08) 46%, rgba(20,20,19,0) 56%)" }} />
-        <div ref={card} className="rl-card relative mx-4 w-full max-w-[560px] overflow-hidden rounded-2xl border border-black/10 bg-white/90 px-7 pb-8 pt-9 text-center text-[#141413] shadow-2xl backdrop-blur-md sm:px-10">
+        <div ref={shadeC} aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 42% 48% at 50% 50%, rgba(20,20,19,.62) 0%, rgba(20,20,19,.34) 45%, rgba(20,20,19,0) 100%)" }} />
+        <div ref={shade} aria-hidden className="pointer-events-none absolute inset-0 opacity-0" style={{ background: "linear-gradient(90deg, rgba(20,20,19,.82) 0%, rgba(20,20,19,.62) 22%, rgba(20,20,19,.30) 36%, rgba(20,20,19,.08) 46%, rgba(20,20,19,0) 56%)" }} />
+        <div ref={card} className="rl-card relative mx-4 w-full max-w-[560px] px-7 pb-8 pt-9 text-center text-white sm:px-10">
           <span aria-hidden className="rl-bar absolute inset-x-0 top-0 h-1 bg-[#E30613]" />
           <span className="rl-badge absolute right-4 top-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6e6e6b]">{r.badge}</span>
           <h2 id="reel-t" className="display mt-4 text-[clamp(30px,3.6vw,46px)] leading-[1.1]">

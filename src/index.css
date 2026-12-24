@@ -303,13 +303,12 @@ body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), 
 @keyframes rc-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .15; } }
 .rc-blink { animation: rc-blink 1.2s steps(1) infinite; }
 
-/* home reel card: docked on the left, it drops its box and reads like the hero's text over a soft shade */
-.rl-card { transition: background-color .5s, color .5s, box-shadow .5s, border-color .5s, backdrop-filter .5s, padding .5s; }
-.rl-card .rl-bar, .rl-card .rl-badge, .rl-card .rl-sub, .rl-card .rl-cta { transition: opacity .5s, color .5s, background-color .3s; }
-.rl-card[data-docked="1"] { background-color: transparent !important; border-color: transparent !important; box-shadow: none !important;
-  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; color: #fff !important; text-align: left; padding-left: 64px !important; text-shadow: 0 1px 18px rgba(0,0,0,.35); }
-.rl-card[data-docked="1"] .rl-bar { opacity: 0; }
-.rl-card[data-docked="1"] .rl-badge { color: rgba(255,255,255,.65) !important; position: static; margin-bottom: 4px; }
-.rl-card[data-docked="1"] .rl-sub { color: rgba(255,255,255,.82) !important; margin-left: 0; }
-.rl-card[data-docked="1"] .rl-cta { background-color: #fff !important; color: #141413 !important; text-shadow: none; }
-.rl-card[data-docked="1"] .rl-cta:hover { background-color: #E30613 !important; color: #fff !important; }
+/* home reel card: plain text over a soft shade, like the hero; centred first, then left-aligned once docked */
+.rl-card { text-shadow: 0 1px 18px rgba(0,0,0,.35); }
+.rl-card .rl-bar { display: none; }
+.rl-card .rl-badge { color: rgba(255,255,255,.7); position: static; display: block; margin-bottom: 4px; }
+.rl-card .rl-sub { color: rgba(255,255,255,.84); }
+.rl-card .rl-cta { background-color: #fff; color: #141413; text-shadow: none; }
+.rl-card .rl-cta:hover { background-color: #E30613; color: #fff; }
+.rl-card[data-left="1"] { text-align: left; padding-left: 64px; }
+.rl-card[data-left="1"] .rl-sub { margin-left: 0; }

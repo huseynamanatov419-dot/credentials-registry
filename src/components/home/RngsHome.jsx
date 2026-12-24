@@ -434,31 +434,37 @@ export function Reel() {
   const { c } = useChapter();
   const r = c.home.reel;
   const media = useEventMedia();
-  const poster = eventPhoto(media, HOME_MEDIA.reel.posterEvent, 1920);
+  const poster = HOME_MEDIA.reel.poster ? { src: HOME_MEDIA.reel.poster, pos: "50% 50%" } : eventPhoto(media, HOME_MEDIA.reel.posterEvent, 1920);
   const [hasVideo, setHasVideo] = useState(true);
   const reduced = useReduced();
   const vid = useRef(null);
   const frame = useRef(null), card = useRef(null);
-  /* as the reel scrolls up into view, the card glides from the centre to the left edge, uncovering the video */
+  /* as the reel scrolls up into view, the card glides from the centre to the left edge and stretches to the
+     frame's full height, docking there as a side panel (the hero's text-on-the-left layout) */
   useEffect(() => {
     const f = frame.current, k = card.current;
     if (!f || !k) return;
-    let raf = 0;
+    let raf = 0, h0 = 0;
+    const clear = () => { k.style.cssText = ""; };
     const run = () => {
       raf = 0;
-      const wide = window.innerWidth >= 1024;
-      if (!wide || reduced) { k.style.transform = ""; return; }
+      if (window.innerWidth < 1024 || reduced) { clear(); return; }
+      if (!h0) { clear(); h0 = k.offsetHeight; }
       const r = f.getBoundingClientRect(), vh = window.innerHeight;
-      const p = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.65)));
-      const e = 1 - Math.pow(1 - p, 3);
-      const off = Math.max(0, (r.width - k.offsetWidth) / 2 - 64);
-      k.style.transform = `translate3d(${-off * e}px,0,0) rotate(${-1.2 * Math.sin(Math.PI * e)}deg)`;
+      const p = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.7)));
+      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const W = r.width, H = r.height, w = k.offsetWidth, h = h0 + (H - h0) * e;
+      Object.assign(k.style, {
+        position: "absolute", margin: "0", left: `${((W - w) / 2) * (1 - e)}px`, top: `${(H - h) / 2}px`, height: `${h}px`,
+        borderRadius: `${16 * (1 - e)}px`, display: "flex", flexDirection: "column", justifyContent: "center",
+      });
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(run); };
+    const rs = () => { h0 = 0; on(); };
     run();
     window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+    window.addEventListener("resize", rs);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", rs); cancelAnimationFrame(raf); };
   }, [reduced]);
   return (
     <section data-tone="gray" aria-labelledby="reel-t" className="px-3 py-3 sm:px-5">
@@ -470,7 +476,7 @@ export function Reel() {
         )}
         <div className="absolute inset-0 bg-[#141413]/25" />
         <Viewfinder />
-        <div ref={card} className="relative mx-4 w-full max-w-[560px] overflow-hidden rounded-2xl will-change-transform border border-black/10 bg-white/90 px-7 pb-8 pt-9 text-center text-[#141413] shadow-2xl backdrop-blur-md sm:px-10">
+        <div ref={card} className="relative mx-4 w-full max-w-[560px] overflow-hidden rounded-2xl border border-black/10 bg-white/90 px-7 pb-8 pt-9 text-center text-[#141413] shadow-2xl backdrop-blur-md sm:px-10">
           <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[#E30613]" />
           <span className="absolute right-4 top-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6e6e6b]">{r.badge}</span>
           <h2 id="reel-t" className="display mt-4 text-[clamp(30px,3.6vw,46px)] leading-[1.1]">

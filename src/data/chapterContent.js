@@ -87,7 +87,7 @@ export const SPONSORS = ["[Sponsor One]", "[Sponsor Two]", "[Sponsor Three]", "[
    poster (a real event photo from Drive) shows. outro: put a photo at /public/home/outro.jpg and set image to it;
    until then the HQ photo is used, blurred sideways, over this gradient --- */
 export const HOME_MEDIA = {
-  reel: { src: "/chapter-reel.mp4", posterEvent: "drillnova",
+  reel: { src: "/chapter-reel.mp4", poster: "/chapter-reel.jpg", posterEvent: "drillnova",
     credit: { name: { en: "Aytaj Rahimova", az: "Aytac Rəhimova" }, role: { en: "Videographer · PR team", az: "Videoqraf · PR komandası" }, href: "/board" } },
   outro: { image: "/home/imeche-hq.jpg", fallback: "radial-gradient(120% 90% at 30% 20%, #3a3a37 0%, #1e1e1c 45%, #141413 100%)" },
 };

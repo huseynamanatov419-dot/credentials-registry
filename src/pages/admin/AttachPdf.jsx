@@ -128,7 +128,7 @@ export default function AttachPdf({ a, creds, onDone, onClose, guard }) {
     setBusy("send"); setDone(null); setCleanup(null);
     const list = ready, pairs = [];
     /* one id for the whole upload: the server keeps the "before" snapshot under it for 15 minutes */
-    const batchId = (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9-]/g, "");
+    const batchId = (crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, "0")).join("")).replace(/[^A-Za-z0-9-]/g, "");
     let n = 0; setProg({ n: 0, all: list.length });
     try {
       for (let i = 0; i < list.length; i += POOL) {

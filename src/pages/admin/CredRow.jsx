@@ -78,7 +78,7 @@ export default function CredRow({ a, c, prog, picked, onPick, files, run, guard,
       <td><TierBadge tier={c.tier} t={t} /></td>
       <td className="whitespace-nowrap text-[13px] text-muted">{c.issued}</td>
       <td className="whitespace-nowrap">
-        {c.file ? <a href={c.file} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 text-[13px] text-ok hover:underline"><Paperclip size={13} aria-hidden />{a.file}{c.showFile === false && <span className="ml-1 text-muted">({a.fileHidden})</span>}</a>
+        {c.file ? <a href={c.fileLink || "#"} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-1 text-[13px] text-ok hover:underline"><Paperclip size={13} aria-hidden />{a.file}{c.showFile === false && <span className="ml-1 text-muted">({a.fileHidden})</span>}</a>
           : files ? <>
               <input ref={inp} type="file" accept="application/pdf,image/png,image/jpeg" className="hidden" onChange={(e) => attach(e.target.files[0])} />
               <button type="button" onClick={() => inp.current.click()} className="inline-flex min-h-10 items-center gap-1 text-[13px] text-muted hover:text-seal">{up ? <Loader2 size={13} className="spin" aria-hidden /> : <Upload size={13} aria-hidden />}{a.attach}</button>

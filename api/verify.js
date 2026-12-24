@@ -7,6 +7,8 @@ export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") { res.setHeader("Allow", "GET"); return res.status(405).json({ error: "method" }); }
   try {
     if (req.query.programs) {
+      /* edge-cached for a minute, so only cache misses reach here; bounded all the same */
+      if (await limited("programs", ipOf(req), 120, 60)) { res.setHeader("Retry-After", "60"); res.setHeader("Cache-Control", "no-store"); return res.status(429).json({ error: "busy" }); }
       res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
       return res.status(200).json(await programList());
     }

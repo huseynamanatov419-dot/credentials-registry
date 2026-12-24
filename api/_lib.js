@@ -59,29 +59,46 @@ export function ready() {
 /* false while a move is pending: the password may not be set again on a half-moved store */
 export const settled = async () => !own || !shared || globalThis.__CV_REDIS || !!(await own.get("cv:migrated"));
 
-export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "cv:admin", secret: "cv:secret", feedback: "cv:feedback", hidden: "cv:hidden_programs", audit: "cv:audit", orphans: "cv:orphan_blobs" };
+export const K = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", admin: "cv:admin", secret: "cv:secret", feedback: "cv:feedback", hidden: "cv:hidden_programs", audit: "cv:audit", orphans: "cv:orphan_blobs", filesha: "cv:filesha" };
 
-/* the caller's address as Vercel's edge saw it (x-real-ip is set by Vercel, not by the client) */
-export const ipOf = (req) => String(req.headers["x-real-ip"] || String(req.headers["x-forwarded-for"] || "").split(",")[0] || "local").trim().slice(0, 64);
+/* the caller's address. Trusted proxy: Vercel's edge sets x-real-ip (and x-vercel-forwarded-for) itself and
+   overwrites anything a client sends, so only those two are read; x-forwarded-for is never trusted. */
+export const ipOf = (req) => String(req.headers["x-real-ip"] || String(req.headers["x-vercel-forwarded-for"] || "").split(",")[0] || "local").trim().slice(0, 64);
 
-/* fixed-window counter in the store, shared by every function instance; true = over the limit */
-export async function limited(name, ip, max, windowSec) {
-  if (!redis) return false;
-  const key = `cv:rl:${name}:${crypto.createHash("sha256").update(ip).digest("hex").slice(0, 24)}`;
+/* fixed-window counter in the store, shared by every function instance; true = over the limit.
+   strict: for sign-in, MFA, uploads and admin changes the limit must hold, so without a store the answer is
+   "over the limit" (fail closed); a store error is thrown and the caller answers 500, never "allowed". */
+export async function limited(name, ip, max, windowSec, { strict = false } = {}) {
+  if (!redis) return strict;
+  const key = `cv:rl:${name}:${crypto.createHash("sha256").update(String(ip)).digest("hex").slice(0, 24)}`;
   const n = await redis.incr(key);
   if (n === 1) await redis.expire(key, windowSec);
+  if (n === max + 1) console.warn(`rate-limit ${name} reached by ${key.slice(-8)}`); /* hashed address only */
   return n > max;
 }
 
-/* certificate files may only point into this project's own Blob store */
-const storeId = (/^vercel_blob_rw_([A-Za-z0-9]+)_/.exec(process.env.BLOB_READ_WRITE_TOKEN || "") || [])[1];
-export function ownBlob(u) {
+/* certificate files may only point into this project's own Blob stores: the public one (older files) and, once
+   connected, the private one (BLOB_PRIVATE_READ_WRITE_TOKEN), where every new file goes */
+const sid = (t) => ((/^vercel_blob_rw_([A-Za-z0-9]+)_/.exec(t || "") || [])[1] || "").toLowerCase();
+export const STORE = { pub: sid(process.env.BLOB_READ_WRITE_TOKEN), priv: sid(process.env.BLOB_PRIVATE_READ_WRITE_TOKEN) };
+const CERT = /^\/certs\/[A-Z0-9]{2,12}\/[A-Z0-9-]{6,30}(-[A-Za-z0-9]+)?\.(pdf|png|jpe?g)$/i;
+const QUAR = /^\/quarantine\/certs\/[A-Z0-9]{2,12}\/[A-Z0-9-]{6,30}(-[A-Za-z0-9]+)?\.(pdf|png|jpe?g)$/i;
+/* which of our stores a URL is in: "pub", "priv" or "" (not ours) */
+export function storeOf(u) {
   try {
     const x = new URL(String(u));
-    if (x.protocol !== "https:" || !x.hostname.endsWith(".public.blob.vercel-storage.com")) return false;
-    if (!/^\/certs\/[A-Z0-9]{2,12}\/[A-Z0-9-]{6,30}(-[A-Za-z0-9]+)?\.(pdf|png|jpe?g)$/i.test(x.pathname)) return false;
-    return storeId ? x.hostname.split(".")[0] === storeId.toLowerCase() : true;
-  } catch { return false; }
+    if (x.protocol !== "https:" || !x.hostname.endsWith(".blob.vercel-storage.com")) return "";
+    const id = x.hostname.split(".")[0], kind = x.hostname.split(".")[1];
+    if (STORE.priv && id === STORE.priv) return "priv";
+    if (kind === "public" && (!STORE.pub || id === STORE.pub)) return "pub";
+    return "";
+  } catch { return ""; }
+}
+export function ownBlob(u) {
+  try { return !!storeOf(u) && CERT.test(new URL(String(u)).pathname); } catch { return false; }
+}
+export function ownQuarantine(u) {
+  try { return !!storeOf(u) && QUAR.test(new URL(String(u)).pathname); } catch { return false; }
 }
 
 /* ───── sample data (shown only while no store is connected, and marked "sample" everywhere) ───── */
@@ -109,15 +126,25 @@ export function pwOk(pw, rec) {
   const a = Buffer.from(hashPw(pw, rec.salt).hash, "hex"), b = Buffer.from(rec.hash, "hex");
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
-async function secret() {
+export async function secret() {
   let s = await redis.get(K.secret);
   if (!s) { await redis.set(K.secret, crypto.randomBytes(32).toString("hex"), { nx: true }); s = await redis.get(K.secret); }
   return s;
 }
+/* every session has a random id kept in the store for its lifetime: logout deletes it, so a copied cookie stops
+   working at once; a password or MFA change bumps the version and ends every other session */
 export async function sign(ver, remember = true) {
-  const p = Buffer.from(JSON.stringify({ exp: Date.now() + (remember ? 7 * 864e5 : 12 * 36e5), v: ver, r: remember ? 1 : 0 })).toString("base64url");
+  const ttl = remember ? 7 * 864e5 : 12 * 36e5, s = crypto.randomBytes(18).toString("base64url");
+  await redis.set(`cv:sess:${s}`, 1, { ex: Math.ceil(ttl / 1000) });
+  const p = Buffer.from(JSON.stringify({ exp: Date.now() + ttl, v: ver, r: remember ? 1 : 0, s })).toString("base64url");
   return p + "." + crypto.createHmac("sha256", await secret()).update(p).digest("base64url");
 }
+export async function endSession(tok) {
+  try { const j = JSON.parse(Buffer.from(String(tok).split(".")[0], "base64url").toString()); if (j.s) await redis.del(`cv:sess:${j.s}`); } catch { /* not a token */ }
+}
+/* HMAC of any short text with the store's secret (signed download links, MFA tickets) */
+export async function mac(text) { return crypto.createHmac("sha256", await secret()).update(String(text)).digest("base64url"); }
+export const macEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 export async function authed(tok) {
   if (!redis || !tok || typeof tok !== "string") return false;
   const [p, sig] = tok.split(".");
@@ -126,8 +153,9 @@ export async function authed(tok) {
   if (want.length !== sig.length || !crypto.timingSafeEqual(Buffer.from(want), Buffer.from(sig))) return false;
   try {
     const j = JSON.parse(Buffer.from(p, "base64url").toString());
+    if (!(j.exp > Date.now()) || !j.s || !(await redis.get(`cv:sess:${j.s}`))) return false;
     const rec = await redis.get(K.admin);
-    return j.exp > Date.now() && rec && j.v === rec.ver;
+    return !!rec && j.v === rec.ver;
   } catch { return false; }
 }
 
@@ -136,7 +164,9 @@ export async function authed(tok) {
    unless showFile is off; a revocation reason only if the admin chose to publish it (reasonPublic, default off) */
 export const pub = (c) => c && ({
   id: c.id, program: c.program, name: c.name, issued: c.issued, v: c.v || 1,
-  file: c.showFile === false ? "" : c.file || "", /* the original PDF only while the admin leaves it public */
+  /* never the storage URL: lookup() swaps this for a short-lived signed /f/ link, and only while the file is public
+     and the credential is not revoked */
+  file: "", hasFile: !!c.file && c.showFile !== false && !c.revoked,
   /* a hidden grade hides the tier too: "excellence" alone would tell the world the score was 90 or more */
   ...(c.showGrade === false ? { gradeHidden: true, tier: "verified" } : { score: c.score, tier: c.tier || tierOf(c.score) }),
   revoked: !!c.revoked, reason: c.revoked && c.reasonPublic ? c.reason || "" : "",
@@ -176,7 +206,7 @@ export function gate(req, res, methods = ["POST"]) {
   if (o) { res.setHeader("Access-Control-Allow-Origin", o); res.setHeader("Access-Control-Allow-Credentials", "true"); }
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Methods", methods.join(", "));
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-cv-csrf");
     res.setHeader("Access-Control-Max-Age", "600");
     res.status(204).end(); return true;
   }
@@ -185,9 +215,19 @@ export function gate(req, res, methods = ["POST"]) {
 }
 
 /* a JSON body that cannot be read is the caller's mistake: 400, never a stack trace */
+export const MAX_BODY = 2 * 1024 * 1024; /* 2 MB of JSON: a 2000-row import fits many times over */
 export function readBody(req) {
-  try { const b = body(req); return b && typeof b === "object" && !Array.isArray(b) ? b : null; } catch { return null; }
+  try {
+    if (typeof req.body === "string" && req.body.length > MAX_BODY) return null;
+    if (req.body && typeof req.body === "object" && JSON.stringify(req.body).length > MAX_BODY) return null;
+    const b = body(req); return b && typeof b === "object" && !Array.isArray(b) ? b : null;
+  } catch { return null; }
 }
+
+/* CSRF: on top of SameSite=Strict and the origin check, every admin change must carry a custom header. A
+   cross-site form cannot set one, and a cross-site script would need a preflight, which gate() refuses. */
+export const CSRF = "x-cv-csrf";
+export const csrfOk = (req) => req.headers[CSRF] === "1";
 
 /* ───── admin session cookie: HttpOnly, Secure, SameSite=Strict; the token never reaches page scripts ───── */
 export const COOKIE = "cv_admin";
@@ -196,11 +236,17 @@ export function cookieToken(req) {
   const m = new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`).exec(String(req.headers.cookie || ""));
   return m ? decodeURIComponent(m[1]) : "";
 }
+/* several cookies in one answer (e.g. the MFA ticket cleared and the session set): Set-Cookie as a list */
+export function addCookie(res, c) {
+  const name = c.split("=")[0];
+  res.__cookies = [...(res.__cookies || []).filter((x) => x.split("=")[0] !== name), c];
+  res.setHeader("Set-Cookie", res.__cookies.length === 1 ? res.__cookies[0] : res.__cookies);
+}
 export function setSession(res, tok, ttl) {
-  res.setHeader("Set-Cookie", `${COOKIE}=${encodeURIComponent(tok)}; Path=/; Max-Age=${Math.floor(ttl / 1000)}; HttpOnly; Secure; SameSite=Strict`);
+  addCookie(res, `${COOKIE}=${encodeURIComponent(tok)}; Path=/; Max-Age=${Math.floor(ttl / 1000)}; HttpOnly; Secure; SameSite=Strict`);
 }
 export function clearSession(res) {
-  res.setHeader("Set-Cookie", `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`);
+  addCookie(res, `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`);
 }
 /* how long the session behind a valid token has to live (0 = invalid); used to keep "remember me" on renewal */
 export function tokenTtl(tok) {

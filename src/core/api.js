@@ -33,7 +33,7 @@ export class ApiError extends Error {
 }
 
 export async function admin(action, data = {}) {
-  const j = await call("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ action, ...data }) });
+  const j = await call("/api/admin", { method: "POST", headers: { "Content-Type": "application/json", "x-cv-csrf": "1" }, credentials: "same-origin", body: JSON.stringify({ action, ...data }) });
   if (!j.ok) throw new ApiError(j.error === "network" ? "No connection to the server. Check the internet and try again." : j.error || "Something went wrong.", j.status);
   return j;
 }

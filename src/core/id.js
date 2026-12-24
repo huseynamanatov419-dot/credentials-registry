@@ -38,7 +38,15 @@ function legacyCheck(prefix, body) {
   return ALPHA[sum % 32];
 }
 
-export function makeId(prefix, rand = Math.random) {
+/* a uniform number in [0, 1) from the platform's CSPRNG (Web Crypto: browsers and Node 19+). 2^32 is a multiple of
+   32, so floor(x * 32) picks each of the 32 letters with exactly equal chance. Tests may pass their own rand. */
+export function secureRand() {
+  const a = new Uint32Array(1);
+  globalThis.crypto.getRandomValues(a);
+  return a[0] / 4294967296;
+}
+
+export function makeId(prefix, rand = secureRand) {
   let body = "";
   for (let i = 0; i < 7; i++) body += ALPHA[Math.floor(rand() * 32)];
   const full = body + checkChar(prefix, body);

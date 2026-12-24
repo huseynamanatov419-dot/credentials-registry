@@ -35,7 +35,7 @@ export default function Admin() {
             <p className="mt-3 text-[15px] text-muted">{a.noStore}</p>
           </div>
         )}
-        {st?.store && !auth.signed && <Gate a={a} first={!st.claimed} setupOpen={!!st.setupOpen} signIn={auth.signIn} />}
+        {st?.store && !auth.signed && <Gate a={a} first={!st.claimed} setupOpen={!!st.setupOpen} signIn={auth.signIn} verifyCode={auth.verifyCode} />}
         {st?.store && auth.signed && <Panel a={a} files={st.files} onOut={auth.signOut} />}
       </main>
     </div>

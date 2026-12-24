@@ -22,8 +22,11 @@
 //   files.attach also takes keepOld and returns { previous, replaced }; files.revert {items:[{id,prev,cur}]} undoes it
 //   files.discard {urls:[...]}  -> { deleted }   (uploaded files that ended up attached to no one: a failed batch rolls back)
 import crypto from "node:crypto";
-import { redis, K, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ready, settled, gate, readBody, cookieToken, setSession, clearSession, tokenTtl, SESSION } from "./_lib.js";
-import { del as delBlob } from "@vercel/blob";
+import { redis, K, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ownQuarantine, ready, settled, gate, readBody, cookieToken, setSession, clearSession, tokenTtl, SESSION, endSession, csrfOk, mac, macEq, secret, storeOf, addCookie } from "./_lib.js";
+import { deleteFiles, release, privateStore, readFile, TYPES } from "./_files.js";
+import { put } from "@vercel/blob";
+import * as totp from "./_totp.js";
+import { snapshot } from "./_backup.js";
 import { makeId, tierOf, normalize } from "../src/core/id.js";
 import { latinName } from "../src/core/names.js";
 import { isValidCalendarDate } from "../src/core/dates.js";
@@ -68,7 +71,7 @@ async function dropBlobs(urls) {
   try {
     for (let i = 0; i < gone.length; i += 100) {
       const part = gone.slice(i, i + 100);
-      try { await (globalThis.__CV_BLOB_DEL || delBlob)(part, { abortSignal: ctl.signal }); out.deleted.push(...part); } /* __CV_BLOB_DEL: tests only */
+      try { await deleteFiles(part, { abortSignal: ctl.signal }); out.deleted.push(...part); } /* __CV_BLOB_DEL: tests only */
       catch (e) { console.error("blob delete", e); out.failed.push(...part); }
     }
   } finally { clearTimeout(t); }
@@ -82,22 +85,55 @@ async function dropBlobs(urls) {
 const BATCH = (id) => `cv:batch:${id}`;
 const batchOk = (id) => /^[A-Za-z0-9-]{8,64}$/.test(String(id || ""));
 
+/* MFA sign-in ticket: after a correct password, a 5-minute HttpOnly cookie that only lets the holder try a code */
+const MFA_COOKIE = "cv_mfa";
+const mfaCookie = (res, v, ttl) => addCookie(res, `${MFA_COOKIE}=${v}; Path=/api; Max-Age=${ttl}; HttpOnly; Secure; SameSite=Strict`);
+const readCookie = (req, name) => { const m = new RegExp(`(?:^|;\\s*)${name}=([^;]+)`).exec(String(req.headers.cookie || "")); return m ? decodeURIComponent(m[1]) : ""; };
+async function ticket(ver, remember) {
+  const p = Buffer.from(JSON.stringify({ exp: Date.now() + 5 * 60e3, v: ver, r: remember ? 1 : 0, n: crypto.randomBytes(9).toString("base64url") })).toString("base64url");
+  return `${p}.${await mac(`mfa|${p}`)}`;
+}
+async function readTicket(t) {
+  const [p, s] = String(t || "").split(".");
+  if (!p || !s || !macEq(s, await mac(`mfa|${p}`))) return null;
+  try { const j = JSON.parse(Buffer.from(p, "base64url").toString()); return j.exp > Date.now() ? j : null; } catch { return null; }
+}
+/* a TOTP code or a recovery code against the stored MFA record; returns the updated record or null */
+async function mfaCheck(rec, input) {
+  const m = rec?.mfa;
+  if (!m?.on) return null;
+  const raw = String(input || "").trim();
+  if (/^\d{3}\s?\d{3}$/.test(raw)) {
+    const st = totp.check(totp.open(m.secret, await secret()), raw, m.last ?? -1);
+    return st < 0 ? null : { ...rec, mfa: { ...m, last: st } };
+  }
+  const h = totp.hashCode(raw), i = (m.rc || []).findIndex((x) => crypto.timingSafeEqual(Buffer.from(x), Buffer.from(h)));
+  return i < 0 ? null : { ...rec, mfa: { ...m, rc: m.rc.filter((_, k) => k !== i) }, usedRecovery: true };
+}
+
 export default async function handler(req, res) {
   if (gate(req, res)) return;
   const ok = (j) => res.status(200).json(j), no = (code, msg) => res.status(code).json({ error: msg });
   const b = readBody(req);
   if (!b) return no(400, "The request could not be read.");
-  /* the session lives in an HttpOnly cookie; a token in the body is still accepted for scripts and tests */
-  const tok = cookieToken(req) || (typeof b.token === "string" ? b.token : "");
+  if (typeof b.action !== "string") return no(400, "No action.");
+  /* the session lives only in the HttpOnly cookie: tokens in bodies, queries or URLs are not accepted */
+  const tok = cookieToken(req);
+  const ip = ipOf(req);
   try {
     await ready();
-    if (b.action === "status") return ok({ store: !!redis, files: !!process.env.BLOB_READ_WRITE_TOKEN, claimed: !!(redis && (await redis.get(K.admin))), setupOpen: !!process.env.ADMIN_SETUP_SECRET, signed: !!(redis && tok && (await authed(tok))) });
-    if (b.action === "logout") { clearSession(res); return ok({ ok: true }); }
+    if (b.action === "status") {
+      const rec = redis ? await redis.get(K.admin) : null;
+      return ok({ store: !!redis, files: !!process.env.BLOB_READ_WRITE_TOKEN, filesPrivate: privateStore(), scanning: !!process.env.CLOUDMERSIVE_API_KEY,
+        claimed: !!rec, setupOpen: !!process.env.ADMIN_SETUP_SECRET, signed: !!(redis && tok && (await authed(tok))), mfa: !!rec?.mfa?.on });
+    }
+    if (!csrfOk(req)) return no(403, "Missing request header. Reload the page and try again.");
+    if (b.action === "logout") { if (tok && redis) await endSession(tok); clearSession(res); return ok({ ok: true }); }
     if (!redis) return no(503, "No store is connected yet. In Vercel open this project → Storage and connect the Upstash store, then redeploy.");
 
     if (b.action === "setup" || b.action === "login") {
-      if (await limited("login", ipOf(req), 8, 15 * 60)) return no(429, "Too many tries. Wait 15 minutes.");
-      const pw = String(b.password || "");
+      if (await limited("login", ip, 8, 15 * 60, { strict: true })) return no(429, "Too many tries. Wait 15 minutes.");
+      const pw = String(b.password || "").slice(0, 512);
       const remember = b.remember !== false;
       const rec = await redis.get(K.admin);
       if (b.action === "setup") {
@@ -114,16 +150,52 @@ export default async function handler(req, res) {
         return ok({ ok: true });
       }
       if (!pwOk(pw, rec)) return no(401, "Wrong password.");
+      /* with MFA on, the password alone only earns a 5-minute ticket to enter the code */
+      if (rec.mfa?.on) { mfaCookie(res, encodeURIComponent(await ticket(rec.ver, remember)), 300); return ok({ mfa: true }); }
       setSession(res, await sign(rec.ver, remember), remember ? SESSION.remember : SESSION.short);
+      return ok({ ok: true });
+    }
+
+    if (b.action === "mfa.verify") {
+      if (await limited("mfa", ip, 6, 5 * 60, { strict: true })) return no(429, "Too many codes. Wait 5 minutes.");
+      const t = await readTicket(readCookie(req, MFA_COOKIE));
+      if (!t) { mfaCookie(res, "", 0); return no(401, "The sign-in expired. Enter the password again."); }
+      /* at most 5 tries per ticket, wherever they come from */
+      const tries = await redis.incr(`cv:mfa:try:${t.n}`); if (tries === 1) await redis.expire(`cv:mfa:try:${t.n}`, 300);
+      if (tries > 5) { mfaCookie(res, "", 0); return no(429, "Too many codes. Enter the password again."); }
+      const rec = await redis.get(K.admin);
+      if (!rec || rec.ver !== t.v) { mfaCookie(res, "", 0); return no(401, "The sign-in expired. Enter the password again."); }
+      const next = await mfaCheck(rec, b.code);
+      if (!next) return no(401, "That code is not right.");
+      const { usedRecovery, ...save } = next;
+      await redis.set(K.admin, save);
+      if (usedRecovery) await audit("mfa.recovery.used", "admin", `${save.mfa.rc.length} recovery codes left`);
+      mfaCookie(res, "", 0);
+      setSession(res, await sign(rec.ver, !!t.r), t.r ? SESSION.remember : SESSION.short); /* a fresh session id */
+      return ok({ ok: true, recoveryLeft: usedRecovery ? save.mfa.rc.length : undefined });
+    }
+
+    if (b.action === "mfa.reset") {
+      /* locked out (phone lost, no recovery codes): the password plus ADMIN_SETUP_SECRET, set again in Vercel for
+         the occasion, turn MFA off. 3 tries an hour. */
+      if (await limited("mfareset", ip, 3, 3600, { strict: true })) return no(429, "Too many tries. Wait an hour.");
+      const want = process.env.ADMIN_SETUP_SECRET || "";
+      const rec = await redis.get(K.admin);
+      if (!want) return no(403, "Add ADMIN_SETUP_SECRET in Vercel, redeploy, then try again.");
+      if (!same(b.setupSecret || "", want) || !pwOk(String(b.password || ""), rec)) return no(403, "The password or the setup secret is wrong.");
+      await redis.set(K.admin, { ...rec, mfa: undefined, ver: (rec.ver || 1) + 1 });
+      await audit("mfa.reset", "admin", "two-step sign-in turned off with the setup secret; every session ended");
       return ok({ ok: true });
     }
 
     if (!(await authed(tok))) {
       clearSession(res);
       /* guessing at tokens is throttled too */
-      if (await limited("authfail", ipOf(req), 30, 60)) { res.setHeader("Retry-After", "60"); return no(429, "Too many tries. Wait a minute."); }
+      if (await limited("authfail", ip, 30, 60, { strict: true })) { res.setHeader("Retry-After", "60"); return no(429, "Too many tries. Wait a minute."); }
       return no(401, "Signed out. Sign in again.");
     }
+    /* signed in: generous, but bounded */
+    if (await limited("admin", ip, 600, 60, { strict: true })) { res.setHeader("Retry-After", "60"); return no(429, "Too many requests. Wait a minute."); }
 
     switch (b.action) {
       case "password": {
@@ -134,8 +206,94 @@ export default async function handler(req, res) {
         await redis.set(K.admin, { ...hashPw(b.next), ver, at: Date.now() });
         await audit("password.change", "admin", "every other session signed out");
         const ttl = tokenTtl(tok);
-        setSession(res, await sign(ver, ttl === SESSION.remember), ttl);
+        await endSession(tok);
+        setSession(res, await sign(ver, ttl === SESSION.remember), ttl); /* rotated: a new session id */
         return ok({ ok: true });
+      }
+      /* ───── two-step sign-in (TOTP) ───── */
+      case "mfa.begin": {
+        if (await limited("mfaset", ip, 10, 3600, { strict: true })) return no(429, "Too many tries. Wait an hour.");
+        const sec = totp.newSecret();
+        await redis.set("cv:mfa:pending", totp.seal(sec, await secret()), { ex: 600 });
+        return ok({ secret: sec, uri: totp.uri(sec) });
+      }
+      case "mfa.enable": {
+        if (await limited("mfaset", ip, 10, 3600, { strict: true })) return no(429, "Too many tries. Wait an hour.");
+        const rec = await redis.get(K.admin), pend = await redis.get("cv:mfa:pending");
+        if (!pwOk(String(b.password || ""), rec)) return no(401, "The password is wrong.");
+        if (!pend) return no(410, "The setup expired. Start again.");
+        const sec = totp.open(pend, await secret()), st = totp.check(sec, b.code);
+        if (st < 0) return no(401, "That code is not right. Check the phone's clock and try the newest code.");
+        const codes = totp.recoveryCodes(), ver = (rec.ver || 1) + 1;
+        await redis.set(K.admin, { ...rec, ver, mfa: { on: true, secret: totp.seal(sec, await secret()), last: st, rc: codes.map(totp.hashCode), at: Date.now() } });
+        await redis.del("cv:mfa:pending");
+        await audit("mfa.enable", "admin", "two-step sign-in on; every other session ended");
+        const ttl = tokenTtl(tok); await endSession(tok); setSession(res, await sign(ver, ttl === SESSION.remember), ttl);
+        return ok({ recovery: codes }); /* shown once; the store keeps only their hashes */
+      }
+      case "mfa.disable": case "mfa.recovery": {
+        if (await limited("mfaset", ip, 10, 3600, { strict: true })) return no(429, "Too many tries. Wait an hour.");
+        const rec = await redis.get(K.admin);
+        if (!pwOk(String(b.password || ""), rec)) return no(401, "The password is wrong.");
+        const next = await mfaCheck(rec, b.code);
+        if (!next) return no(401, "That code is not right.");
+        const ver = (rec.ver || 1) + 1, ttl = tokenTtl(tok);
+        if (b.action === "mfa.disable") {
+          const { mfa: _drop, ...rest } = rec; void _drop;
+          await redis.set(K.admin, { ...rest, ver });
+          await audit("mfa.disable", "admin", "two-step sign-in off; every other session ended");
+          await endSession(tok); setSession(res, await sign(ver, ttl === SESSION.remember), ttl);
+          return ok({ ok: true });
+        }
+        const codes = totp.recoveryCodes();
+        await redis.set(K.admin, { ...next, usedRecovery: undefined, mfa: { ...next.mfa, rc: codes.map(totp.hashCode) } });
+        await audit("mfa.recovery.new", "admin", "new recovery codes; the old ones no longer work");
+        return ok({ recovery: codes });
+      }
+      /* ───── uploads: a file is attached only after it left quarantine with a clean scan ───── */
+      case "files.scan": {
+        if (await limited("scan", ip, 300, 3600, { strict: true })) return no(429, "Too many files this hour. Wait and try again.");
+        const url = String(b.url || "");
+        if (!ownQuarantine(url)) return no(400, "That file is not in this site's quarantine.");
+        const r = await release(url);
+        if (!r.ok) {
+          /* refused or not scanned: the file stays in quarantine (Blob removes it after a day) and is never attached */
+          if (r.reason === "scan-infected") { await deleteFiles([url]).catch(() => {}); await audit("files.scan.blocked", url.split("/").pop(), r.detail || "flagged by the virus scan"); }
+          const msg = {
+            "scan-unavailable": "Virus scanning is not set up yet (CLOUDMERSIVE_API_KEY). The file stays in quarantine and is not attached.",
+            "scan-infected": "The virus scan flagged this file. It was deleted and not attached.",
+            "scan-timeout": "The virus scan did not answer in time. The file stays in quarantine; try again.",
+            "pdf-active-content": "This PDF contains scripts, actions or embedded files, which a certificate must not have.",
+            "pdf-encrypted": "This PDF is password-protected or encrypted. Export it again without protection.",
+            "type-mismatch": "The file's contents do not match its extension.", "unknown-type": "Only PDF, PNG or JPG files.",
+          }[r.reason] || `The file could not be checked (${r.reason}). It stays in quarantine and is not attached.`;
+          return no(r.reason === "scan-unavailable" ? 503 : 422, msg);
+        }
+        await deleteFiles([url]).catch((e) => console.error("quarantine cleanup", e?.message));
+        await redis.hset(K.filesha, { [r.url]: { sha256: r.sha256, size: r.size, engine: r.engine, at: new Date().toISOString() } });
+        return ok({ url: r.url, sha256: r.sha256 });
+      }
+      case "files.privatize": {
+        /* move up to 10 older public files into the private store per call: copy, repoint, then delete the public copy */
+        if (!privateStore()) return no(409, "Connect a private Blob store first (BLOB_PRIVATE_READ_WRITE_TOKEN).");
+        const all = Object.values((await redis.hgetall(K.cred)) || {});
+        const todo = all.filter((c) => c.file && storeOf(c.file) === "pub");
+        const moved = [], failed = [];
+        for (const c of todo.slice(0, 10)) {
+          try {
+            const { bytes } = await readFile(c.file);
+            const path = new URL(c.file).pathname.slice(1).replace(/-[A-Za-z0-9]+(\.[a-z]+)$/i, "$1"), ext = path.split(".").pop().toLowerCase();
+            const out = await put(path, bytes, { access: "private", token: process.env.BLOB_PRIVATE_READ_WRITE_TOKEN, contentType: TYPES[ext], addRandomSuffix: true });
+            const fresh = await redis.hget(K.cred, c.id);
+            if (!fresh || fresh.file !== c.file) { await deleteFiles([out.url]); continue; } /* changed meanwhile: leave it */
+            await redis.hset(K.cred, { [c.id]: { ...fresh, file: out.url, v: Date.now(), updatedAt: new Date().toISOString() } });
+            await redis.hset(K.filesha, { [out.url]: { sha256: crypto.createHash("sha256").update(bytes).digest("hex"), size: bytes.length, at: new Date().toISOString(), moved: true } });
+            moved.push(c.file);
+          } catch (e) { console.error("privatize", c.id, e?.message); failed.push(c.id); }
+        }
+        if (moved.length) await dropBlobs(moved);
+        if (moved.length) await audit("files.privatize", `${moved.length} files`, "moved from the public store to the private store");
+        return ok({ moved: moved.length, failed: failed.length, left: Math.max(0, todo.length - moved.length) });
       }
       case "programs":
         return ok({ programs: Object.values((await redis.hgetall(K.prog)) || {}) });
@@ -173,7 +331,9 @@ export default async function handler(req, res) {
       case "creds": {
         const all = Object.values((await redis.hgetall(K.cred)) || {}).filter((c) => !b.program || c.program === b.program);
         const views = (await redis.hgetall(K.views)) || {};
-        return ok({ creds: all.map((c) => ({ ...c, tier: tierOf(c.score), views: +views[c.id] || 0 })).sort((a, z) => String(a.name).localeCompare(String(z.name), "az")) });
+        /* fileLink: the admin opens files through /f/ with the session cookie; the storage URL stays for bookkeeping */
+        const link = (c) => { if (!c.file) return ""; const ext = (/\.([a-z]+)$/i.exec(new URL(c.file).pathname) || [])[1] || "pdf"; return `/f/${c.id}.${ext.toLowerCase().replace("jpeg", "jpg")}?admin=1`; };
+        return ok({ creds: all.map((c) => ({ ...c, fileLink: link(c), tier: tierOf(c.score), views: +views[c.id] || 0 })).sort((a, z) => String(a.name).localeCompare(String(z.name), "az")) });
       }
       case "creds.import": {
         const prog = await redis.hget(K.prog, String(b.program));
@@ -297,16 +457,11 @@ export default async function handler(req, res) {
       case "audit":
         return ok({ entries: ((await redis.lrange(K.audit, 0, AUDIT_MAX - 1)) || []).map(parse) });
       case "backup": {
-        /* everything needed to rebuild the registry (not the PDF files themselves: those stay in Blob, linked by URL) */
-        const [programs, creds, views, hidden, feedback, log, orphans] = await Promise.all([
-          redis.hgetall(K.prog), redis.hgetall(K.cred), redis.hgetall(K.views), redis.smembers(K.hidden), redis.hgetall(K.feedback), redis.lrange(K.audit, 0, AUDIT_MAX - 1), redis.smembers(K.orphans),
-        ]);
-        await audit("backup.export", "registry", `${Object.keys(creds || {}).length} credentials`);
-        return ok({
-          format: "credentials-registry-backup", version: 1, exportedAt: new Date().toISOString(),
-          programs: Object.values(programs || {}), creds: Object.values(creds || {}), views: views || {}, hidden: hidden || [],
-          feedback: Object.values(feedback || {}).map(parse), audit: (log || []).map(parse), orphanBlobs: orphans || [],
-        });
+        /* everything needed to rebuild the registry, with a checksum of each attached file and of the whole
+           snapshot; the files themselves come with the automatic backup (scripts/backup.mjs) */
+        const snap = await snapshot(redis);
+        await audit("backup.export", "registry", `${snap.creds.length} credentials, ${snap.files.length} files listed`);
+        return ok(snap);
       }
       case "files.discard": {
         /* only this store's certificate files, and never one a credential points to */

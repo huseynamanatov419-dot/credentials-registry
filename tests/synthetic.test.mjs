@@ -13,7 +13,7 @@ process.env.BLOB_READ_WRITE_TOKEN = "vercel_blob_rw_SYNTH_x"; /* only its store 
 
 let admin, verify, toBulk, invalidCsv, validate, token;
 const BLOB = "https://synth.public.blob.vercel-storage.com/certs/SYNTHA";
-const A = async (action, extra = {}) => call(admin, { body: { action, token, ...extra } });
+const A = async (action, extra = {}) => call(admin, { body: { action, ...extra }, headers: { cookie: `cv_admin=${encodeURIComponent(token)}` } });
 const V = async (id, ip) => call(verify, { method: "GET", query: { id }, ip });
 const sheet = (rows) => [["Full Name", "Program", "Grade", "Issue Date"], ...rows];
 
@@ -77,7 +77,11 @@ test("4 · missing PDF: no file means no link; a hidden file is not shown either
   assert.equal((await V(c.id)).body.credential.file, "");
   const url = `${BLOB}/${c.id}-a1.pdf`;
   assert.equal((await A("files.attach", { pairs: [{ id: c.id, file: url }] })).body.attached, 1);
-  assert.equal((await V(c.id)).body.credential.file, url);
+  /* the public sees a short-lived signed /f/ link, never the storage URL */
+  const link = (await V(c.id)).body.credential.file;
+  assert.match(link, new RegExp(`^/f/${c.id}\\.pdf\\?e=\\d+&s=[A-Za-z0-9_-]+$`));
+  assert.ok(!link.includes("blob.vercel-storage.com"));
+  assert.equal((await store.hgetall("cv:cred"))[c.id].file, url);
   assert.ok((await store.hgetall("cv:cred"))[c.id].fileAttachedAt);
   await A("cred.update", { id: c.id, patch: { showFile: false } });
   assert.equal((await V(c.id)).body.credential.file, "");
@@ -114,7 +118,8 @@ test("7 · batch rollback: a failed upload puts every credential back and delete
   assert.ok(await store.hgetall(`cv:batch:${batchId}`), "snapshot saved before the change");
   const rb = await A("files.rollbackBatch", { batchId, urls: [`${BLOB}/${x.id}-new.pdf`, `${BLOB}/${y.id}-new.pdf`] });
   assert.equal(rb.body.reverted, 2);
-  assert.equal((await V(x.id)).body.credential.file, old, "previous file back");
+  assert.equal((await store.hgetall("cv:cred"))[x.id].file, old, "previous file back");
+  assert.match((await V(x.id)).body.credential.file, /^\/f\//);
   assert.equal((await V(y.id)).body.credential.file, "", "had none, has none again");
   assert.deepEqual(deleted.sort(), [`${BLOB}/${x.id}-new.pdf`, `${BLOB}/${y.id}-new.pdf`].sort());
   assert.ok(!deleted.includes(old), "the file still in use is never deleted");

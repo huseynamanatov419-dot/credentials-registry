@@ -2,13 +2,17 @@
    Merge (default): add what the store lacks, keep what it has. Overwrite: the backup wins for every record it
    holds; the hidden-program set is cleared first and refilled from the backup; the audit log is replaced.
    Records the backup does not mention are never deleted. */
+import { digest } from "../src/core/canon.js";
+
 export const KEYS = { prog: "cv:prog", cred: "cv:cred", views: "cv:views", feedback: "cv:feedback", hidden: "cv:hidden_programs", audit: "cv:audit", orphans: "cv:orphan_blobs" };
 const AUDIT_MAX = 200;
 const parse = (x) => (typeof x === "string" ? JSON.parse(x) : x);
 
 export function checkBackup(b) {
   if (!b || b.format !== "credentials-registry-backup") throw new Error("This is not a registry backup file.");
-  if (b.version !== 1) throw new Error(`Backup version ${b.version} is not supported by this script.`);
+  if (b.version !== 1 && b.version !== 2) throw new Error(`Backup version ${b.version} is not supported by this script.`);
+  /* version 2 carries a checksum over the whole snapshot: a damaged or edited file is refused, nothing is written */
+  if (b.version === 2 && (!b.integrity || digest(b) !== b.integrity)) throw new Error("The backup's checksum does not match: the file is damaged or was changed. Nothing was restored.");
   return b;
 }
 

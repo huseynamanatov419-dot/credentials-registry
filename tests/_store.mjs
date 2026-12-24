@@ -40,6 +40,6 @@ export async function call(handler, { method = "POST", body, query = {}, ip = "1
     send(x) { out.body = x; return res; },
     end(x) { if (x !== undefined) out.body = x; return res; },
   };
-  await handler({ method, body, query, headers: { "x-real-ip": ip, host: "localhost", ...headers } }, res);
+  await handler({ method, body, query, headers: { "x-real-ip": ip, host: "localhost", "x-cv-csrf": "1", ...headers } }, res);
   return out;
 }

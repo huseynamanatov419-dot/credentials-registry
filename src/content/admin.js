@@ -86,6 +86,21 @@ export const A = {
     attachN: (n) => `${n} sertifikatı bağla`, attached: (n) => `${n} sertifikat bağlandı.`, pdfBad: "PDF oxunmadı: ",
     changePw: "Parolu dəyiş", current: "İndiki parol", next: "Yeni parol (10+ simvol)", change: "Dəyiş", changed: "Parol dəyişdi. Digər sessiyalar bağlandı.",
     loadErr: "Siyahı yüklənmədi.",
+    mfa: {
+      title: "İki addımlı giriş", on: "Açıqdır", off: "Bağlıdır",
+      lead: "Paroldan sonra telefondakı autentifikator tətbiqinin (Google Authenticator, Microsoft Authenticator, 1Password) 6 rəqəmli kodu da soruşulur. Parol oğurlansa belə, telefonsuz giriş olmur.",
+      start: "Aç", scan: "Tətbiqdə QR kodu skan edin və ya bu açarı əl ilə yazın:", code: "Tətbiqdəki 6 rəqəmli kod", password: "Parol",
+      enable: "Təsdiqlə və aç", disable: "Bağla", newCodes: "Yeni bərpa kodları", cancel: "Ləğv et",
+      saved: "Bərpa kodları. Hər biri bir dəfə işləyir; telefon itsə bunlarla daxil olacaqsınız. İndi kopyalayın və təhlükəsiz yerdə saxlayın: bir daha göstərilməyəcək.",
+      copy: "Kopyala", copied: "Kopyalandı", done: "Saxladım", enabled: "İki addımlı giriş açıldı. Digər sessiyalar bağlandı.", disabled: "İki addımlı giriş bağlandı.",
+      ask: "Kodu daxil edin", askLead: "Telefondakı autentifikator tətbiqinin 6 rəqəmli kodunu, ya da bərpa kodlarından birini yazın.", verify: "Daxil ol", back: "Geri",
+      left: (n) => `Bərpa kodu istifadə olundu. ${n} kod qalıb.`,
+    },
+    store: {
+      title: "Fayl saxlanması", private: "Yeni fayllar şəxsi (private) Blob anbarına yazılır.", public: "Şəxsi anbar qoşulmayıb: yeni fayllar hələ açıq anbara yazılır.",
+      scanOn: "Hər yüklənən fayl virus yoxlamasından (Cloudmersive) keçir.", scanOff: "Virus yoxlaması qurulmayıb: yüklənən fayllar karantində qalır və bağlanmır.",
+      move: "Köhnə faylları şəxsi anbara köçür", moving: (n) => `Köçürülür… qalan: ${n}`, moved: (n, f) => `${n} fayl köçürüldü${f ? `, ${f} alınmadı` : ""}.`,
+    },
   },
   en: {
     badge: "Admin", signOut: "Sign out",
@@ -173,5 +188,20 @@ export const A = {
     attachN: (n) => `Attach ${n} certificates`, attached: (n) => `${n} certificates attached.`, pdfBad: "Couldn't read that PDF: ",
     changePw: "Change password", current: "Current password", next: "New password (10+ characters)", change: "Change", changed: "Password changed. Other sessions are signed out.",
     loadErr: "The list didn't load.",
+    mfa: {
+      title: "Two-step sign-in", on: "On", off: "Off",
+      lead: "After the password, the 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 1Password) is asked too. A stolen password alone no longer gets in.",
+      start: "Turn on", scan: "Scan the QR code in the app, or type this key in by hand:", code: "6-digit code from the app", password: "Password",
+      enable: "Confirm and turn on", disable: "Turn off", newCodes: "New recovery codes", cancel: "Cancel",
+      saved: "Recovery codes. Each works once; they get you in if the phone is lost. Copy them now and keep them somewhere safe: they will not be shown again.",
+      copy: "Copy", copied: "Copied", done: "I saved them", enabled: "Two-step sign-in is on. Other sessions are signed out.", disabled: "Two-step sign-in is off.",
+      ask: "Enter the code", askLead: "Type the 6-digit code from your authenticator app, or one of your recovery codes.", verify: "Sign in", back: "Back",
+      left: (n) => `A recovery code was used. ${n} left.`,
+    },
+    store: {
+      title: "File storage", private: "New files go to the private Blob store.", public: "No private store is connected: new files still go to the public store.",
+      scanOn: "Every upload is virus-scanned (Cloudmersive) before it can be attached.", scanOff: "Virus scanning is not set up: uploads stay in quarantine and are not attached.",
+      move: "Move older files to the private store", moving: (n) => `Moving… ${n} left`, moved: (n, f) => `${n} files moved${f ? `, ${f} failed` : ""}.`,
+    },
   },
 };

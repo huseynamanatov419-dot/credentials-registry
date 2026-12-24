@@ -62,9 +62,16 @@ export default async function handler(req, res) {
     /* cached at the edge, so only a cache miss counts; 40 a minute per address */
     if (await limited("og", ipOf(req), 40, 60)) { res.setHeader("Retry-After", "60"); res.setHeader("Cache-Control", "no-store"); return res.status(429).end(); }
     const r = await lookup(req.query.id);
+    /* an old version's URL never renders old data again: it points to the current one */
+    const cur = String(r.credential?.v || 1);
+    if (r.status === 200 && req.query.v != null && String(req.query.v) !== cur) {
+      res.setHeader("Cache-Control", "public, s-maxage=60");
+      res.setHeader("Location", `/api/og?id=${encodeURIComponent(r.id)}&v=${encodeURIComponent(cur)}`);
+      return res.status(302).end();
+    }
     const img = new ImageResponse(card(r.status === 200 ? r : {}), { width: 1200, height: 630, fonts: fonts() });
     res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
+    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=3600, stale-while-revalidate=600");
     res.status(200).end(Buffer.from(await img.arrayBuffer()));
   } catch (e) {
     console.error("og", e);

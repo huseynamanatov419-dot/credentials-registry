@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import { redis, K, DEMO_PROGS, DEMO_CREDS, pub, ready } from "./_lib.js";
 import { normalize, validate, lookupable, tierOf } from "../src/core/id.js";
+import { signLink } from "./_files.js";
 
 /* the registry is "live" once the admin has added anything; until then the sample records answer */
 export async function isLive() {
@@ -33,7 +34,10 @@ export async function lookup(raw, { count = false, ip = "" } = {}) {
   if (!c && DEMO_CREDS[id]) { c = DEMO_CREDS[id]; p = DEMO_PROGS[c.program]; views = 1; sample = true; }
   /* an ID that passes only the old check is real only if the registry has it; otherwise it is a typo */
   if (!c) return v === "legacy" ? { status: 400, error: "typo", id } : { status: 404, error: "notfound", id, sample };
-  return { status: 200, id, sample, credential: pub(c), program: p || null, views };
+  const credential = pub(c);
+  if (credential.hasFile && c.file) credential.file = await signLink(c);
+  delete credential.hasFile;
+  return { status: 200, id, sample, credential, program: p || null, views };
 }
 
 export async function programList() {

@@ -1,0 +1,49 @@
+name: Backup
+
+# Weekly encrypted backup of the registry: every record AND every attached certificate file, checksummed.
+# Needs repository secrets BACKUP_TOKEN (same as in Vercel) and BACKUP_PASSPHRASE (16+ characters, kept
+# somewhere safe outside GitHub too: without it the backup cannot be opened). Kept 90 days as a private artifact.
+on:
+  schedule:
+    - cron: "41 1 * * 0" # Sundays 05:41 Baku
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check the secrets are set
+        env:
+          BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_TOKEN" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Set BACKUP_TOKEN and BACKUP_PASSPHRASE in Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+      - name: Back up (fails on any missing or mismatched file)
+        env:
+          SITE_URL: https://credentials-registry.vercel.app
+          BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: node scripts/backup.mjs backups
+      - name: Verify the written file
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: node scripts/restore-full.mjs backups/*.cvbak
+      - uses: actions/upload-artifact@v4
+        with:
+          name: registry-backup-${{ github.run_number }}
+          path: backups/*.cvbak
+          retention-days: 90
+          if-no-files-found: error

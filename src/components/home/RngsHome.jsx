@@ -460,6 +460,7 @@ export function Reel() {
         alignItems: e > 0.6 ? "flex-start" : "center",
       });
       k.dataset.docked = e > 0.6 ? "1" : "";
+      k.style.backdropFilter = k.style.webkitBackdropFilter = `blur(${12 * Math.max(0, 1 - e / 0.6)}px)`;
       g.style.opacity = String(Math.max(0, (e - 0.35) / 0.65));
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(run); };

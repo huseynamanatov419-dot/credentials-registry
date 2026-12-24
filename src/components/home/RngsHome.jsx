@@ -3,7 +3,7 @@
    cards, and a row of testimonials on white. The page background moves between the chapter's tones as each
    section reaches the middle of the screen (ToneShell). Everything it shows comes from chapterContent.js. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ArrowRight } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Crown, Users, CalendarDays, Cog, Droplet, Cpu, FlaskConical, Megaphone } from "lucide-react";
 import EventMorphCard from "../ui/EventMorphCard.jsx";
 import VerifyForm from "../VerifyForm.jsx";
 import { EVENTS, KINDS, SPONSORS, TESTIMONIALS, HOME_MEDIA } from "../../data/chapterContent.js";
@@ -430,14 +430,17 @@ export function Gain() {
   );
 }
 
-/* 6 ------- the teams: eight team names to pick from, the picked team's people in the dark frame ------- */
+/* 6 ------- the teams: eight team names to pick from, the picked team drawn as a small org tree ------- */
+const TEAM_ICON = { lead: Crown, hr: Users, events: CalendarDays, mech: Cog, pet: Droplet, ai: Cpu, chem: FlaskConical, pr: Megaphone };
 export function Teams() {
   const { c, lang } = useChapter();
   const t = c.home.teams;
   const [k, setK] = useState(0);
   const team = TEAMS[k];
   const people = MEMBERS.filter((p) => p.team === team.id);
+  const [head, ...rest] = people;
   const L = (o) => (o ? o[lang] || o.en : "");
+  const Icon = TEAM_ICON[team.id] || Users;
   return (
     <section data-tone="white" data-sec="S6 · Komandalar" aria-labelledby="tm-t" className="py-20 text-[#141413] lg:py-28">
       <div className="mx-auto grid max-w-[1240px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
@@ -449,33 +452,61 @@ export function Teams() {
           <h2 id="tm-t" className="display mt-4 text-[clamp(26px,3vw,38px)] leading-[1.12]">
             {t.title} <em className="italic text-[#ff6b6b]">{t.titleEm}</em>{t.titleEnd ? ` ${t.titleEnd}` : ""}
           </h2>
-          <div key={team.id} className="gn-in mt-6 flex min-h-[360px] flex-col rounded-[18px] bg-white p-5 text-[#141413] ring-1 ring-white/10 sm:p-7">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-              <p className="display text-[clamp(24px,2.6vw,32px)] italic leading-tight">{team[lang] || team.en}</p>
-              <span className="shrink-0 rounded-full bg-[#141413] px-3 py-1 font-mono text-[11.5px] text-white">{people.length} {t.members}</span>
+          <div key={team.id} className="gn-in relative mt-6 overflow-hidden rounded-[18px] bg-white p-5 text-[#141413] ring-1 ring-white/10 sm:p-7">
+            {/* the team's icon, large and faint, as a watermark */}
+            <Icon aria-hidden strokeWidth={1} className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 text-[#141413]/[0.05]" />
+            <div className="relative flex items-center gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#E30613] text-white" aria-hidden><Icon size={20} strokeWidth={1.8} /></span>
+              <div className="min-w-0">
+                <p className="display text-[clamp(22px,2.4vw,30px)] italic leading-tight">{team[lang] || team.en}</p>
+                <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6e6e6b]">{String(k + 1).padStart(2, "0")} / 08 · {people.length} {t.members}</p>
+              </div>
             </div>
-            <p className="mt-3 max-w-[460px] text-[14.5px] leading-relaxed text-[#4a4a48]">{t.about[team.id]}</p>
-            <ul className="mt-5 grid gap-x-6 border-t border-[#141413]/10 pt-4 sm:grid-cols-2">
-              {people.map((p, i) => (
-                <li key={p.id} className="flex items-baseline justify-between gap-3 border-b border-[#141413]/[0.07] py-2">
-                  <span className={`min-w-0 truncate text-[14px] ${i === 0 ? "font-semibold" : ""}`}>{p.name}</span>
-                  <span className="shrink-0 text-right font-mono text-[10px] uppercase tracking-[0.06em] text-[#6e6e6b]">{L(p.role)}</span>
-                </li>
-              ))}
-            </ul>
+            <p className="relative mt-4 max-w-[480px] text-[14.5px] leading-relaxed text-[#4a4a48]">{t.about[team.id]}</p>
+            {/* org tree: the head of the team on top, everyone else hanging off one rail */}
+            {head && (
+              <div className="relative mt-5">
+                <div className="flex items-center gap-3 rounded-2xl bg-[#141413] px-4 py-3 text-white">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#E30613]" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold leading-tight">{head.name}</span>
+                    <span className="mt-0.5 block font-mono text-[10.5px] uppercase tracking-[0.12em] text-white/60">{L(head.role)}</span>
+                  </span>
+                </div>
+                {rest.length > 0 && (
+                  <ul className="relative ml-[22px] mt-0 border-l-2 border-dashed border-[#141413]/15 pl-0">
+                    {rest.map((p) => (
+                      <li key={p.id} className="relative flex items-center pl-6 pt-3">
+                        <span aria-hidden className="absolute left-0 top-[calc(50%+6px)] h-0.5 w-5 bg-[#141413]/15" />
+                        <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 rounded-xl border border-[#141413]/10 bg-[#f6f6f4] px-3.5 py-2">
+                          <span className="text-[14px] leading-snug">{p.name}</span>
+                          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6e6e6b]">{L(p.role)}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
         </div>
         <div className="min-w-0">
-          <ul className="flex flex-wrap items-baseline gap-x-6 gap-y-1" role="tablist" aria-label={t.kicker}>
-            {TEAMS.map((x, i) => (
-              <li key={x.id} role="presentation">
-                <button type="button" role="tab" aria-selected={i === k} onClick={() => setK(i)} onMouseEnter={() => setK(i)} onFocus={() => setK(i)}
-                  className={`display relative inline-flex items-baseline text-[clamp(28px,3.2vw,44px)] leading-[1.15] transition-colors ${i === k ? "italic text-[#141413]" : "text-[#b3b3ae] hover:text-[#6e6e6b]"}`}>
-                  {i === k && <span aria-hidden className="absolute -left-4 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#E30613]" />}
-                  {L(x.short)}
-                </button>
-              </li>
-            ))}
+          <ul className="flex flex-wrap items-center gap-x-2 gap-y-3" role="tablist" aria-label={t.kicker}>
+            {TEAMS.map((x, i) => {
+              const I = TEAM_ICON[x.id] || Users;
+              const on = i === k;
+              const n = MEMBERS.filter((p) => p.team === x.id).length;
+              return (
+                <li key={x.id} role="presentation">
+                  <button type="button" role="tab" aria-selected={on} onClick={() => setK(i)} onMouseEnter={() => setK(i)} onFocus={() => setK(i)}
+                    className={`group inline-flex items-center gap-2.5 rounded-full border py-1.5 pl-1.5 pr-4 transition-all ${on ? "border-[#141413] bg-[#141413] text-white" : "border-[#141413]/15 text-[#6e6e6b] hover:border-[#141413]/40 hover:text-[#141413]"}`}>
+                    <span className={`grid h-9 w-9 place-items-center rounded-full transition-colors ${on ? "bg-[#E30613] text-white" : "bg-[#141413]/[0.06] text-[#141413]/70 group-hover:bg-[#141413]/10"}`} aria-hidden><I size={17} strokeWidth={1.8} /></span>
+                    <span className={`display text-[clamp(20px,1.9vw,26px)] leading-none ${on ? "italic" : ""}`}>{L(x.short)}</span>
+                    <sup className={`font-mono text-[10px] ${on ? "text-white/60" : "text-[#9a9a96]"}`}>{String(n).padStart(2, "0")}</sup>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
           <p className="mt-8 max-w-[460px] text-[16.5px] leading-relaxed text-[#4a4a48]">{t.sub}</p>
           <a href={t.to} onClick={link(t.to)} className="group mt-7 inline-flex h-11 items-center gap-2 rounded-full border border-[#141413] px-6 text-[13px] font-semibold text-[#141413] transition-colors hover:bg-[#141413] hover:text-white">

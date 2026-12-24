@@ -448,7 +448,6 @@ export function Reel() {
         )}
         <div className="absolute inset-0 bg-[#141413]/25" />
         <Viewfinder />
-        <ReelCredit vid={vid} reduced={reduced} />
         <div className="relative mx-4 w-full max-w-[560px] overflow-hidden rounded-2xl border border-black/10 bg-white/90 px-7 pb-8 pt-9 text-center text-[#141413] shadow-2xl backdrop-blur-md sm:px-10">
           <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[#E30613]" />
           <span className="absolute right-4 top-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6e6e6b]">{r.badge}</span>
@@ -460,6 +459,7 @@ export function Reel() {
             {r.cta}<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden /></a>
         </div>
       </div>
+      <ReelCredit vid={vid} reduced={reduced} />
     </section>
   );
 }
@@ -478,12 +478,21 @@ function Viewfinder() {
 const pad = (n) => String(n).padStart(2, "0");
 const tc = (t) => `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t / 60) % 60)}:${pad(Math.floor(t) % 60)}:${pad(Math.floor((t % 1) * 25))}`;
 
-/* the videographer's credit: a camera-style REC slate with a live timecode taken from the video */
+/* the videographer's credit, under the reel: a hand-drawn arrow (the hero's arrow, in ink) points up at the video */
 function ReelCredit({ vid, reduced }) {
   const { c, lang } = useChapter();
   const cr = HOME_MEDIA.reel.credit;
   const r = c.home.reel;
   const [t, setT] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     if (reduced) return;
     const t0 = performance.now();
@@ -494,23 +503,37 @@ function ReelCredit({ vid, reduced }) {
     return () => clearInterval(id);
   }, [vid, reduced]);
   if (!cr) return null;
+  const name = cr.name[lang] || cr.name.en, role = cr.role[lang] || cr.role.en;
   return (
-    <a href={cr.href} onClick={link(cr.href)} aria-label={`${r.credit}: ${cr.name[lang] || cr.name.en}, ${cr.role[lang] || cr.role.en}`}
-      className="group absolute bottom-8 left-8 z-10 flex items-stretch overflow-hidden rounded-xl border border-white/20 bg-[#141413]/60 text-white backdrop-blur-md transition-colors hover:border-white/45 sm:bottom-12 sm:left-12">
-      <span className="flex flex-col items-center justify-center gap-1 border-r border-white/15 px-3">
-        <span className={`h-2.5 w-2.5 rounded-full bg-[#E30613] ${reduced ? "" : "rc-blink"}`} />
-        <span className="font-mono text-[9px] font-bold tracking-[0.18em] text-[#ff4b55]">REC</span>
-      </span>
-      <span className="flex flex-col px-4 py-2.5">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/60">{r.credit}</span>
-        <span className="display mt-0.5 text-[21px] italic leading-tight">{cr.name[lang] || cr.name.en}</span>
-        <span className="mt-1 flex items-center gap-3 font-mono text-[10.5px] text-white/70">
-          <span>{cr.role[lang] || cr.role.en}</span>
-          <span className="tabular-nums text-white">{tc(t)}</span>
+    <div ref={box} className="flex justify-end px-2 pb-4 sm:px-10">
+      <a href={cr.href} onClick={link(cr.href)} aria-label={`${r.credit}: ${name}, ${role}`} className="group flex items-start gap-1 text-[#141413]">
+        <svg width="136" height="84" viewBox="0 0 136 84" fill="none" aria-hidden className="-mt-1 shrink-0">
+          <defs>
+            <filter id="rc-hand" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" />
+              <feDisplacementMap in="SourceGraphic" scale="2.6" />
+            </filter>
+          </defs>
+          {(seen || reduced) && (
+            <g filter="url(#rc-hand)" stroke="#141413" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M130 62 C104 72 78 68 74 52 C70 36 94 32 90 48 C86 64 52 58 44 8" pathLength="1" className="hh-draw" style={{ "--len": 1, animationDuration: "1.1s" }} />
+              <path d="M34 18 L44 6 L53 18" className="hh-fade" style={{ animationDelay: "1.2s" }} />
+            </g>
+          )}
+        </svg>
+        <span className="flex flex-col pt-9">
+          <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#6e6e6b]">
+            <span className={`h-2 w-2 rounded-full bg-[#E30613] ${reduced ? "" : "rc-blink"}`} />REC · {r.credit}
+          </span>
+          <span className="display mt-1 text-[26px] italic leading-tight transition-colors group-hover:text-[#E30613] sm:text-[30px]">{name}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 font-mono text-[11px] text-[#4a4a48]">
+            <span>{role}</span>
+            <span className="tabular-nums text-[#141413]">{tc(t)}</span>
+            <ArrowUpRight size={13} className="text-[#6e6e6b] transition-transform group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-[#E30613]" aria-hidden />
+          </span>
         </span>
-      </span>
-      <span className="flex items-center pr-3 text-white/50 transition-colors group-hover:text-white"><ArrowUpRight size={14} aria-hidden /></span>
-    </a>
+      </a>
+    </div>
   );
 }
 

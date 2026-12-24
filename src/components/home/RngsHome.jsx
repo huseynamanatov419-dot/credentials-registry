@@ -452,7 +452,7 @@ export function Teams() {
           <h2 id="tm-t" className="display mt-4 text-[clamp(26px,3vw,38px)] leading-[1.12]">
             {t.title} <em className="italic text-[#ff6b6b]">{t.titleEm}</em>{t.titleEnd ? ` ${t.titleEnd}` : ""}
           </h2>
-          <div key={team.id} className="gn-in relative mt-6 overflow-hidden rounded-[18px] bg-white p-5 text-[#141413] ring-1 ring-white/10 sm:p-7">
+          <div key={team.id} className="gn-in relative mt-6 overflow-hidden rounded-[18px] bg-white p-5 text-[#141413] ring-1 ring-white/10 sm:p-7 lg:min-h-[530px]">
             {/* the team's icon, large and faint, as a watermark */}
             <Icon aria-hidden strokeWidth={1} className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 text-[#141413]/[0.05]" />
             <div className="relative flex items-center gap-3">

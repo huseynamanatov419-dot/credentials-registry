@@ -24,7 +24,13 @@ export const link = (to) => (e) => {
   if (!hash) return setTimeout(() => scrollTo(0, 0), 60);
   /* the page may still be loading: look for the section for up to two seconds */
   let tries = 0;
-  const seek = () => { const el = document.getElementById(hash); if (el) el.scrollIntoView({ behavior: "smooth" }); else if (++tries < 20) setTimeout(seek, 100); };
+  const seek = () => {
+    const el = document.getElementById(hash);
+    if (!el) { if (++tries < 20) setTimeout(seek, 100); return; }
+    el.scrollIntoView({ behavior: "smooth", block: el.dataset.hit != null ? "center" : "start" });
+    /* a person picked from elsewhere (the home teams) lights up for a moment once it is on screen */
+    if (el.dataset.hit != null) { el.classList.remove("is-hit"); setTimeout(() => el.classList.add("is-hit"), 450); setTimeout(() => el.classList.remove("is-hit"), 3200); }
+  };
   setTimeout(seek, 80);
 };
 
@@ -320,7 +326,7 @@ export function BoardTeams() {
               <span className="font-mono text-[12px] tracking-[0.08em] text-faint">{c.board.members(people.length)}</span>
             </div>
             <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {people.map((p) => <li key={p.id} className="min-w-0"><MemberCard p={p} /></li>)}
+              {people.map((p) => <li key={p.id} id={`m-${p.id}`} data-hit="" className="mb-target min-w-0 scroll-mt-28 rounded-[28px]"><MemberCard p={p} /></li>)}
             </ul>
           </section>
         );

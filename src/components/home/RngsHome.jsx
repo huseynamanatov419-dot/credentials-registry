@@ -495,7 +495,8 @@ export function Teams() {
                 <div className="flex items-center gap-3 rounded-2xl bg-[#141413] px-4 py-3 text-white">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-[#E30613]" aria-hidden />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold leading-tight">{head.name}</span>
+                    <a href={`/board#m-${head.id}`} onClick={link(`/board#m-${head.id}`)} className="group/n inline-flex items-center gap-1.5 text-[15px] font-semibold leading-tight underline-offset-4 hover:underline">
+                      {head.name}<ArrowUpRight size={13} className="opacity-50 transition group-hover/n:-translate-y-px group-hover/n:translate-x-px group-hover/n:opacity-100" aria-hidden /></a>
                     <span className="mt-0.5 block font-mono text-[10.5px] uppercase tracking-[0.12em] text-white/60">{L(head.role)}</span>
                   </span>
                 </div>
@@ -504,10 +505,11 @@ export function Teams() {
                     {rest.map((p) => (
                       <li key={p.id} className="relative flex items-center pl-6 pt-3">
                         <span aria-hidden className="absolute left-0 top-[calc(50%+6px)] h-0.5 w-5 bg-[#141413]/15" />
-                        <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 rounded-xl border border-[#141413]/10 bg-[#f6f6f4] px-3.5 py-2">
-                          <span className="text-[14px] leading-snug">{p.name}</span>
+                        <a href={`/board#m-${p.id}`} onClick={link(`/board#m-${p.id}`)}
+                          className="group/n flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 rounded-xl border border-[#141413]/10 bg-[#f6f6f4] px-3.5 py-2 transition-colors hover:border-[#141413]/30 hover:bg-white">
+                          <span className="inline-flex items-center gap-1.5 text-[14px] leading-snug">{p.name}<ArrowUpRight size={12} className="text-[#E30613] opacity-0 transition group-hover/n:opacity-100" aria-hidden /></span>
                           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6e6e6b]">{L(p.role)}</span>
-                        </span>
+                        </a>
                       </li>
                     ))}
                   </ul>

@@ -437,15 +437,18 @@ export function Reel() {
   const poster = eventPhoto(media, HOME_MEDIA.reel.posterEvent, 1920);
   const [hasVideo, setHasVideo] = useState(true);
   const reduced = useReduced();
+  const vid = useRef(null);
   return (
     <section data-tone="gray" aria-labelledby="reel-t" className="px-3 py-3 sm:px-5">
       <div className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413]">
         {poster && <img src={poster.src} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: poster.pos }} />}
         {hasVideo && !reduced && (
-          <video className="absolute inset-0 h-full w-full object-cover" src={HOME_MEDIA.reel.src} autoPlay muted loop playsInline preload="metadata"
+          <video ref={vid} className="absolute inset-0 h-full w-full object-cover" src={HOME_MEDIA.reel.src} autoPlay muted loop playsInline preload="metadata"
             poster={poster ? poster.src : undefined} onError={() => setHasVideo(false)} aria-hidden />
         )}
         <div className="absolute inset-0 bg-[#141413]/25" />
+        <Viewfinder />
+        <ReelCredit vid={vid} reduced={reduced} />
         <div className="relative mx-4 w-full max-w-[560px] overflow-hidden rounded-2xl border border-black/10 bg-white/90 px-7 pb-8 pt-9 text-center text-[#141413] shadow-2xl backdrop-blur-md sm:px-10">
           <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[#E30613]" />
           <span className="absolute right-4 top-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6e6e6b]">{r.badge}</span>
@@ -458,6 +461,56 @@ export function Reel() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* viewfinder corners around the reel, like a camera's frame guides */
+function Viewfinder() {
+  const k = "absolute h-6 w-6 border-white/70 sm:h-9 sm:w-9";
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-4 sm:inset-6">
+      <span className={`${k} left-0 top-0 border-l-2 border-t-2`} /><span className={`${k} right-0 top-0 border-r-2 border-t-2`} />
+      <span className={`${k} bottom-0 left-0 border-b-2 border-l-2`} /><span className={`${k} bottom-0 right-0 border-b-2 border-r-2`} />
+    </div>
+  );
+}
+
+const pad = (n) => String(n).padStart(2, "0");
+const tc = (t) => `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t / 60) % 60)}:${pad(Math.floor(t) % 60)}:${pad(Math.floor((t % 1) * 25))}`;
+
+/* the videographer's credit: a camera-style REC slate with a live timecode taken from the video */
+function ReelCredit({ vid, reduced }) {
+  const { c, lang } = useChapter();
+  const cr = HOME_MEDIA.reel.credit;
+  const r = c.home.reel;
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    if (reduced) return;
+    const t0 = performance.now();
+    const id = setInterval(() => {
+      const v = vid.current;
+      setT(v && v.readyState > 0 && !v.error ? v.currentTime : (performance.now() - t0) / 1000);
+    }, 40);
+    return () => clearInterval(id);
+  }, [vid, reduced]);
+  if (!cr) return null;
+  return (
+    <a href={cr.href} onClick={link(cr.href)} aria-label={`${r.credit}: ${cr.name[lang] || cr.name.en}, ${cr.role[lang] || cr.role.en}`}
+      className="group absolute bottom-8 left-8 z-10 flex items-stretch overflow-hidden rounded-xl border border-white/20 bg-[#141413]/60 text-white backdrop-blur-md transition-colors hover:border-white/45 sm:bottom-12 sm:left-12">
+      <span className="flex flex-col items-center justify-center gap-1 border-r border-white/15 px-3">
+        <span className={`h-2.5 w-2.5 rounded-full bg-[#E30613] ${reduced ? "" : "rc-blink"}`} />
+        <span className="font-mono text-[9px] font-bold tracking-[0.18em] text-[#ff4b55]">REC</span>
+      </span>
+      <span className="flex flex-col px-4 py-2.5">
+        <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/60">{r.credit}</span>
+        <span className="display mt-0.5 text-[21px] italic leading-tight">{cr.name[lang] || cr.name.en}</span>
+        <span className="mt-1 flex items-center gap-3 font-mono text-[10.5px] text-white/70">
+          <span>{cr.role[lang] || cr.role.en}</span>
+          <span className="tabular-nums text-white">{tc(t)}</span>
+        </span>
+      </span>
+      <span className="flex items-center pr-3 text-white/50 transition-colors group-hover:text-white"><ArrowUpRight size={14} aria-hidden /></span>
+    </a>
   );
 }
 

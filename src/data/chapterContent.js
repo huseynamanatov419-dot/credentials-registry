@@ -87,7 +87,8 @@ export const SPONSORS = ["[Sponsor One]", "[Sponsor Two]", "[Sponsor Three]", "[
    poster (a real event photo from Drive) shows. outro: put a photo at /public/home/outro.jpg and set image to it;
    until then the HQ photo is used, blurred sideways, over this gradient --- */
 export const HOME_MEDIA = {
-  reel: { src: "/chapter-reel.mp4", posterEvent: "drillnova" },
+  reel: { src: "/chapter-reel.mp4", posterEvent: "drillnova",
+    credit: { name: { en: "Aytaj Rahimova", az: "Aytac Rəhimova" }, role: { en: "Videographer · PR team", az: "Videoqraf · PR komandası" }, href: "/board" } },
   outro: { image: "/home/imeche-hq.jpg", fallback: "radial-gradient(120% 90% at 30% 20%, #3a3a37 0%, #1e1e1c 45%, #141413 100%)" },
 };
 
@@ -167,7 +168,7 @@ export const CHAPTER = {
         ],
         regs: "registrations", acc: "accepted", checked: "Damm GF(32) check character", verifyHint: "Type a Credential ID",
       },
-      reel: { badge: "Chapter reel · 2026–2027", title: "See", em: "engineering", end: "in motion.", sub: "Trainings, site visits and competitions from the 2026/27 season, in a few seconds.", cta: "Explore events" },
+      reel: { badge: "Chapter reel · 2026–2027", title: "See", em: "engineering", end: "in motion.", sub: "Trainings, site visits and competitions from the 2026/27 season, in a few seconds.", cta: "Explore events", credit: "Shot & edited by" },
       outro: { title: "Let's build the next generation of engineers,", em: "together.", contact: "Get in touch", verify: "Verify certificate" },
     },
     foot: { registry: "Credential Registry", notice: "Certificates in the museum are SPECIMEN templates, not valid without a Credential ID. The registry shows no e-mail addresses; grades are public only where the chapter allows it." },
@@ -274,7 +275,7 @@ export const CHAPTER = {
         ],
         regs: "qeydiyyat", acc: "qəbul", checked: "Damm GF(32) yoxlama simvolu", verifyHint: "Credential ID yazın",
       },
-      reel: { badge: "Bölmə videosu · 2026–2027", title: "", em: "Mühəndisliyi", end: "hərəkətdə görün.", sub: "2026/27 mövsümünün təlimləri, səfərləri və yarışları, bir neçə saniyədə.", cta: "Tədbirlərə bax" },
+      reel: { badge: "Bölmə videosu · 2026–2027", title: "", em: "Mühəndisliyi", end: "hərəkətdə görün.", sub: "2026/27 mövsümünün təlimləri, səfərləri və yarışları, bir neçə saniyədə.", cta: "Tədbirlərə bax", credit: "Çəkiliş və montaj" },
       outro: { title: "Gələcək nəsil mühəndisləri yetişdirək,", em: "birlikdə.", contact: "Bizə yazın", verify: "Sertifikatı yoxla" },
     },
     foot: { registry: "Sertifikat reyestri", notice: "Muzeydəki sertifikatlar SPECIMEN nümunə şablonlarıdır, Credential ID olmadan etibarlı deyil. Reyestr e-poçt ünvanlarını göstərmir; ballar yalnız bölmə icazə verdikdə ictimaidir." },

@@ -430,6 +430,32 @@ export function Gain() {
   );
 }
 
+/* a thin divider between two light sections, drawn like a dimension line on an engineering drawing:
+   end ticks, arrowheads, and the next section's name written on the line; it draws itself when seen */
+export function SectionRule({ en, az, n }) {
+  const { lang } = useChapter();
+  const ref = useRef(null);
+  const seen = useSeen(ref, "0px 0px -10% 0px");
+  const label = lang === "az" ? az : en;
+  return (
+    <div ref={ref} data-tone="white" aria-hidden className="mx-auto max-w-[1240px] px-5 pt-6 sm:px-8">
+      <div className="relative flex items-center gap-4 text-[#141413]/35">
+        <span className={`rr-grow h-5 w-px bg-current ${seen ? "is-on" : ""}`} />
+        <span className={`rr-side relative h-px flex-1 bg-current ${seen ? "is-on" : ""}`}>
+          <span className="absolute -left-px top-1/2 h-0 w-0 -translate-y-1/2 border-y-[4px] border-r-[7px] border-y-transparent border-r-current" />
+        </span>
+        <span className={`rr-fade flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.2em] text-[#6e6e6b] ${seen ? "is-on" : ""}`}>
+          <span className="text-[#E30613]">{n}</span><span>{label}</span>
+        </span>
+        <span className={`rr-side rr-r relative h-px flex-1 bg-current ${seen ? "is-on" : ""}`}>
+          <span className="absolute -right-px top-1/2 h-0 w-0 -translate-y-1/2 border-y-[4px] border-l-[7px] border-y-transparent border-l-current" />
+        </span>
+        <span className={`rr-grow h-5 w-px bg-current ${seen ? "is-on" : ""}`} />
+      </div>
+    </div>
+  );
+}
+
 /* 6 ------- the teams: eight team names to pick from, the picked team drawn as a small org tree ------- */
 const TEAM_ICON = { lead: Crown, hr: Users, events: CalendarDays, mech: Cog, pet: Droplet, ai: Cpu, chem: FlaskConical, pr: Megaphone };
 export function Teams() {

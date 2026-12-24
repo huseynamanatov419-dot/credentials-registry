@@ -317,3 +317,13 @@ body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), 
   box-shadow: 0 6px 18px rgba(0,0,0,.25); pointer-events: none; }
 .show-sec [data-sec^="S1 "]::before { left: 50%; transform: translateX(-50%); top: 86px; }
 .show-sec [data-sec^="S2 "]::before { top: 120px; }
+
+/* section rule: the dimension line draws out from the label, the ticks rise, the label fades in */
+.rr-side { transform: scaleX(0); transform-origin: right; transition: transform 1s cubic-bezier(.65,0,.35,1) .15s; }
+.rr-side.rr-r { transform-origin: left; }
+.rr-side.is-on { transform: scaleX(1); }
+.rr-grow { transform: scaleY(0); transition: transform .5s cubic-bezier(.16,1,.3,1) 1s; }
+.rr-grow.is-on { transform: scaleY(1); }
+.rr-fade { opacity: 0; transition: opacity .6s ease .05s; }
+.rr-fade.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rr-side, .rr-grow { transform: none; transition: none; } .rr-fade { opacity: 1; transition: none; } }

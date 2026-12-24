@@ -7,7 +7,7 @@ import { ORBIT } from "../../data/chapterContent.js";
 import { SEASON_TOTAL } from "../../data/seasonStats.js";
 import HomeHero from "../../components/ui/HomeHero.jsx";
 import { ChapterNav, SW, useChapter, link } from "./parts.jsx";
-import { ToneShell, EventsMarquee, Statement, WhatWeDo, Stories, Teams, Reel, Outro } from "../../components/home/RngsHome.jsx";
+import { ToneShell, EventsMarquee, Statement, WhatWeDo, Stories, Teams, Reel, Outro, SectionRule } from "../../components/home/RngsHome.jsx";
 
 function StatCard({ item, lang }) {
   return (
@@ -99,11 +99,14 @@ export default function ChapterHome() {
         </div>
         <main id="main">
           <div data-tone="gray" data-sec="S2 · Giriş ekranı"><PhotoHero /></div>
+          <SectionRule n="03" en="Events & projects" az="Tədbirlər və layihələr" />
           <EventsMarquee />
           <Statement />
           <WhatWeDo />
+          <SectionRule n="06" en="Who runs the chapter" az="Bölməni kim idarə edir" />
           <Teams />
           <Reel />
+          <SectionRule n="08" en="In their own words" az="Öz sözləri ilə" />
           <Stories />
         </main>
         {/* the closing banner stays put at the end of the page, and the footer slides up over it */}

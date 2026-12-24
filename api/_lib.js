@@ -99,7 +99,8 @@ export const body = (req) => (typeof req.body === "string" ? JSON.parse(req.body
 // eslint-disable-next-line no-control-regex -- stripping control characters is the point
 export const clean = (s, n = 200) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
-/* ───── admin password: scrypt hash in the store; sessions are HMAC-signed tokens (7 days) ───── */
+/* ───── admin password: scrypt hash in the store; sessions are HMAC-signed tokens (7 days, or 12 hours
+   without "remember me"), carried in an HttpOnly cookie ───── */
 export function hashPw(pw, salt = crypto.randomBytes(16).toString("hex")) {
   return { salt, hash: crypto.scryptSync(String(pw), salt, 64).toString("hex") };
 }
@@ -113,8 +114,8 @@ async function secret() {
   if (!s) { await redis.set(K.secret, crypto.randomBytes(32).toString("hex"), { nx: true }); s = await redis.get(K.secret); }
   return s;
 }
-export async function sign(ver) {
-  const p = Buffer.from(JSON.stringify({ exp: Date.now() + 7 * 864e5, v: ver })).toString("base64url");
+export async function sign(ver, remember = true) {
+  const p = Buffer.from(JSON.stringify({ exp: Date.now() + (remember ? 7 * 864e5 : 12 * 36e5), v: ver, r: remember ? 1 : 0 })).toString("base64url");
   return p + "." + crypto.createHmac("sha256", await secret()).update(p).digest("base64url");
 }
 export async function authed(tok) {
@@ -140,3 +141,68 @@ export const pub = (c) => c && ({
   ...(c.showGrade === false ? { gradeHidden: true, tier: "verified" } : { score: c.score, tier: c.tier || tierOf(c.score) }),
   revoked: !!c.revoked, reason: c.revoked && c.reasonPublic ? c.reason || "" : "",
 });
+
+/* ───── request hygiene shared by the private endpoints (admin, upload, feedback) ───── */
+
+/* nothing private may be kept by a browser, proxy or CDN */
+export function noStore(res) {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+}
+
+/* origins allowed to call the private endpoints: the page's own host, production, this project's Vercel
+   previews, and localhost only outside production. Requests with no Origin header (same-origin GETs, server
+   to server, tests) are allowed; the session cookie is SameSite=Strict, so a cross-site page cannot ride it. */
+const PROD = ["https://credentials-registry.vercel.app"];
+const PREVIEW = /^https:\/\/credentials-registry(-[a-z0-9-]+)?-huseyn-amanatov\.vercel\.app$/;
+const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
+export function originOk(req) {
+  const o = req.headers.origin;
+  if (!o) return true;
+  const host = req.headers["x-forwarded-host"] || req.headers.host;
+  if (host && o === `https://${host}`) return true;
+  if (PROD.includes(o) || PREVIEW.test(o)) return true;
+  return process.env.VERCEL_ENV !== "production" && LOCAL.test(o);
+}
+
+/* CORS + method gate for a private endpoint. Returns true when the handler should stop (answer already sent).
+   A disallowed origin gets 403 (preflight included); an allowed preflight gets 204. Never "*". */
+export function gate(req, res, methods = ["POST"]) {
+  noStore(res);
+  res.setHeader("Vary", "Origin");
+  const o = req.headers.origin;
+  if (!originOk(req)) { res.status(403).json({ error: "origin" }); return true; }
+  if (o) { res.setHeader("Access-Control-Allow-Origin", o); res.setHeader("Access-Control-Allow-Credentials", "true"); }
+  if (req.method === "OPTIONS") {
+    res.setHeader("Access-Control-Allow-Methods", methods.join(", "));
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Max-Age", "600");
+    res.status(204).end(); return true;
+  }
+  if (!methods.includes(req.method)) { res.setHeader("Allow", methods.join(", ")); res.status(405).json({ error: "method" }); return true; }
+  return false;
+}
+
+/* a JSON body that cannot be read is the caller's mistake: 400, never a stack trace */
+export function readBody(req) {
+  try { const b = body(req); return b && typeof b === "object" && !Array.isArray(b) ? b : null; } catch { return null; }
+}
+
+/* ───── admin session cookie: HttpOnly, Secure, SameSite=Strict; the token never reaches page scripts ───── */
+export const COOKIE = "cv_admin";
+export const SESSION = { remember: 7 * 864e5, short: 12 * 36e5 };
+export function cookieToken(req) {
+  const m = new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`).exec(String(req.headers.cookie || ""));
+  return m ? decodeURIComponent(m[1]) : "";
+}
+export function setSession(res, tok, ttl) {
+  res.setHeader("Set-Cookie", `${COOKIE}=${encodeURIComponent(tok)}; Path=/; Max-Age=${Math.floor(ttl / 1000)}; HttpOnly; Secure; SameSite=Strict`);
+}
+export function clearSession(res) {
+  res.setHeader("Set-Cookie", `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`);
+}
+/* how long the session behind a valid token has to live (0 = invalid); used to keep "remember me" on renewal */
+export function tokenTtl(tok) {
+  try { const j = JSON.parse(Buffer.from(String(tok).split(".")[0], "base64url").toString()); return j.r ? SESSION.remember : SESSION.short; } catch { return SESSION.short; }
+}

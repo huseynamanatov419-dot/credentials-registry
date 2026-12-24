@@ -1,9 +1,10 @@
 // POST /api/admin {action, token?, ...}
 //   status                       -> { store, files, claimed }
-//   setup {password, setupSecret} -> { token }  (only while no password exists, and only with ADMIN_SETUP_SECRET)
-//   login {password}             -> { token }
-//   with a token:
-//   password {password, next}    -> { token }   (change it; every other session ends)
+//   setup {password, setupSecret, remember?} -> sets the session cookie  (only while no password exists, and only with ADMIN_SETUP_SECRET)
+//   login {password, remember?}  -> sets the session cookie (HttpOnly, Secure, SameSite=Strict; 7 days, or 12 hours without remember)
+//   logout                       -> clears it
+//   with a session:
+//   password {password, next}    -> renews the cookie   (change it; every other session ends)
 //   programs                     -> { programs }
 //   program.save {program}       -> { program }
 //   program.delete {id}          (only when it has no credentials; the id is added to cv:hidden_programs)
@@ -21,7 +22,7 @@
 //   files.attach also takes keepOld and returns { previous, replaced }; files.revert {items:[{id,prev,cur}]} undoes it
 //   files.discard {urls:[...]}  -> { deleted }   (uploaded files that ended up attached to no one: a failed batch rolls back)
 import crypto from "node:crypto";
-import { redis, K, body, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ready, settled } from "./_lib.js";
+import { redis, K, clean, hashPw, pwOk, sign, authed, ipOf, limited, ownBlob, ready, settled, gate, readBody, cookieToken, setSession, clearSession, tokenTtl, SESSION } from "./_lib.js";
 import { del as delBlob } from "@vercel/blob";
 import { makeId, tierOf, normalize } from "../src/core/id.js";
 import { latinName } from "../src/core/names.js";
@@ -82,18 +83,22 @@ const BATCH = (id) => `cv:batch:${id}`;
 const batchOk = (id) => /^[A-Za-z0-9-]{8,64}$/.test(String(id || ""));
 
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") return res.status(405).end();
-  const b = body(req);
+  if (gate(req, res)) return;
   const ok = (j) => res.status(200).json(j), no = (code, msg) => res.status(code).json({ error: msg });
+  const b = readBody(req);
+  if (!b) return no(400, "The request could not be read.");
+  /* the session lives in an HttpOnly cookie; a token in the body is still accepted for scripts and tests */
+  const tok = cookieToken(req) || (typeof b.token === "string" ? b.token : "");
   try {
     await ready();
-    if (b.action === "status") return ok({ store: !!redis, files: !!process.env.BLOB_READ_WRITE_TOKEN, claimed: !!(redis && (await redis.get(K.admin))), setupOpen: !!process.env.ADMIN_SETUP_SECRET });
+    if (b.action === "status") return ok({ store: !!redis, files: !!process.env.BLOB_READ_WRITE_TOKEN, claimed: !!(redis && (await redis.get(K.admin))), setupOpen: !!process.env.ADMIN_SETUP_SECRET, signed: !!(redis && tok && (await authed(tok))) });
+    if (b.action === "logout") { clearSession(res); return ok({ ok: true }); }
     if (!redis) return no(503, "No store is connected yet. In Vercel open this project → Storage and connect the Upstash store, then redeploy.");
 
     if (b.action === "setup" || b.action === "login") {
       if (await limited("login", ipOf(req), 8, 15 * 60)) return no(429, "Too many tries. Wait 15 minutes.");
       const pw = String(b.password || "");
+      const remember = b.remember !== false;
       const rec = await redis.get(K.admin);
       if (b.action === "setup") {
         if (rec) return no(409, "A password is already set. Sign in instead.");
@@ -105,13 +110,20 @@ export default async function handler(req, res) {
         if (pw.length < 10) return no(400, "Use at least 10 characters.");
         const set = await redis.set(K.admin, { ...hashPw(pw), ver: 1, at: Date.now() }, { nx: true });
         if (!set) return no(409, "A password is already set. Sign in instead.");
-        return ok({ token: await sign(1) });
+        setSession(res, await sign(1, remember), remember ? SESSION.remember : SESSION.short);
+        return ok({ ok: true });
       }
       if (!pwOk(pw, rec)) return no(401, "Wrong password.");
-      return ok({ token: await sign(rec.ver) });
+      setSession(res, await sign(rec.ver, remember), remember ? SESSION.remember : SESSION.short);
+      return ok({ ok: true });
     }
 
-    if (!(await authed(b.token))) return no(401, "Signed out. Sign in again.");
+    if (!(await authed(tok))) {
+      clearSession(res);
+      /* guessing at tokens is throttled too */
+      if (await limited("authfail", ipOf(req), 30, 60)) { res.setHeader("Retry-After", "60"); return no(429, "Too many tries. Wait a minute."); }
+      return no(401, "Signed out. Sign in again.");
+    }
 
     switch (b.action) {
       case "password": {
@@ -121,7 +133,9 @@ export default async function handler(req, res) {
         const ver = (rec.ver || 1) + 1;
         await redis.set(K.admin, { ...hashPw(b.next), ver, at: Date.now() });
         await audit("password.change", "admin", "every other session signed out");
-        return ok({ token: await sign(ver) });
+        const ttl = tokenTtl(tok);
+        setSession(res, await sign(ver, ttl === SESSION.remember), ttl);
+        return ok({ ok: true });
       }
       case "programs":
         return ok({ programs: Object.values((await redis.hgetall(K.prog)) || {}) });

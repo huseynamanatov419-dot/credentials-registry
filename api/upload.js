@@ -1,17 +1,20 @@
 // Certificate files go straight from the admin's browser to Vercel Blob; this only signs the upload.
 import { handleUpload } from "@vercel/blob/client";
 import { del } from "@vercel/blob";
-import { body, authed } from "./_lib.js";
+import { authed, gate, readBody, cookieToken } from "./_lib.js";
+
+const SAFE = new Set(["Signed out. Sign in again.", "Only PDF, PNG or JPG certificate files."]);
 
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") return res.status(405).end();
+  if (gate(req, res)) return;
+  const b = readBody(req);
+  if (!b) return res.status(400).json({ error: "The request could not be read." });
   try {
     const out = await handleUpload({
-      body: body(req), request: req,
+      body: b, request: req,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
         let cp = {}; try { cp = JSON.parse(clientPayload || "{}"); } catch {}
-        if (!(await authed(cp.token))) throw new Error("Signed out. Sign in again.");
+        if (!(await authed(cookieToken(req) || cp.token))) throw new Error("Signed out. Sign in again.");
         if (!/^certs\/[A-Z0-9]{2,12}\/[A-Z0-9-]{6,30}\.(pdf|png|jpg|jpeg)$/i.test(pathname)) throw new Error("Only PDF, PNG or JPG certificate files.");
         return { allowedContentTypes: ["application/pdf", "image/png", "image/jpeg"], maximumSizeInBytes: 25 * 1024 * 1024, addRandomSuffix: true };
       },
@@ -28,6 +31,9 @@ export default async function handler(req, res) {
     });
     return res.status(200).json(out);
   } catch (e) {
-    return res.status(400).json({ error: String(e.message || e) });
+    /* only our own messages go back; anything else is logged and answered plainly */
+    const msg = String((e && e.message) || "");
+    if (!SAFE.has(msg)) console.error("upload", e);
+    return res.status(400).json({ error: SAFE.has(msg) ? msg : "The upload could not be prepared." });
   }
 }

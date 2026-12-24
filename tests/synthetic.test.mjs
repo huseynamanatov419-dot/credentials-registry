@@ -24,7 +24,10 @@ before(async () => {
   ({ validate } = await import("../src/core/id.js"));
   const s = await call(admin, { body: { action: "setup", password: "synthetic-password-1", setupSecret: "synthetic-setup-secret" } });
   assert.equal(s.status, 200, JSON.stringify(s.body));
-  token = s.body.token;
+  /* the session comes back only as an HttpOnly cookie, never in the body */
+  assert.equal(s.body.token, undefined);
+  assert.match(String(s.headers["set-cookie"]), /HttpOnly; Secure; SameSite=Strict/);
+  token = decodeURIComponent(/cv_admin=([^;]+)/.exec(s.headers["set-cookie"])[1]);
   assert.equal((await A("program.save", { program: { id: "SYNTHA", title: "Synthetic Training A" } })).status, 200);
 });
 

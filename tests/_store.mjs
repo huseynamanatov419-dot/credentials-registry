@@ -31,7 +31,7 @@ export function memoryRedis() {
 }
 
 /* a minimal Vercel-style request/response pair */
-export async function call(handler, { method = "POST", body, query = {}, ip = "10.0.0.1" } = {}) {
+export async function call(handler, { method = "POST", body, query = {}, ip = "10.0.0.1", headers = {} } = {}) {
   const out = { status: 200, headers: {}, body: undefined };
   const res = {
     status(c) { out.status = c; return res; },
@@ -40,6 +40,6 @@ export async function call(handler, { method = "POST", body, query = {}, ip = "1
     send(x) { out.body = x; return res; },
     end(x) { if (x !== undefined) out.body = x; return res; },
   };
-  await handler({ method, body, query, headers: { "x-real-ip": ip, host: "localhost" } }, res);
+  await handler({ method, body, query, headers: { "x-real-ip": ip, host: "localhost", ...headers } }, res);
   return out;
 }

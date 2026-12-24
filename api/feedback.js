@@ -3,18 +3,18 @@
 // newest id first by time), read and cleared in the admin panel. 5 messages per 10 minutes per address; a hidden
 // "website" field that people never see catches simple bots.
 import crypto from "node:crypto";
-import { redis, ready, K, body, clean, ipOf, limited } from "./_lib.js";
+import { redis, ready, K, clean, ipOf, limited, gate, readBody } from "./_lib.js";
 
 export const CATS = ["training", "correction", "sponsor", "other"];
 const MAX = 1000; // the store keeps the newest 1000
 
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "method" }); }
+  if (gate(req, res)) return;
+  const b = readBody(req);
+  if (!b) return res.status(400).json({ error: "fields" });
   try {
     if (!redis) return res.status(503).json({ error: "store" });
     await ready();
-    const b = body(req);
     if (b.website) return res.status(200).json({ ok: true }); // a bot filled the hidden field: say yes, keep nothing
     if (await limited("feedback", ipOf(req), 5, 600)) { res.setHeader("Retry-After", "600"); return res.status(429).json({ error: "busy" }); }
     const m = {

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { admin, tokenStore } from "../../core/api.js";
+import { admin } from "../../core/api.js";
 import { Button } from "../../ui.jsx";
 
 export default function Account({ a, say, guard }) {
   const [cur, setCur] = useState(""), [next, setNext] = useState(""), [busy, setBusy] = useState(false);
   const submit = async (e) => {
     e.preventDefault(); setBusy(true);
-    try { const j = await admin("password", { password: cur, next }); tokenStore.set(j.token, tokenStore.remembered()); setCur(""); setNext(""); say(a.changed); }
+    try { await admin("password", { password: cur, next }); setCur(""); setNext(""); say(a.changed); }
     catch (er) { guard(er); } finally { setBusy(false); }
   };
   return (

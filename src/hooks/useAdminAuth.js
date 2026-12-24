@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
-import { admin, tokenStore } from "../core/api.js";
+import { admin, dropLegacyToken } from "../core/api.js";
 
-/* { status: null | {store, files, claimed} | {error}, signed, signIn(password, first), signOut() } */
+/* { status: null | {store, files, claimed, signed} | {error}, signed, signIn(password, first), signOut() }
+   The session is an HttpOnly cookie set by the server; whether it is valid comes back with "status". */
 export function useAdminAuth() {
   const [status, setStatus] = useState(null);
-  const [signed, setSigned] = useState(() => !!tokenStore.get());
-  const load = useCallback(() => { setStatus(null); admin("status").then(setStatus).catch((e) => setStatus({ error: e.message })); }, []);
-  useEffect(load, [load]);
-  const signIn = useCallback(async (password, first, remember = true, setupSecret = "") => {
-    const j = await admin(first ? "setup" : "login", first ? { password, setupSecret } : { password });
-    tokenStore.set(j.token, remember); setSigned(true);
+  const [signed, setSigned] = useState(false);
+  const load = useCallback(() => {
+    setStatus(null);
+    admin("status").then((s) => { setStatus(s); setSigned(!!s.signed); }).catch((e) => setStatus({ error: e.message }));
   }, []);
-  const signOut = useCallback(() => { tokenStore.set(""); setSigned(false); }, []);
+  useEffect(() => { dropLegacyToken(); load(); }, [load]);
+  const signIn = useCallback(async (password, first, remember = true, setupSecret = "") => {
+    await admin(first ? "setup" : "login", first ? { password, setupSecret, remember } : { password, remember });
+    setSigned(true);
+  }, []);
+  const signOut = useCallback(() => { admin("logout").catch(() => {}); setSigned(false); }, []);
   return { status, signed, signIn, signOut, reload: load };
 }

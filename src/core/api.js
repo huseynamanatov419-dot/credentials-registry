@@ -22,25 +22,18 @@ async function call(url, init = {}, signal) {
 export const verify = (id, signal) => call(`/api/verify?id=${encodeURIComponent(id)}`, {}, signal);
 export const programs = (signal) => call(`/api/verify?programs=1`, {}, signal);
 
-/* "remember me on this device" keeps the token in localStorage (until it expires in 7 days);
-   otherwise it lives in sessionStorage and goes when the tab closes */
-export const tokenStore = {
-  get() { try { return localStorage.getItem("cv-token") || sessionStorage.getItem("cv-token") || ""; } catch { return ""; } },
-  remembered() { try { return !!localStorage.getItem("cv-token"); } catch { return false; } },
-  set(v, remember = true) {
-    try {
-      localStorage.removeItem("cv-token"); sessionStorage.removeItem("cv-token");
-      if (v) (remember ? localStorage : sessionStorage).setItem("cv-token", v);
-    } catch { /* private mode */ }
-  },
-};
+/* the admin session lives in an HttpOnly cookie the page cannot read; this only clears tokens that older
+   versions kept in browser storage */
+export function dropLegacyToken() {
+  try { localStorage.removeItem("cv-token"); sessionStorage.removeItem("cv-token"); } catch { /* private mode */ }
+}
 
 export class ApiError extends Error {
   constructor(message, status) { super(message); this.status = status; }
 }
 
 export async function admin(action, data = {}) {
-  const j = await call("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, token: tokenStore.get(), ...data }) });
+  const j = await call("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ action, ...data }) });
   if (!j.ok) throw new ApiError(j.error === "network" ? "No connection to the server. Check the internet and try again." : j.error || "Something went wrong.", j.status);
   return j;
 }

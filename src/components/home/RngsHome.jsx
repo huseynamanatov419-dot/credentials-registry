@@ -456,7 +456,7 @@ export function Reel() {
       const W = r.width, H = r.height, w = k.offsetWidth, h = h0 + (H - h0) * e;
       Object.assign(k.style, {
         position: "absolute", margin: "0", left: `${((W - w) / 2) * (1 - e)}px`, top: `${(H - h) / 2}px`, height: `${h}px`,
-        borderRadius: `${16 * (1 - e)}px`, display: "flex", flexDirection: "column", justifyContent: "center",
+        borderRadius: `${16 * (1 - e)}px`, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center",
       });
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(run); };

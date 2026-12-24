@@ -308,3 +308,10 @@ body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), 
 .rl-card .rl-cta { background-color: #fff; color: #141413; text-shadow: none; }
 .rl-card .rl-cta:hover { background-color: #E30613; color: #fff; }
 @media (min-width: 1024px) { .rl-card .rl-sub { margin-left: 0; } }
+
+/* section labels for review: add ?sec to the address */
+.show-sec [data-sec] { outline: 2px dashed rgba(227,6,19,.55); outline-offset: -2px; }
+.show-sec [data-sec]:not(.sticky):not(.relative):not(.absolute):not(.fixed) { position: relative; }
+.show-sec [data-sec]::before { content: attr(data-sec); position: absolute; top: 10px; left: 10px; z-index: 90; padding: 5px 10px;
+  border-radius: 8px; background: #E30613; color: #fff; font: 700 12px/1.2 ui-monospace, "JetBrains Mono", monospace; letter-spacing: .04em;
+  box-shadow: 0 6px 18px rgba(0,0,0,.25); pointer-events: none; }

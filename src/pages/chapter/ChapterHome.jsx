@@ -85,14 +85,20 @@ function PhotoHero() {
 export default function ChapterHome() {
   const { c } = useChapter();
   useEffect(() => { document.title = c.title; }, [c.title]);
+  /* ?sec in the address shows a label on every home section (S1 … S10), to name a section when asking for a change */
+  useEffect(() => {
+    const on = new URLSearchParams(window.location.search).has("sec");
+    document.documentElement.classList.toggle("show-sec", on);
+    return () => document.documentElement.classList.remove("show-sec");
+  }, []);
   return (
     <>
       <ToneShell>
-        <div data-tone="gray">
+        <div data-tone="gray" data-sec="S1 · Menyu">
           <ChapterNav overlay />
         </div>
         <main id="main">
-          <div data-tone="gray"><PhotoHero /></div>
+          <div data-tone="gray" data-sec="S2 · Giriş ekranı"><PhotoHero /></div>
           <EventsMarquee />
           <Statement />
           <WhatWeDo />
@@ -103,7 +109,7 @@ export default function ChapterHome() {
         {/* the closing banner stays put at the end of the page, and the footer slides up over it */}
         <div className="relative">
           <Outro />
-          <div className="relative z-20 rounded-t-[28px] bg-paper shadow-[0_-30px_70px_-30px_rgba(20,20,19,.55)]">
+          <div data-sec="S10 · Footer" className="relative z-20 rounded-t-[28px] bg-paper shadow-[0_-30px_70px_-30px_rgba(20,20,19,.55)]">
             <Footer />
           </div>
         </div>

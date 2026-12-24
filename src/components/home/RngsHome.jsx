@@ -127,7 +127,7 @@ export function EventsMarquee() {
     </div>
   );
   return (
-    <section data-tone="white" aria-labelledby="rh-events" className="py-20 lg:py-28">
+    <section data-tone="white" data-sec="S3 · Tədbirlər karuseli" aria-labelledby="rh-events" className="py-20 lg:py-28">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <p className={`${label} text-[#6e6e6b]`}>{r.eventsKicker}</p>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
@@ -164,7 +164,7 @@ export function Statement() {
   const st = useRef(null), stSeen = useSeen(st);
   const [a, w1, b, w2, rest] = r.statement;
   return (
-    <section data-tone="carbon" aria-labelledby="rh-statement" className="py-24 text-white lg:py-36">
+    <section data-tone="carbon" data-sec="S4 · Bəyanat, rəqəmlər, sponsorlar" aria-labelledby="rh-statement" className="py-24 text-white lg:py-36">
       <div ref={ref} className="mx-auto max-w-[1240px] px-5 text-center sm:px-8">
         <p className={`${label} text-white/55`}>IMechE · ASOIU · {new Date().getFullYear()}</p>
         <h2 id="rh-statement" className={`${big} mx-auto mt-6 max-w-[1100px] text-[clamp(36px,6.4vw,92px)] [text-wrap:balance]`}>
@@ -272,7 +272,7 @@ export function WhatWeDo() {
     );
   };
   return (
-    <section aria-labelledby="rh-what" className="text-white">
+    <section data-sec="S5 · Nə edirik (4 kart)" aria-labelledby="rh-what" className="text-white">
       <div data-tone="carbon" className="mx-auto max-w-[1240px] px-5 pb-14 pt-24 text-center sm:px-8 lg:pt-32">
         <h2 id="rh-what" className={`${big} mx-auto max-w-[1000px] text-[clamp(36px,6.4vw,92px)] [text-wrap:balance]`}>
           {pre} <Brush>{word}</Brush> {post}
@@ -318,7 +318,7 @@ export function Stories() {
   const r = c.home.rngs;
   const [a, word, b, rest] = r.storyTitle;
   return (
-    <section data-tone="white" aria-labelledby="rh-story" className="py-24 text-[#141413] lg:py-32">
+    <section data-tone="white" data-sec="S8 · Rəylər (The real story)" aria-labelledby="rh-story" className="py-24 text-[#141413] lg:py-32">
       <div className="mx-auto max-w-[1240px] px-5 text-center sm:px-8">
         <h2 id="rh-story" className={`${big} mx-auto max-w-[1000px] text-[clamp(36px,6.4vw,92px)] [text-wrap:balance]`}>
           {a ? `${a} ` : ""}<Brush>{word}</Brush> {b}<br />{rest}
@@ -396,7 +396,7 @@ export function Gain() {
     );
   };
   return (
-    <section data-tone="white" aria-labelledby="gn-t" className="py-20 text-[#141413] lg:py-28">
+    <section data-tone="white" data-sec="S6 · What you gain (tablar)" aria-labelledby="gn-t" className="py-20 text-[#141413] lg:py-28">
       <div className="mx-auto grid max-w-[1240px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
         <div className="rounded-[26px] bg-[#141413] p-5 text-white shadow-[0_40px_80px_-50px_rgba(20,20,19,.7)] sm:p-7">
           <div className="flex items-center gap-2">
@@ -462,7 +462,7 @@ export function Reel() {
     return () => { io.disconnect(); window.removeEventListener("resize", apply); };
   }, [reduced]);
   return (
-    <section data-tone="gray" aria-labelledby="reel-t" className="px-3 py-3 sm:px-5">
+    <section data-tone="gray" data-sec="S7 · Video və kredit" aria-labelledby="reel-t" className="px-3 py-3 sm:px-5">
       <div ref={frame} className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413] ">
         {poster && <img src={poster.src} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: poster.pos }} />}
         {hasVideo && !reduced && (
@@ -566,7 +566,7 @@ export function Outro() {
   const { c } = useChapter();
   const o = c.home.outro;
   return (
-    <section data-tone="gray" aria-labelledby="outro-t" className="sticky top-0 z-0 h-[100svh] px-3 py-3 sm:px-5">
+    <section data-tone="gray" data-sec="S9 · Son banner (Let's build)" aria-labelledby="outro-t" className="sticky top-0 z-0 h-[100svh] px-3 py-3 sm:px-5">
       <div className="relative flex h-full items-center justify-center overflow-hidden rounded-[22px]" style={{ background: HOME_MEDIA.outro.fallback }}>
         {HOME_MEDIA.outro.image && (
           <>

@@ -438,9 +438,31 @@ export function Reel() {
   const [hasVideo, setHasVideo] = useState(true);
   const reduced = useReduced();
   const vid = useRef(null);
+  const frame = useRef(null), card = useRef(null);
+  /* as the reel scrolls up into view, the card glides from the centre to the left edge, uncovering the video */
+  useEffect(() => {
+    const f = frame.current, k = card.current;
+    if (!f || !k) return;
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      const wide = window.innerWidth >= 1024;
+      if (!wide || reduced) { k.style.transform = ""; return; }
+      const r = f.getBoundingClientRect(), vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.65)));
+      const e = 1 - Math.pow(1 - p, 3);
+      const off = Math.max(0, (r.width - k.offsetWidth) / 2 - 64);
+      k.style.transform = `translate3d(${-off * e}px,0,0) rotate(${-1.2 * Math.sin(Math.PI * e)}deg)`;
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(run); };
+    run();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+  }, [reduced]);
   return (
     <section data-tone="gray" aria-labelledby="reel-t" className="px-3 py-3 sm:px-5">
-      <div className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413]">
+      <div ref={frame} className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413]">
         {poster && <img src={poster.src} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: poster.pos }} />}
         {hasVideo && !reduced && (
           <video ref={vid} className="absolute inset-0 h-full w-full object-cover" src={HOME_MEDIA.reel.src} autoPlay muted loop playsInline preload="metadata"
@@ -448,7 +470,7 @@ export function Reel() {
         )}
         <div className="absolute inset-0 bg-[#141413]/25" />
         <Viewfinder />
-        <div className="relative mx-4 w-full max-w-[560px] overflow-hidden rounded-2xl border border-black/10 bg-white/90 px-7 pb-8 pt-9 text-center text-[#141413] shadow-2xl backdrop-blur-md sm:px-10">
+        <div ref={card} className="relative mx-4 w-full max-w-[560px] overflow-hidden rounded-2xl will-change-transform border border-black/10 bg-white/90 px-7 pb-8 pt-9 text-center text-[#141413] shadow-2xl backdrop-blur-md sm:px-10">
           <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[#E30613]" />
           <span className="absolute right-4 top-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6e6e6b]">{r.badge}</span>
           <h2 id="reel-t" className="display mt-4 text-[clamp(30px,3.6vw,46px)] leading-[1.1]">

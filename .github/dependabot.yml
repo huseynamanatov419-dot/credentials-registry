@@ -9,6 +9,12 @@ updates:
       time: "06:00"
       timezone: Asia/Baku
     open-pull-requests-limit: 5
+    # ESLint 10 is not yet supported by the lint plugins (npm install fails); majors of the lint stack are done by hand
+    ignore:
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]

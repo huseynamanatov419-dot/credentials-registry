@@ -438,41 +438,36 @@ export function Reel() {
   const [hasVideo, setHasVideo] = useState(true);
   const reduced = useReduced();
   const vid = useRef(null);
-  const frame = useRef(null), card = useRef(null), shade = useRef(null), shadeC = useRef(null);
-  /* as the reel scrolls up into view, the card glides from the centre to the left edge and stretches to the
-     frame's full height, docking there as a side panel (the hero's text-on-the-left layout) */
+  const track = useRef(null), frame = useRef(null), card = useRef(null), shade = useRef(null), shadeC = useRef(null);
+  /* desktop: the reel pins once it fills the screen; only then, as you keep scrolling, the text glides from the
+     centre to the left (the hero's layout) and the shade follows it */
   useEffect(() => {
-    const f = frame.current, k = card.current, g = shade.current, gc = shadeC.current;
-    if (!f || !k || !g || !gc) return;
-    let raf = 0, h0 = 0;
-    const clear = () => { k.style.cssText = ""; k.dataset.left = ""; g.style.opacity = "0"; gc.style.opacity = "1"; };
+    const tr = track.current, f = frame.current, k = card.current, g = shade.current, gc = shadeC.current;
+    if (!tr || !f || !k || !g || !gc) return;
+    let raf = 0;
     const run = () => {
       raf = 0;
-      if (window.innerWidth < 1024 || reduced) { clear(); return; }
-      if (!h0) { clear(); h0 = k.offsetHeight; }
-      const r = f.getBoundingClientRect(), vh = window.innerHeight;
-      const p = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.7)));
+      if (window.innerWidth < 1024 || reduced) { k.style.transform = ""; k.dataset.left = ""; g.style.opacity = "0"; gc.style.opacity = "1"; return; }
+      const r = tr.getBoundingClientRect(), vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
       const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-      const W = r.width, H = r.height, w = k.offsetWidth, h = h0 + (H - h0) * e;
-      Object.assign(k.style, {
-        position: "absolute", margin: "0", left: `${((W - w) / 2) * (1 - e)}px`, top: `${(H - h) / 2}px`, height: `${h}px`,
-        display: "flex", flexDirection: "column", justifyContent: "center",
-        alignItems: e > 0.6 ? "flex-start" : "center",
-      });
-      k.dataset.left = e > 0.6 ? "1" : "";
+      const off = Math.max(0, (f.clientWidth - k.offsetWidth) / 2 - 40);
+      k.style.transform = `translate3d(${-off * e}px,0,0)`;
+      k.dataset.left = e > 0.5 ? "1" : "";
       g.style.opacity = String(e);
       gc.style.opacity = String(1 - e);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(run); };
-    const rs = () => { h0 = 0; on(); };
     run();
     window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", rs);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", rs); cancelAnimationFrame(raf); };
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, [reduced]);
   return (
-    <section data-tone="gray" aria-labelledby="reel-t" className="px-3 py-3 sm:px-5">
-      <div ref={frame} className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413]">
+    <section data-tone="gray" aria-labelledby="reel-t" className="px-3 sm:px-5">
+      <div ref={track} className={reduced ? "" : "lg:h-[170svh]"}>
+      <div className="py-3 lg:sticky lg:top-0 lg:h-[100svh]">
+      <div ref={frame} className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413] lg:h-full lg:min-h-0">
         {poster && <img src={poster.src} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: poster.pos }} />}
         {hasVideo && !reduced && (
           <video ref={vid} className="absolute inset-0 h-full w-full object-cover" src={HOME_MEDIA.reel.src} autoPlay muted loop playsInline preload="metadata"
@@ -482,16 +477,17 @@ export function Reel() {
         <Viewfinder />
         <div ref={shadeC} aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 52% at 50% 50%, rgba(20,20,19,.74) 0%, rgba(20,20,19,.46) 45%, rgba(20,20,19,0) 100%)" }} />
         <div ref={shade} aria-hidden className="pointer-events-none absolute inset-0 opacity-0" style={{ background: "linear-gradient(90deg, rgba(20,20,19,.82) 0%, rgba(20,20,19,.62) 22%, rgba(20,20,19,.30) 36%, rgba(20,20,19,.08) 46%, rgba(20,20,19,0) 56%)" }} />
-        <div ref={card} className="rl-card relative mx-4 w-full max-w-[560px] px-7 pb-8 pt-9 text-center text-white sm:px-10">
-          <span aria-hidden className="rl-bar absolute inset-x-0 top-0 h-1 bg-[#E30613]" />
-          <span className="rl-badge absolute right-4 top-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6e6e6b]">{r.badge}</span>
-          <h2 id="reel-t" className="display mt-4 text-[clamp(30px,3.6vw,46px)] leading-[1.1]">
+        <div ref={card} className="rl-card relative mx-4 w-full max-w-[620px] px-6 py-8 text-center text-white will-change-transform">
+          <p className="rl-badge font-mono text-[11.5px] tracking-[0.14em] text-white/70">{r.badge}</p>
+          <h2 id="reel-t" className="display mt-4 text-[clamp(38px,min(5vw,7.4svh),72px)] leading-[1.0] tracking-[-0.02em] [text-wrap:balance]">
             {r.title ? `${r.title} ` : ""}<em className="italic">{r.em}</em> {r.end}
           </h2>
-          <p className="rl-sub mx-auto mt-4 max-w-[400px] text-[15px] leading-relaxed text-[#4a4a48]">{r.sub}</p>
-          <a href="/events" onClick={link("/events")} className="rl-cta group mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[#141413] px-6 text-[13px] font-semibold text-white transition-colors hover:bg-[#E30613]">
+          <p className="rl-sub mx-auto mt-6 max-w-[460px] text-[clamp(15px,2svh,17.5px)] leading-relaxed text-white/80">{r.sub}</p>
+          <a href="/events" onClick={link("/events")} className="rl-cta group mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-[#141413] px-6 text-[13px] font-semibold text-white transition-colors hover:bg-[#E30613]">
             {r.cta}<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden /></a>
         </div>
+      </div>
+      </div>
       </div>
       <ReelCredit vid={vid} reduced={reduced} />
     </section>

@@ -305,10 +305,7 @@ body { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), 
 
 /* home reel card: plain text over a soft shade, like the hero; centred first, then left-aligned once docked */
 .rl-card { text-shadow: 0 1px 18px rgba(0,0,0,.35); }
-.rl-card .rl-bar { display: none; }
-.rl-card .rl-badge { color: rgba(255,255,255,.7); position: static; display: block; margin-bottom: 4px; }
-.rl-card .rl-sub { color: rgba(255,255,255,.84); }
 .rl-card .rl-cta { background-color: #fff; color: #141413; text-shadow: none; }
 .rl-card .rl-cta:hover { background-color: #E30613; color: #fff; }
-.rl-card[data-left="1"] { text-align: left; padding-left: 64px; }
+.rl-card[data-left="1"] { text-align: left; }
 .rl-card[data-left="1"] .rl-sub { margin-left: 0; }

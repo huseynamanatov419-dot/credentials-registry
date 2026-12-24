@@ -438,36 +438,33 @@ export function Reel() {
   const [hasVideo, setHasVideo] = useState(true);
   const reduced = useReduced();
   const vid = useRef(null);
-  const track = useRef(null), frame = useRef(null), card = useRef(null), shade = useRef(null), shadeC = useRef(null);
-  /* desktop: the reel pins once it fills the screen; only then, as you keep scrolling, the text glides from the
-     centre to the left (the hero's layout) and the shade follows it */
+  const frame = useRef(null), card = useRef(null), shade = useRef(null), shadeC = useRef(null);
+  /* desktop: once 80% of the reel is on screen, the text glides from the centre to the left (the hero's
+     layout) in its own time, not tied to the scroll; it slides back when the reel leaves the screen */
   useEffect(() => {
-    const tr = track.current, f = frame.current, k = card.current, g = shade.current, gc = shadeC.current;
-    if (!tr || !f || !k || !g || !gc) return;
-    let raf = 0;
-    const run = () => {
-      raf = 0;
-      if (window.innerWidth < 1024 || reduced) { k.style.transform = ""; k.dataset.left = ""; g.style.opacity = "0"; gc.style.opacity = "1"; return; }
-      const r = tr.getBoundingClientRect(), vh = window.innerHeight;
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
-      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const f = frame.current, k = card.current, g = shade.current, gc = shadeC.current;
+    if (!f || !k || !g || !gc) return;
+    let docked = false;
+    const apply = () => {
+      const on = docked && window.innerWidth >= 1024 && !reduced;
       const off = Math.max(0, (f.clientWidth - k.offsetWidth) / 2 - 40);
-      k.style.transform = `translate3d(${-off * e}px,0,0)`;
-      k.dataset.left = e > 0.5 ? "1" : "";
-      g.style.opacity = String(e);
-      gc.style.opacity = String(1 - e);
+      k.style.transform = on ? `translate3d(${-off}px,0,0)` : "";
+      k.dataset.left = on ? "1" : "";
+      g.style.opacity = on ? "1" : "0";
+      gc.style.opacity = on ? "0" : "1";
     };
-    const on = () => { if (!raf) raf = requestAnimationFrame(run); };
-    run();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+    const io = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.8) docked = true;
+      else if (e.intersectionRatio < 0.15) docked = false;
+      apply();
+    }, { threshold: [0, 0.15, 0.8, 1] });
+    io.observe(f);
+    window.addEventListener("resize", apply);
+    return () => { io.disconnect(); window.removeEventListener("resize", apply); };
   }, [reduced]);
   return (
-    <section data-tone="gray" aria-labelledby="reel-t" className="px-3 sm:px-5">
-      <div ref={track} className={reduced ? "" : "lg:h-[170svh]"}>
-      <div className="py-3 lg:sticky lg:top-0 lg:h-[100svh]">
-      <div ref={frame} className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413] lg:h-full lg:min-h-0">
+    <section data-tone="gray" aria-labelledby="reel-t" className="px-3 py-3 sm:px-5">
+      <div ref={frame} className="relative flex min-h-[78svh] items-center justify-center overflow-hidden rounded-[22px] bg-[#141413] lg:min-h-[86svh]">
         {poster && <img src={poster.src} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: poster.pos }} />}
         {hasVideo && !reduced && (
           <video ref={vid} className="absolute inset-0 h-full w-full object-cover" src={HOME_MEDIA.reel.src} autoPlay muted loop playsInline preload="metadata"
@@ -475,9 +472,9 @@ export function Reel() {
         )}
         <div className="absolute inset-0 bg-[#141413]/25" />
         <Viewfinder />
-        <div ref={shadeC} aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 52% at 50% 50%, rgba(20,20,19,.74) 0%, rgba(20,20,19,.46) 45%, rgba(20,20,19,0) 100%)" }} />
-        <div ref={shade} aria-hidden className="pointer-events-none absolute inset-0 opacity-0" style={{ background: "linear-gradient(90deg, rgba(20,20,19,.82) 0%, rgba(20,20,19,.62) 22%, rgba(20,20,19,.30) 36%, rgba(20,20,19,.08) 46%, rgba(20,20,19,0) 56%)" }} />
-        <div ref={card} className="rl-card relative mx-4 w-full max-w-[620px] px-6 py-8 text-center text-white will-change-transform">
+        <div ref={shadeC} aria-hidden className="pointer-events-none absolute inset-0 transition-opacity duration-[1100ms]" style={{ background: "radial-gradient(ellipse 60% 52% at 50% 50%, rgba(20,20,19,.74) 0%, rgba(20,20,19,.46) 45%, rgba(20,20,19,0) 100%)" }} />
+        <div ref={shade} aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[1100ms]" style={{ background: "linear-gradient(90deg, rgba(20,20,19,.82) 0%, rgba(20,20,19,.62) 22%, rgba(20,20,19,.30) 36%, rgba(20,20,19,.08) 46%, rgba(20,20,19,0) 56%)" }} />
+        <div ref={card} className="rl-card relative mx-4 w-full max-w-[620px] px-6 py-8 text-center text-white transition-transform duration-[1100ms] ease-[cubic-bezier(.65,0,.35,1)]">
           <p className="rl-badge font-mono text-[11.5px] tracking-[0.14em] text-white/70">{r.badge}</p>
           <h2 id="reel-t" className="display mt-4 text-[clamp(38px,min(5vw,7.4svh),72px)] leading-[1.0] tracking-[-0.02em] [text-wrap:balance]">
             {r.title ? `${r.title} ` : ""}<em className="italic">{r.em}</em> {r.end}
@@ -486,8 +483,6 @@ export function Reel() {
           <a href="/events" onClick={link("/events")} className="rl-cta group mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-[#141413] px-6 text-[13px] font-semibold text-white transition-colors hover:bg-[#E30613]">
             {r.cta}<ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden /></a>
         </div>
-      </div>
-      </div>
       </div>
       <ReelCredit vid={vid} reduced={reduced} />
     </section>
